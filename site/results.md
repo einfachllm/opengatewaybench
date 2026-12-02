@@ -1,39 +1,39 @@
 ---
 title: Results
 aside: false
+outline: false
 ---
 
 <script setup>
 import { ref, computed } from 'vue'
 import { cells, metrics, datasetFor } from './.vitepress/theme/data'
-import { offeredRate, isSaturated, builtFromSource } from './.vitepress/theme/lib'
+import { offeredRate, isSaturated, builtFromSource, targetName } from './.vitepress/theme/lib'
 
 const selected = ref(0)
 const cell = computed(() => cells[selected.value] || null)
 const data = computed(() => (cell.value ? datasetFor(cell.value.scenario, cell.value.profile) : null))
 const tableMetrics = computed(() => metrics.filter((m) => m.key !== 'dropped_iterations'))
 
+const names = (runs) => runs.map((r) => `<strong>${targetName(r.target)}</strong>`).join(', ')
+
 const notes = computed(() => {
   const runs = data.value?.runs || []
   const rate = offeredRate(runs)
   const out = []
   const sat = runs.filter((r) => isSaturated(r, rate))
-  if (sat.length)
-    out.push({ severity: 'bad', title: 'Saturated', body: `${sat.map((r) => `<code>${r.target}</code>`).join(', ')} could not hold ${rate} req/s. That is the result, not a broken run.` })
+  if (sat.length) out.push({ severity: 'bad', title: 'Saturated', body: `${names(sat)} could not handle ${rate} req/s. Requests queued and timed out.` })
   const src = runs.filter(builtFromSource)
-  if (src.length)
-    out.push({ severity: 'warn', title: 'Source build', body: `${src.map((r) => `<code>${r.target}</code>`).join(', ')} was measured from a source build, not a pinned image. Reference only.` })
-  const mem = new Set(runs.map((r) => r.limits?.gateway_mem_mib))
-  if (mem.size > 1)
-    out.push({ severity: 'info', title: 'Memory limits differ', body: 'Some gateways need more than the profile’s memory to start. Each card lists the applied limit.' })
-  out.push({ severity: 'info', title: 'Fake upstream', body: 'The upstream answers in ~0 ms on one host: this is gateway overhead, not production latency.' })
+  if (src.length) out.push({ severity: 'warn', title: 'Source build', body: `${names(src)} was built from source, not from a published image. Reference only.` })
+  if (new Set(runs.map((r) => r.limits?.gateway_mem_mib)).size > 1)
+    out.push({ severity: 'info', title: 'Memory limits', body: 'Some gateways needed a higher memory limit to start. See the run details.' })
+  out.push({ severity: 'info', title: 'Fake upstream', body: 'The model answers instantly, so these numbers show gateway overhead only.' })
   return out
 })
 </script>
 
 # Results
 
-Median of three runs per gateway. Every number links to its raw files.
+Same load, same machine, same limits for every gateway.
 
 <div v-if="cells.length > 1" class="ogb-switch" role="tablist">
   <button
@@ -52,19 +52,24 @@ Median of three runs per gateway. Every number links to its raw files.
 
 <StatStrip :runs="data.runs" />
 
-## Table
+<Takeaways :runs="data.runs" :metrics="tableMetrics" />
+
+## All numbers
 
 <Leaderboard :runs="data.runs" :metrics="tableMetrics" />
 
+## Compare
+
+<MetricChart :runs="data.runs" :metrics="tableMetrics" />
+
+## Good to know
+
 <CaveatList :caveats="notes" />
 
-## Charts
-
-<MetricGrid :runs="data.runs" :metrics="tableMetrics" />
-
-## Per gateway
-
-<TargetCards :runs="data.runs" :metrics="tableMetrics" />
+<details class="ogb-runs">
+  <summary>Run details per gateway</summary>
+  <TargetCards :runs="data.runs" :metrics="tableMetrics" />
+</details>
 
 </template>
 
@@ -93,5 +98,16 @@ Median of three runs per gateway. Every number links to its raw files.
 }
 .ogb-switch-btn.is-active {
   background: var(--vp-c-brand-soft);
+}
+.ogb-runs {
+  margin-top: 32px;
+  border: 1px solid var(--ogb-border);
+  border-radius: var(--ogb-radius-sm);
+  padding: 4px 16px;
+}
+.ogb-runs > summary {
+  cursor: pointer;
+  font-weight: 650;
+  padding: 12px 0;
 }
 </style>

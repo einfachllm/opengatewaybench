@@ -2,7 +2,7 @@
 // One card per run: what exactly was measured and where its raw files are.
 // Details stay collapsed (native <details>, works without JavaScript).
 import { computed } from 'vue'
-import { type Run, type MetricDef, targetColor, fmtMetric, offeredRate, isSaturated, builtFromSource, rawUrl } from '../lib'
+import { type Run, type MetricDef, targetColor, targetName, fmtMetric, offeredRate, isSaturated, builtFromSource, rawUrl } from '../lib'
 
 const props = defineProps<{ runs: Run[]; metrics: MetricDef[] }>()
 
@@ -32,7 +32,7 @@ function host(run: Run): string {
     <article v-for="run in sorted" :key="run.run" class="ogb-tcard" :style="{ '--accent': targetColor(run.target) }">
       <header class="ogb-tcard-title">
         <span class="ogb-dot" :style="{ background: targetColor(run.target) }" />
-        <h3>{{ run.target }}</h3>
+        <h3>{{ targetName(run.target) }}</h3>
         <span v-if="isSaturated(run, rate)" class="ogb-pill is-bad">saturated</span>
         <span v-if="builtFromSource(run)" class="ogb-pill is-warn">source build</span>
       </header>

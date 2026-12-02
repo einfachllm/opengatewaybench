@@ -4,7 +4,7 @@ title: Gateways
 
 <script setup>
 import targetDoc from './public/data/targets.json'
-import { targetColor } from './.vitepress/theme/lib'
+import { targetColor, targetName } from './.vitepress/theme/lib'
 
 const targets = Object.entries(targetDoc.targets || {})
   .map(([key, t]) => ({ key, ...t }))
@@ -27,7 +27,7 @@ The gateways in this benchmark, as measured.
   >
     <div class="ogb-gw-head">
       <span class="ogb-dot" :style="{ background: targetColor(t.key) }" />
-      <strong>{{ t.name || t.key }}</strong>
+      <strong>{{ targetName(t.key) }}</strong>
       <span class="ogb-gw-ver ogb-mono">{{ t.version }}</span>
     </div>
     <p>{{ t.one_liner }}</p>

@@ -19,7 +19,7 @@ const headline = metrics.filter((m) => HEADLINE.includes(m.key))
   <h1>How much latency does an AI gateway add?</h1>
   <p class="ogb-lede">Same workload, same machine, same limits — for every open-source gateway. Raw data attached.</p>
   <div class="ogb-actions">
-    <a class="ogb-btn ogb-btn-primary" href="./results">Full results</a>
+    <a class="ogb-btn ogb-btn-primary" href="./results">See results</a>
     <a class="ogb-btn" href="./methodology">Methodology</a>
   </div>
 </section>
@@ -27,7 +27,9 @@ const headline = metrics.filter((m) => HEADLINE.includes(m.key))
 <section v-if="data">
   <h2>Latest results <span class="ogb-sub">{{ cell.scenario.replace('.js', '') }} · {{ cell.profile }} profile</span></h2>
   <StatStrip :runs="data.runs" />
+  <Takeaways :runs="data.runs" :metrics="metrics" />
   <Leaderboard :runs="data.runs" :metrics="headline" />
+  <p class="ogb-more"><a href="./results">All metrics, chart and run details →</a></p>
 </section>
 <p v-else class="ogb-hint">No dataset in this build. Run a scenario, then <code>./run.sh publish</code>.</p>
 
@@ -85,6 +87,18 @@ const headline = metrics.filter((m) => HEADLINE.includes(m.key))
   font-weight: 500;
   color: var(--ogb-text-faint);
   margin-left: 8px;
+}
+.ogb-more {
+  margin: 14px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.ogb-more a {
+  color: var(--ogb-accent);
+  text-decoration: none;
+}
+.ogb-more a:hover {
+  text-decoration: underline;
 }
 .ogb-rules {
   display: grid;

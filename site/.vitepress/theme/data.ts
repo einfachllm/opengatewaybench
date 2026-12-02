@@ -6,14 +6,25 @@ import raw from '../../public/data/dataset.json'
 
 export const dataset = raw as any
 
-export interface MetricDef {
-  key: string
-  label: string
-  unit: string
-  better: 'higher' | 'lower'
+import type { MetricDef } from './lib'
+
+// Reader-facing labels. The dataset's own labels are kept as the fallback for
+// any metric added later.
+const METRIC_TEXT: Record<string, { label: string; hint: string }> = {
+  achieved_rps: { label: 'Throughput', hint: 'requests served' },
+  p50_ms: { label: 'Latency p50', hint: 'typical request' },
+  p95_ms: { label: 'Latency p95', hint: 'slow requests' },
+  p99_ms: { label: 'Latency p99', hint: 'slowest 1%' },
+  error_rate: { label: 'Errors', hint: 'failed requests' },
+  gw_cpu_avg_pct: { label: 'CPU', hint: 'average use' },
+  gw_mem_max_mib: { label: 'Memory', hint: 'peak use' },
+  dropped_iterations: { label: 'Dropped', hint: 'never sent' },
 }
 
-export const metrics: MetricDef[] = dataset.metrics || []
+export const metrics: MetricDef[] = (dataset.metrics || []).map((m: MetricDef) => ({
+  ...m,
+  ...(METRIC_TEXT[m.key] || {}),
+}))
 
 export const cells: Array<{
   scenario: string

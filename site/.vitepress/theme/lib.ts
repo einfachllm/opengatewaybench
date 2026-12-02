@@ -48,6 +48,23 @@ export interface MetricDef {
   label: string
   unit: string
   better: 'higher' | 'lower'
+  /** Plain-language explanation shown under the label. */
+  hint?: string
+}
+
+// Short display names, used everywhere a gateway is named, so the table, the
+// charts and the Gateways page never disagree.
+const TARGET_NAMES: Record<string, string> = {
+  einfachllm: 'einfachllm',
+  litellm: 'LiteLLM',
+  bifrost: 'Bifrost',
+  kong: 'Kong',
+  'new-api': 'New API',
+  portkey: 'Portkey',
+}
+
+export function targetName(target: string): string {
+  return TARGET_NAMES[target] || target
 }
 
 // Colour by target, stable across every view. Two targets with the same hue
