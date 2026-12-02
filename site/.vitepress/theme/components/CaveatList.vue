@@ -27,17 +27,19 @@ defineProps<{ caveats: Caveat[] }>()
 
 <style scoped>
 .ogb-caveats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 12px;
-  margin: 22px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 16px 0;
 }
 .ogb-caveat {
-  border: 1px solid var(--ogb-border);
-  border-left: 3px solid var(--ogb-text-faint);
-  border-radius: var(--ogb-radius-sm);
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  border-left: 3px solid var(--ogb-accent);
   background: var(--ogb-bg-soft);
-  padding: 14px 16px;
+  border-radius: 0 var(--ogb-radius-sm) var(--ogb-radius-sm) 0;
+  padding: 9px 14px;
 }
 .ogb-caveat.is-warn {
   border-left-color: var(--ogb-warn);
@@ -45,26 +47,28 @@ defineProps<{ caveats: Caveat[] }>()
 .ogb-caveat.is-bad {
   border-left-color: var(--ogb-bad);
 }
-.ogb-caveat.is-info {
-  border-left-color: var(--ogb-accent);
-}
 .ogb-caveat-title {
-  font-size: 12.5px;
+  flex: none;
+  font-size: 13px;
   font-weight: 650;
   color: var(--ogb-text);
-  margin-bottom: 5px;
 }
 .ogb-caveat-body {
-  margin: 0;
-  font-size: 12.5px;
+  margin: 0 !important;
+  font-size: 13px;
+  line-height: 1.5 !important;
   color: var(--ogb-text-dim);
-  line-height: 1.6;
 }
 .ogb-caveat-body :deep(code) {
-  font-size: 11.5px;
+  font-size: 12px;
   background: var(--ogb-code-bg);
   padding: 1px 5px;
   border-radius: 4px;
-  font-family: var(--ogb-mono);
+}
+@media (max-width: 560px) {
+  .ogb-caveat {
+    flex-direction: column;
+    gap: 2px;
+  }
 }
 </style>

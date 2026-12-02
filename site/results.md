@@ -1,178 +1,136 @@
 ---
 title: Results
+aside: false
+outline: false
 ---
 
 <script setup>
 import { ref, computed } from 'vue'
 import { cells, metrics, datasetFor } from './.vitepress/theme/data'
+import { offeredRate, isSaturated, builtFromSource, targetName, scenarioName } from './.vitepress/theme/lib'
 
 const selected = ref(0)
-const current = computed(() => cells[selected.value] || null)
-const data = computed(() => (current.value ? datasetFor(current.value.scenario, current.value.profile) : null))
-const shortMetrics = computed(() => metrics.filter((m) => m.key !== 'dropped_iterations'))
+const cell = computed(() => cells[selected.value] || null)
+const data = computed(() => (cell.value ? datasetFor(cell.value.scenario, cell.value.profile) : null))
+const tableMetrics = computed(() => metrics.filter((m) => m.key !== 'dropped_iterations'))
 
-function offeredRate(ds) {
-  const r = ds?.runs?.[0]?.params?.RATE
-  return r ? Number(r) : 200
-}
+const names = (runs) => runs.map((r) => `<strong>${targetName(r.target)}</strong>`).join(', ')
 
-const caveats = computed(() => {
+const notes = computed(() => {
+  const runs = data.value?.runs || []
+  const rate = offeredRate(runs)
   const out = []
-  const ds = data.value
-  if (!ds) return out
-  const runs = ds.runs
-  const built = runs.filter((r) => r.target_provenance?.built_from_source)
-  if (built.length) {
-    out.push({
-      title: 'Not every target is a published image',
-      severity: 'warn',
-      body:
-        built.map((r) => `<code>${r.target}</code>`).join(', ') +
-        ' was measured from a build of its source tree, not from a published image pinned by digest. ' +
-        'That result describes a commit, not an artifact anyone can pull: it is kept for reference but ' +
-        'is not comparable across targets under the methodology.',
-    })
-  }
-  const offered = offeredRate(ds)
-  const sat = runs.filter((r) => typeof r.median?.achieved_rps === 'number' && r.median.achieved_rps < offered * 0.9)
-  if (sat.length) {
-    out.push({
-      title: 'Some targets could not hold the offered rate',
-      severity: 'bad',
-      body:
-        sat
-          .map((r) => `<code>${r.target}</code> (${r.median.achieved_rps.toFixed(1)} req/s of ${offered})`)
-          .join(', ') +
-        ' fell short and queued instead: latency rose and requests were dropped. That is the measurement, ' +
-        'not a broken run — a rate lowered until every target kept up would hide exactly the difference ' +
-        'this benchmark exists to show.',
-    })
-  }
-  out.push({
-    title: 'One machine, one upstream',
-    severity: 'info',
-    body:
-      'Every figure comes from a single host with a deterministic fake upstream that answers in ~0 ms. There is ' +
-      'no real provider latency, tokenizer or rate limit, so read these as relay overhead and throughput, not as ' +
-      'a forecast of production latency.',
-  })
-  out.push({
-    title: 'Three repetitions, one median',
-    severity: 'info',
-    body:
-      'The median of three runs is reported and the spread between them is shown on each card. That supports a ' +
-      'comparison, not a confidence interval; treat a small gap between two targets as noise until a repeated ' +
-      'campaign says otherwise.',
-  })
+  const sat = runs.filter((r) => isSaturated(r, rate))
+  if (sat.length) out.push({ severity: 'bad', title: 'Saturated', body: `${names(sat)} could not handle ${rate} req/s. Requests queued and timed out.` })
+  const src = runs.filter(builtFromSource)
+  if (src.length) out.push({ severity: 'warn', title: 'Source build', body: `${names(src)} was built from source, not from a published image. Reference only.` })
+  if (new Set(runs.map((r) => r.limits?.gateway_mem_mib)).size > 1)
+    out.push({ severity: 'info', title: 'Memory limits', body: 'Some gateways needed a higher memory limit to start. See the run details.' })
+  out.push({ severity: 'info', title: 'Fake upstream', body: 'The model answers instantly, so these numbers show gateway overhead only.' })
   return out
 })
 </script>
 
 # Results
 
-Every number below is the median of three repetitions of the same scenario on
-the same machine. Each run directory is published with its raw k6 summary,
-container stats and gateway log, so any figure can be checked.
+<p class="ogb-test" v-if="cell">
+  <span class="ogb-test-label">{{ cells.length === 1 ? 'One test so far' : 'Test' }}</span>
+  <strong>{{ scenarioName(cell.scenario) }}</strong>
+</p>
 
-<div v-if="cells.length > 1" class="ogb-switch">
+Same load, same machine, same limits for every gateway. More test types will be added here.
+
+<div v-if="cells.length > 1" class="ogb-switch" role="tablist">
   <button
     v-for="(c, i) in cells"
     :key="c.path"
+    type="button"
+    role="tab"
+    :aria-selected="i === selected"
     class="ogb-switch-btn"
     :class="{ 'is-active': i === selected }"
     @click="selected = i"
-  >
-    {{ c.scenario.replace('.js', '') }} · {{ c.profile }}
-    <span class="ogb-switch-count">{{ c.targets.length }}</span>
-  </button>
+  >{{ scenarioName(c.scenario) }}</button>
 </div>
 
 <template v-if="data">
-  <StatStrip :runs="data.runs" :skipped="cells.length ? undefined : undefined" />
 
-  <Leaderboard
-    :runs="data.runs"
-    :metrics="metrics"
-    :scenario="data.scenario"
-    :profile="data.profile"
-  />
+<StatStrip :runs="data.runs" />
 
-  <h2>Every metric, side by side</h2>
+<Takeaways :runs="data.runs" :metrics="tableMetrics" />
 
-  <p class="ogb-hint">
-    One card per metric, so the shape of a trade-off is visible: a gateway can win
-    on latency and lose on memory. Bars are relative to the best target in the set.
-  </p>
+## All numbers
 
-  <MetricGrid :runs="data.runs" :metrics="shortMetrics" />
+<Leaderboard :runs="data.runs" :metrics="tableMetrics" />
 
-  <h2>What each result was</h2>
+## Compare
 
-  <p class="ogb-hint">
-    The provenance behind every figure: the image that was pinned, the commit
-    that produced it, the limits Docker actually applied, and the spread across
-    the repetitions behind the median.
-  </p>
+<MetricChart :runs="data.runs" :metrics="tableMetrics" />
 
-  <TargetCards :runs="data.runs" :metrics="shortMetrics" />
+## Good to know
 
-  <h2>Read this before quoting a number</h2>
+<CaveatList :caveats="notes" />
 
-  <CaveatList :caveats="caveats" />
+<details class="ogb-runs">
+  <summary>Run details per gateway</summary>
+  <TargetCards :runs="data.runs" :metrics="tableMetrics" />
+</details>
 
-  <h2>Check it yourself</h2>
-
-  <p>
-    The complete raw data for these runs is in the
-    <a href="./raw-data">raw data section</a>, and the harness that produced it is
-    <a href="https://github.com/einfachllm/opengatewaybench" target="_blank" rel="noopener">in the repository</a>.
-    To reproduce a run, the quick start is three commands; the
-    <a href="./methodology">methodology</a> lists the rules a number has to
-    satisfy before it belongs on this page.
-  </p>
 </template>
 
-<p v-else class="ogb-hint">
-  No publishable run is bundled with this build. Run a scenario, then
-  <code>./run.sh publish</code>.
-</p>
+<p v-else class="ogb-hint">No dataset in this build. Run a scenario, then <code>./run.sh publish</code>.</p>
 
 <style scoped>
 .ogb-switch {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
-  margin: 20px 0 8px;
+  margin: 16px 0 0;
 }
 .ogb-switch-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
   background: var(--ogb-bg-soft);
   border: 1px solid var(--ogb-border);
   color: var(--ogb-text-dim);
-  font-size: 12.5px;
-  font-weight: 600;
-  padding: 7px 14px;
+  font: 600 12.5px/1 var(--ogb-mono);
+  padding: 8px 14px;
   border-radius: 999px;
   cursor: pointer;
-  transition: all 0.15s;
-  font-family: inherit;
 }
-.ogb-switch-btn:hover {
+.ogb-switch-btn:hover,
+.ogb-switch-btn.is-active {
   border-color: var(--ogb-accent);
   color: var(--ogb-text);
 }
 .ogb-switch-btn.is-active {
-  border-color: var(--ogb-accent);
-  background: var(--ogb-selected-bg);
-  color: var(--ogb-text);
+  background: var(--vp-c-brand-soft);
 }
-.ogb-switch-count {
-  font-family: var(--ogb-mono);
-  font-size: 10.5px;
-  background: var(--ogb-chip-bg-strong);
-  padding: 1px 6px;
+.ogb-test {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 0 !important;
+  font-size: 16px;
+}
+.ogb-test-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ogb-accent);
+  border: 1px solid var(--ogb-accent);
   border-radius: 999px;
+  padding: 2px 9px;
+}
+.ogb-runs {
+  margin-top: 32px;
+  border: 1px solid var(--ogb-border);
+  border-radius: var(--ogb-radius-sm);
+  padding: 4px 16px;
+}
+.ogb-runs > summary {
+  cursor: pointer;
+  font-weight: 650;
+  padding: 12px 0;
 }
 </style>
