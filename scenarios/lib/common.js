@@ -97,8 +97,9 @@ function parseServerTiming(value) {
 }
 
 // One chat completion. `base` is the gateway or, for the baseline, the fake
-// itself (which needs no key). Records status counters and the
-// Server-Timing split, and checks the body is a complete answer.
+// itself (which needs no key). Records status counters and the target's own
+// overhead header (Server-Timing, or LiteLLM's x-litellm-overhead-duration-ms),
+// and checks the body is a complete answer.
 export function chat(base, model, stream) {
   const headers = { 'Content-Type': 'application/json', ...extraHeaders };
   if (base === GATEWAY) headers.Authorization = `Bearer ${API_KEY}`;
@@ -117,6 +118,13 @@ export function chat(base, model, stream) {
     const st = parseServerTiming(res.headers['Server-Timing']);
     if (st.gateway !== undefined) gatewayOverhead.add(st.gateway);
     if (st.upstream !== undefined) upstreamTtfb.add(st.upstream);
+    // LiteLLM does not send Server-Timing; it reports its own overhead in a
+    // dedicated header. Same metric name, different definition - the report
+    // names the source per target and the columns are not compared.
+    if (st.gateway === undefined) {
+      const lt = parseFloat(res.headers['x-litellm-overhead-duration-ms']);
+      if (!Number.isNaN(lt)) gatewayOverhead.add(lt);
+    }
   }
   check(res, {
     'status is 2xx': (r) => r.status >= 200 && r.status < 300,
