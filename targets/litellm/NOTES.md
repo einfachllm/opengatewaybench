@@ -12,10 +12,14 @@ per call. Keys are minted with `POST /key/generate`.
 **Controls available in this build:** virtual-key budgets and `rpm`/`tpm`
 limits (Postgres), and guardrails as `pre_call` hooks; in the OSS build a
 guardrail is global (key-level `guardrails` answers 403 without a license).
-**None is enabled for scenario 01.** At the offered 200 req/s this proxy
+**None is enabled for either scenario.** At the offered 200 req/s this proxy
 saturates its core and queues, so the run needs the generator's 2 GiB
 (`K6_MEM` in the profile): with 1 GiB k6 itself is OOM-killed before it can
 write a summary. The gateway's numbers do not depend on the generator's memory.
+Both the chat and the Messages run land at roughly 44-47 req/s with ~27-29%
+failed requests and the gateway pinned at 100% of its core; the Anthropic
+bridge is slightly slower, but the single process, not the request shape, is
+the limit.
 
 **Limits differ from the profile:** the proxy runs with 5 GiB
 (`LITELLM_MEM`), not the profile's 512 MiB gateway budget - a Python proxy does
