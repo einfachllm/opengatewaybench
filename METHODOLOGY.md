@@ -85,10 +85,15 @@ Create `targets/<name>/` with:
 
 Then `./run.sh build -t <name>` and `./run.sh run 01 -p small -t <name>`.
 
-## Known limits of v0.1
+## Known limits of v0.2
 
-- One scenario, non-streamed only; streaming, capacity (ramp), concurrency,
-  spike and failover scenarios follow.
+- Non-streamed only. `02-chat-stream` needs a client that reads SSE
+  incrementally; k6's `http.post` buffers the body, so TTFT and inter-token
+  latency are not measured yet.
+- `03-ramp-capacity` finds a maximum sustainable rate at one fixed SLO; it is
+  not a full latency-throughput curve.
+- Concurrency, spike, tenant-cardinality, accounting-reconciliation and
+  failover scenarios follow.
 - One fixed upstream and prompt size; no real provider latency, tokenizer or
   rate limits.
 - One host; no TLS, ingress or multi-node network path.

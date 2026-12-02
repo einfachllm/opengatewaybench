@@ -186,6 +186,8 @@ def overhead_source(target):
         return "not available (New API exposes no timing header)"
     if target == "portkey":
         return "not available (Portkey OSS exposes no timing header)"
+    if target == "baseline":
+        return "not applicable (fake-llm direct; this is the harness floor)"
     return "Server-Timing: gateway (arrival until the upstream request is sent)"
 
 

@@ -1,0 +1,26 @@
+# Target "baseline": the deterministic fake LLM exposed directly, with no
+# gateway in front. This is a calibration target, not a competitor: it measures
+# the rig's own cost (Docker network, k6 HTTP client, fake-llm) so a gateway's
+# end-to-end number can be read net of that floor.
+#
+# It reuses the locally built fake-llm image, so its result is not publishable
+# under METHODOLOGY.md rule 1. `run.sh` skips scenario 00 in `suite`; run it
+# explicitly:
+#   ./run.sh run 00 -t baseline --repeat 3
+services:
+  gateway:
+    image: einfachllm-loadtest/fake-llm:local
+    environment:
+      FAKE_PORT: "8000"
+    cpuset: "${GATEWAY_CPUSET:?}"
+    cpus: ${GATEWAY_CPUS:?}
+    mem_limit: ${GATEWAY_MEM:?}
+    memswap_limit: ${GATEWAY_MEM:?}
+    ulimits:
+      nofile:
+        soft: ${CONTAINER_NOFILE:-65536}
+        hard: ${CONTAINER_NOFILE:-65536}
+    ports:
+      - "127.0.0.1:${GATEWAY_PORT:-8000}:8000"
+    volumes:
+      - ./fake-llm/profiles.json:/etc/fake-llm/profiles.json:ro

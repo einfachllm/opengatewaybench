@@ -313,6 +313,8 @@ def overhead_source(meta):
         return "no overhead header exposed by Kong OSS (columns stay empty)"
     if target == "new-api":
         return "no overhead header exposed by New API (columns stay empty)"
+    if target == "baseline":
+        return "not applicable (fake-llm direct; this is the harness floor)"
     return "Server-Timing: arrival until the upstream request is sent"
 
 
@@ -351,28 +353,31 @@ def render_rep(res):
                  "VUs ready (raise PRE_VUS / MAX_VUS) or too little CPU; check the baseline (scenario 00).")
         L.append("")
 
-    L.append("## Measured phase")
-    L.append("")
-    L.append("| metric | value |")
-    L.append("|---|---|")
-    target = plan.get("target")
-    L.append(f"| requests | {fmt(m['requests'])} in {fmt(plan.get('main_seconds'))} s |")
-    L.append(f"| achieved / target rate | {fmt(m['achieved_rps'])} req/s"
-             f"{f' / {fmt(target)} req/s' if target and plan.get('kind') == 'constant' else ''} |")
-    L.append(f"| successful (2xx) rate | {fmt(m['ok_rps'])} req/s |")
-    L.append(f"| error rate | {pct(m['error_rate'])} |")
-    L.append(f"| latency p50 / p95 / p99 / max | {fmt(m['p50_ms'])} / {fmt(m['p95_ms'])} / {fmt(m['p99_ms'])} / {fmt(m['max_ms'])} ms |")
-    L.append(f"| time to first byte p50 / p99 | {fmt(m['ttfb_p50_ms'])} / {fmt(m['ttfb_p99_ms'])} ms |")
-    L.append(f"| gateway overhead p50 / p99 ({overhead_source(meta)}) | {fmt(m['gw_overhead_p50_ms'], 2)} / {fmt(m['gw_overhead_p99_ms'], 2)} ms |")
-    L.append(f"| upstream TTFB p50 (Server-Timing) | {fmt(m['upstream_ttfb_p50_ms'], 2)} ms |")
-    L.append(f"| status 2xx / 429 / other 4xx / 5xx / network | {fmt(m['status_2xx'])} / {fmt(m['status_429'])} / "
-             f"{fmt(m['status_4xx_other'])} / {fmt(m['status_5xx'])} / {fmt(m['status_network_error'])} |")
-    L.append(f"| max VUs | {fmt(res['vus_max'])} |")
-    if plan.get("limit_per_min"):
-        minutes = (plan.get("main_seconds") or 0) / 60
-        L.append(f"| expected 2xx under the limit | ≈ {fmt(plan['limit_per_min'] * minutes, 0)} "
-                 f"(+ up to one full bucket at start) for {plan['limit_per_min']}/min |")
-    L.append("")
+    # A stepped run has no single "measured phase": its arrival rate changes
+    # every window. Show the per-step windows instead of a zero-valued main row.
+    if plan.get("kind") != "stepped":
+        L.append("## Measured phase")
+        L.append("")
+        L.append("| metric | value |")
+        L.append("|---|---|")
+        target = plan.get("target")
+        L.append(f"| requests | {fmt(m['requests'])} in {fmt(plan.get('main_seconds'))} s |")
+        L.append(f"| achieved / target rate | {fmt(m['achieved_rps'])} req/s"
+                 f"{f' / {fmt(target)} req/s' if target and plan.get('kind') == 'constant' else ''} |")
+        L.append(f"| successful (2xx) rate | {fmt(m['ok_rps'])} req/s |")
+        L.append(f"| error rate | {pct(m['error_rate'])} |")
+        L.append(f"| latency p50 / p95 / p99 / max | {fmt(m['p50_ms'])} / {fmt(m['p95_ms'])} / {fmt(m['p99_ms'])} / {fmt(m['max_ms'])} ms |")
+        L.append(f"| time to first byte p50 / p99 | {fmt(m['ttfb_p50_ms'])} / {fmt(m['ttfb_p99_ms'])} ms |")
+        L.append(f"| gateway overhead p50 / p99 ({overhead_source(meta)}) | {fmt(m['gw_overhead_p50_ms'], 2)} / {fmt(m['gw_overhead_p99_ms'], 2)} ms |")
+        L.append(f"| upstream TTFB p50 (Server-Timing) | {fmt(m['upstream_ttfb_p50_ms'], 2)} ms |")
+        L.append(f"| status 2xx / 429 / other 4xx / 5xx / network | {fmt(m['status_2xx'])} / {fmt(m['status_429'])} / "
+                 f"{fmt(m['status_4xx_other'])} / {fmt(m['status_5xx'])} / {fmt(m['status_network_error'])} |")
+        L.append(f"| max VUs | {fmt(res['vus_max'])} |")
+        if plan.get("limit_per_min"):
+            minutes = (plan.get("main_seconds") or 0) / 60
+            L.append(f"| expected 2xx under the limit | ≈ {fmt(plan['limit_per_min'] * minutes, 0)} "
+                     f"(+ up to one full bucket at start) for {plan['limit_per_min']}/min |")
+        L.append("")
 
     if res["steps"]:
         unit = plan.get("unit")
@@ -491,23 +496,26 @@ def cmd_run(run_dir):
         return results
     first = results[0]
     L = [f"# {first['meta'].get('scenario')} – {first['meta'].get('target', 'einfachllm')} – profile {first['meta'].get('profile')} – {len(results)} repetition(s)", ""]
-    L.append(f"Target: {first['meta'].get('target_version', '?')}. Gateway overhead from {overhead_source(first['meta'])}.")
+    L.append(f"Target: {first['meta'].get('target_version', '?')}. Timing: {overhead_source(first['meta'])}.")
     L.append("")
     L.append("Median over repetitions; each repetition ran on a fresh stack. Details per repetition: "
              + ", ".join(f"[{os.path.basename(r['dir'])}]({os.path.basename(r['dir'])}/report.md)" for r in results))
     L.append("")
-    L.append("| rep | " + " | ".join(label for _, label in KEYS) + " | gw CPU avg | gw mem max | dropped | SLO |")
-    L.append("|---" * (len(KEYS) + 5) + "|")
     figs = [figures(r) for r in results]
-    for r, f in zip(results, figs):
-        cells = [pct(f[k]) if k == "error_rate" else fmt(f[k], 2 if "gw_" in k else 1) for k, _ in KEYS]
-        L.append(f"| {os.path.basename(r['dir'])} | " + " | ".join(cells)
-                 + f" | {fmt(f['gw_cpu_avg_pct'])}% | {fmt(f['gw_mem_max_mib'])} MiB | {fmt(f['dropped_iterations'])}"
-                 + f" | {'pass' if r['meta'].get('thresholds_passed') else 'miss'} |")
     medians = {k: med([f.get(k) for f in figs]) for f in figs for k in f}
-    cells = [pct(medians[k]) if k == "error_rate" else fmt(medians[k], 2 if "gw_" in k else 1) for k, _ in KEYS]
-    L.append("| **median** | " + " | ".join(f"**{c}**" for c in cells)
-             + f" | **{fmt(medians['gw_cpu_avg_pct'])}%** | **{fmt(medians['gw_mem_max_mib'])} MiB** | {fmt(medians['dropped_iterations'])} | |")
+    if first["plan"].get("kind") != "stepped":
+        L.append("| rep | " + " | ".join(label for _, label in KEYS) + " | gw CPU avg | gw mem max | dropped | SLO |")
+        L.append("|---" * (len(KEYS) + 5) + "|")
+        for r, f in zip(results, figs):
+            cells = [pct(f[k]) if k == "error_rate" else fmt(f[k], 2 if "gw_" in k else 1) for k, _ in KEYS]
+            L.append(f"| {os.path.basename(r['dir'])} | " + " | ".join(cells)
+                     + f" | {fmt(f['gw_cpu_avg_pct'])}% | {fmt(f['gw_mem_max_mib'])} MiB | {fmt(f['dropped_iterations'])}"
+                     + f" | {'pass' if r['meta'].get('thresholds_passed') else 'miss'} |")
+        cells = [pct(medians[k]) if k == "error_rate" else fmt(medians[k], 2 if "gw_" in k else 1) for k, _ in KEYS]
+        L.append("| **median** | " + " | ".join(f"**{c}**" for c in cells)
+                 + f" | **{fmt(medians['gw_cpu_avg_pct'])}%** | **{fmt(medians['gw_mem_max_mib'])} MiB** | {fmt(medians['dropped_iterations'])} | |")
+    else:
+        L.append("Stepped run: the arrival rate changes each window; per-step results are below.")
     L.append("")
     if first["steps"]:
         unit = first["plan"].get("unit")

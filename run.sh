@@ -320,6 +320,9 @@ suite_scenarios() {
   for f in "$HERE"/scenarios/[0-9]*.js; do
     [[ -f "$f" ]] || continue
     name="$(basename "$f" .js)"
+    # 00 measures the rig itself and only makes sense against the `baseline`
+    # target, so it is run explicitly rather than once per gateway.
+    if [[ "$name" == 00-* ]]; then continue; fi
     if [[ "$WITH_SOAK" == 1 || "$name" != 05-* ]]; then
       echo "${name:0:2}"
     fi
@@ -498,7 +501,10 @@ run_once() {
   key="$(mint_key)"
   smoke "$key"
 
-  curl -fsS "http://127.0.0.1:$FAKE_PORT/stats" >"$dir/fake-stats-before.json"
+  # A target whose gateway *is* the fake (the baseline) points this at its
+  # published port; every normal target uses the shared fake's host port.
+  local fake_stats_url="${TARGET_FAKE_STATS_URL:-http://127.0.0.1:$FAKE_PORT/stats}"
+  curl -fsS "$fake_stats_url" >"$dir/fake-stats-before.json"
   snapshot_metrics "$dir/metrics-before.prom"
 
   sample_stats "$dir/stats.jsonl" &
@@ -533,7 +539,7 @@ run_once() {
   kill "$sampler" 2>/dev/null || true
   wait "$sampler" 2>/dev/null || true
 
-  curl -fsS "http://127.0.0.1:$FAKE_PORT/stats" >"$dir/fake-stats-after.json" || true
+  curl -fsS "$fake_stats_url" >"$dir/fake-stats-after.json" || true
   snapshot_metrics "$dir/metrics-after.prom"
   compose logs --no-color --since "$started" gateway >"$dir/gateway.log" 2>&1 || true
   write_meta "$dir" "$scenario_file" "$rep" "$code" "$started" "$finished"
