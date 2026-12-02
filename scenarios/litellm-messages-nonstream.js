@@ -37,7 +37,6 @@ const PROMPT = 'lorem ipsum dolor sit amet '.repeat(Math.ceil(PROMPT_BYTES / 27)
 // `complete message` also fails for a non-2xx response, so its pass rate is
 // bounded by the configured HTTP error budget, not a separate fixed 99%.
 const COMPLETE_RATE = 1 - envFloat('SLO_ERROR_RATE', 0.01);
-const STARTED_EPOCH_MS = Date.now();
 
 export const options = {
   scenarios: constantRateScenarios('run', RATE, DURATION, WARMUP),
@@ -122,7 +121,6 @@ export const handleSummary = summary({
   target: RATE,
   main_seconds: DURATION,
   warmup_seconds: WARMUP,
-  started_epoch_ms: STARTED_EPOCH_MS,
   model: MODEL,
   stream: false,
   endpoint: '/v1/messages',

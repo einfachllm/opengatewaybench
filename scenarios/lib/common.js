@@ -282,6 +282,15 @@ export function summary(plan) {
 function writeSummary(data, plan) {
   const out = {};
   const path = __ENV.SUMMARY_PATH;
+  // k6 re-runs this module's init context in the runtime that calls
+  // handleSummary, so a module-level Date.now() there would record the end of
+  // the run. Anchor the measured window to the generator's clock instead:
+  // k6's reported run duration covers setup, iterations and teardown, so
+  // subtracting it from the summary's own clock recovers the run start.
+  const runMs = data.state && data.state.testRunDurationMs;
+  if (typeof runMs === 'number' && Number.isFinite(runMs)) {
+    plan.started_epoch_ms = Date.now() - runMs;
+  }
   data.loadtest_plan = plan;
   if (path) out[path] = JSON.stringify(data, null, 2);
   const m = data.metrics;
