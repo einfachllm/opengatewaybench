@@ -17,6 +17,13 @@ on:
       - 'site/**'
       - 'tools/publish.py'
       - '.github/workflows/deploy-site.yml'
+  # A PR builds the site but does not deploy it, so a broken page or a stale
+  # dataset is caught before it reaches main.
+  pull_request:
+    paths:
+      - 'site/**'
+      - 'tools/publish.py'
+      - '.github/workflows/deploy-site.yml'
   workflow_dispatch:
 
 permissions:
@@ -72,6 +79,8 @@ jobs:
 
   deploy:
     needs: build
+    # Only main deploys; a PR just proves the site still builds.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
