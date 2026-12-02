@@ -219,7 +219,7 @@ const hasSLO = computed(() => props.runs.some((r) => r.slo_passed === false))
 }
 .ogb-th-metric:hover {
   color: var(--ogb-text);
-  background: #202634;
+  background: var(--ogb-th-hover);
 }
 .ogb-th-metric.is-active {
   color: var(--ogb-accent);
@@ -243,10 +243,10 @@ const hasSLO = computed(() => props.runs.some((r) => r.slo_passed === false))
   transition: background 0.12s;
 }
 .ogb-table tbody tr:hover {
-  background: rgba(77, 156, 255, 0.05);
+  background: var(--ogb-row-hover);
 }
 .ogb-table tbody tr.is-sat {
-  background: rgba(255, 107, 107, 0.045);
+  background: var(--ogb-row-bad-bg);
 }
 .ogb-td-rank {
   color: var(--ogb-text-faint);
@@ -270,7 +270,7 @@ const hasSLO = computed(() => props.runs.some((r) => r.slo_passed === false))
   margin-left: 9px;
 }
 .ogb-td-metric.is-active {
-  background: rgba(77, 156, 255, 0.05);
+  background: var(--ogb-cell-active);
 }
 .ogb-cell {
   display: flex;

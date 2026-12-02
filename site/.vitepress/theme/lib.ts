@@ -53,13 +53,19 @@ export interface MetricDef {
 
 // Colour by target, stable across every view. Two targets with the same hue
 // would make the charts lie about which line is which.
+//
+// The colour is a CSS custom property, not a literal, because a hue that reads
+// as a dot on the dark page disappears on the light one: the six accents are
+// defined per mode in style.css. The hsl() fallback keeps one hue per unknown
+// target deterministic, and picks its saturation/lightness from mode tokens so
+// a target that is not in the list is still legible on either background.
 const TARGET_COLORS: Record<string, string> = {
-  einfachllm: '#4d9cff',
-  litellm: '#3ddc97',
-  bifrost: '#ffb454',
-  kong: '#c792ea',
-  'new-api': '#ff6b6b',
-  portkey: '#64d8cb',
+  einfachllm: 'var(--ogb-target-einfachllm)',
+  litellm: 'var(--ogb-target-litellm)',
+  bifrost: 'var(--ogb-target-bifrost)',
+  kong: 'var(--ogb-target-kong)',
+  'new-api': 'var(--ogb-target-new-api)',
+  portkey: 'var(--ogb-target-portkey)',
 }
 
 export function targetColor(target: string): string {
@@ -67,7 +73,7 @@ export function targetColor(target: string): string {
   // Deterministic fallback: the same unknown target always gets the same hue.
   let h = 0
   for (const ch of target) h = (h * 31 + ch.charCodeAt(0)) % 360
-  return `hsl(${h} 70% 62%)`
+  return `hsl(${h} var(--ogb-target-sat, 62%) var(--ogb-target-lit, 40%))`
 }
 
 export function fmtNum(v: number | null | undefined, digits = 2): string {
@@ -126,7 +132,7 @@ export interface Index {
   metrics: MetricDef[]
   cells: Array<{ scenario: string; profile: string; targets: string[]; runs: number; path: string }>
   skipped: Array<{ run: string; reason: string }>
-  capabilities_note: string
+  metrics_note: string
 }
 
 /** Load the dataset for one (scenario, profile) cell. */

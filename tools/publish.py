@@ -33,10 +33,12 @@ METRICS = [
 ]
 
 # Provenance a published number must carry (METHODOLOGY.md): the image as the
-# run recorded it, and the harness commit that produced it.
-CAPABILITIES_NOTE = (
-    "Controls a target enforces in the build that was measured. A control the "
-    "build does not offer is reported as 'not available', never as zero."
+# run recorded it, and the harness commit that produced it. The site renders a
+# performance comparison only, so this note describes the metric table, not a
+# feature matrix.
+DATASET_NOTE = (
+    "Performance figures for the measured build of each target. A metric the "
+    "build does not expose is recorded as 'not available', never as zero."
 )
 
 
@@ -299,7 +301,7 @@ def main(argv):
     os.makedirs(out_dir, exist_ok=True)
     index = {"generated_from": "tools/publish.py",
              "metrics": [{"key": k, "label": l, "unit": u, "better": b} for k, l, u, b in METRICS],
-             "capabilities_note": CAPABILITIES_NOTE,
+             "metrics_note": DATASET_NOTE,
              "cells": [], "skipped": skipped}
     for (scenario, profile), records in sorted(cells.items()):
         records.sort(key=lambda r: (r["target"], r["started_utc"]))
