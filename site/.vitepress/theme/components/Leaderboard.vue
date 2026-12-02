@@ -85,7 +85,7 @@ const sorted = computed(() => {
               v-for="m in metrics"
               :key="m.key"
               class="ogb-mono"
-              :class="{ 'is-active': m.key === active?.key, 'is-best': value(run, m) !== null && value(run, m) === best[m.key] }"
+              :class="{ 'is-active': m.key === active?.key, 'is-best': !builtFromSource(run) && value(run, m) !== null && value(run, m) === best[m.key] }"
             >
               {{ fmtMetric(value(run, m), m.unit) }}
             </td>

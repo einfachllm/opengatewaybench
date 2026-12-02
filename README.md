@@ -9,12 +9,13 @@ applied, and every report is generated from raw k6 output that is stored next
 to it. The rules that keep a comparison honest are in
 [`METHODOLOGY.md`](METHODOLOGY.md).
 
-**Status: v0.1.** One scenario (`01-chat-nonstream`, a constant arrival rate of
-200 req/s on the `small` profile). Two targets are configured in this repository
-(`einfachllm`, `litellm`); the published dataset was produced by a six-target
-campaign whose target directories live with the harness and are imported here
-as they are validated. Anything not listed in the target table below is simply
-not measured yet, which is different from being slow.
+**Status: v0.1.** One cross-target scenario (`01-chat-nonstream`, a constant
+arrival rate of 200 req/s on the `small` profile) and six configured targets
+(`einfachllm`, `litellm`, `bifrost`, `kong`, `new-api`, `portkey`). There is also
+one target-specific scenario, `litellm-messages-nonstream`, which measures
+LiteLLM's Anthropic `/v1/messages` route without putting non-comparable targets
+on that table. Anything not listed in the target table below is simply not
+measured yet, which is different from being slow.
 
 ## Quick start
 
@@ -29,6 +30,7 @@ cd opengatewaybench
 ./run.sh build  -t einfachllm             # pull the image, build the fake
 ./run.sh run 01 -p small -t einfachllm --repeat 3
 ./run.sh run 01 -p small -t litellm    --repeat 3
+./run.sh run litellm-messages -p small -t litellm --repeat 3
 
 ./run.sh publish                          # regenerate the website's dataset
 ```
@@ -43,7 +45,7 @@ raw k6 summary, `meta.json`, container stats and the gateway log. Use
 | target | image | key | gateway budget |
 |---|---|---|---|
 | `einfachllm` | `ghcr.io/einfachllm/einfachllm@sha256:e09480c3…` (v0.3.0) | `POST /admin/keys` | profile (`512m`) |
-| `litellm` | `litellm/litellm@sha256:ce00096d…` (v1.111.0) | `POST /key/generate` | `LITELLM_MEM` (`5g`) |
+| `litellm` | `litellm/litellm@sha256:7e26f198…` (v1.112.0) | `POST /key/generate` | `LITELLM_MEM` (`5g`) |
 | `bifrost` | `maximhq/bifrost@sha256:5d36913f…` (v2.7.0 OSS) | static virtual key in `config.json` | `BIFROST_MEM` (`512m`) |
 | `kong` | `kong@sha256:e9b87ddd0e60…` (3.9.5 OSS) | static HS256 JWT | `KONG_MEM` (`1g`) |
 | `new-api` | `calciumion/new-api@sha256:3015ce453f9a…` (v1.0.0-rc.52) | Admin API seed | `NEWAPI_MEM` (`1g`) |

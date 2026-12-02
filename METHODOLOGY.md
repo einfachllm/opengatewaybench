@@ -26,7 +26,12 @@ up as latency and dropped iterations instead of quietly lowering the load.
 - **Smoke check** before loading: every configured model answers once, so a
   broken target fails fast instead of producing a report full of errors.
 - **Three repetitions**, median reported, every repetition kept. No outlier is
-  dropped.
+  dropped. A run passes the SLO only if every repetition passes it.
+- **Measured-window stats.** Container CPU and memory are taken from the
+  120 s measured phase, not from k6 startup, the warm-up, or teardown. The
+  report shows the gateway alone and the whole target stack (gateway,
+  database, cache, load balancer); the generator and fake upstream are
+  excluded from the stack total.
 
 ## What a result records
 
@@ -44,7 +49,8 @@ publishable.
 
 1. **A published artifact.** A target is an image pinned by digest. The
    benchmark never builds a target from source; otherwise the result describes
-   whatever commit was lying around.
+   whatever commit was lying around. `tools/publish.py` enforces this: a run
+   without a digest is refused rather than ranked.
 2. **One owner per target.** Each `targets/<name>/` is configured the way its
    own documentation recommends for production, and its maintainers are asked
    to review changes to that directory. Deviations are written down in the

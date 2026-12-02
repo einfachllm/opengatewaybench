@@ -1,6 +1,6 @@
 # LiteLLM
 
-**Image:** `litellm/litellm@sha256:ce00096d…` (v1.111.0), the standalone proxy
+**Image:** `litellm/litellm@sha256:7e26f198…` (v1.112.0), the standalone proxy
 from Docker Hub, single process. Virtual keys need Postgres, so the target
 shares the rig's Postgres; a `migrations` service runs Prisma before the proxy
 starts.
@@ -26,3 +26,10 @@ the applied values rather than the requested ones.
 **Overhead:** `x-litellm-overhead-duration-ms` measures all processing outside
 the provider call — a different metric from einfachllm's `Server-Timing`. The
 report names it per target; compare end-to-end latency and rate.
+
+**`/v1/messages` routing:** LiteLLM's default is the OpenAI Responses API,
+which fake-llm does not implement. `config.yaml` therefore enables the
+documented `use_chat_completions_url_for_anthropic_messages` bridge, so the
+Anthropic-format request is translated to the same `/chat/completions` upstream
+every other target uses. The extra `litellm-messages-nonstream` scenario
+measures that path; it is LiteLLM-only and not part of the cross-target suite.

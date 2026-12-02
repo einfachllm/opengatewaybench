@@ -86,6 +86,17 @@ export function chatBody(model, stream) {
 
 const TIMEOUT = envStr('REQUEST_TIMEOUT', '120s');
 
+// k6 normalises response header names (x-litellm-... becomes
+// X-Litellm-...), and the exact casing has changed across k6 versions. Look
+// the header up case-insensitively instead of depending on one spelling.
+export function headerValue(headers, name) {
+  const wanted = name.toLowerCase();
+  for (const [key, value] of Object.entries(headers || {})) {
+    if (key.toLowerCase() === wanted) return value;
+  }
+  return undefined;
+}
+
 function parseServerTiming(value) {
   const out = {};
   if (!value) return out;
@@ -115,14 +126,14 @@ export function chat(base, model, stream) {
   else status5xx.add(1);
 
   if (res.status >= 200 && res.status < 300) {
-    const st = parseServerTiming(res.headers['Server-Timing']);
+    const st = parseServerTiming(headerValue(res.headers, 'Server-Timing'));
     if (st.gateway !== undefined) gatewayOverhead.add(st.gateway);
     if (st.upstream !== undefined) upstreamTtfb.add(st.upstream);
     // LiteLLM does not send Server-Timing; it reports its own overhead in a
     // dedicated header. Same metric name, different definition - the report
     // names the source per target and the columns are not compared.
     if (st.gateway === undefined) {
-      const lt = parseFloat(res.headers['x-litellm-overhead-duration-ms']);
+      const lt = parseFloat(headerValue(res.headers, 'x-litellm-overhead-duration-ms'));
       if (!Number.isNaN(lt)) gatewayOverhead.add(lt);
     }
   }

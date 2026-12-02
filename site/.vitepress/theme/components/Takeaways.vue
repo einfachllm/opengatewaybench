@@ -29,6 +29,7 @@ const tiles = computed(() =>
     if (!m) return []
     let best: Run | null = null
     for (const r of props.runs) {
+      if (builtFromSource(r)) continue
       const v = r.median?.[m.key]
       if (typeof v !== 'number') continue
       const bv = best?.median?.[m.key] as number | undefined

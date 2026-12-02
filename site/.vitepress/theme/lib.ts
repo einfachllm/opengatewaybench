@@ -19,10 +19,13 @@ export interface Run {
   finished_utc: string
   slo_passed: boolean
   k6_exit_code: number | null
+  k6_exit_codes?: Array<number | null>
   harness: { commit: string; branch: string; dirty: boolean }
   host: {
     hostname: string
     cpu_model: string
+    cpu_topology?: Array<Record<string, string | number>>
+    cpu_governors?: string[]
     logical_cpus: number | null
     mem_total_mib: number | null
     kernel: string
@@ -135,7 +138,10 @@ export function relativeTo(value: number | null, best: number | null): string {
 }
 
 export function bestBy(runs: Run[], metric: MetricDef): number | null {
+  // A source build is not a published artifact (METHODOLOGY.md rule 1), so it
+  // must never set the "best" value for a column.
   const vals = runs
+    .filter((r) => !builtFromSource(r))
     .map((r) => r.median?.[metric.key])
     .filter((v): v is number => typeof v === 'number' && !Number.isNaN(v))
   if (!vals.length) return null

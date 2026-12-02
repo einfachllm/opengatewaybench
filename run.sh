@@ -187,12 +187,24 @@ check() {
     [[ "$num" =~ ^[0-9]+([.][0-9]+)?$ ]] || die "memory '$1' is not a number"
     awk -v n="$num" -v m="$mult" 'BEGIN { printf "%d", n * m }'
   }
-  local total=$(( $(to_mib "$GATEWAY_MEM") * REPLICAS + $(to_mib "$PG_MEM") + $(to_mib "$FAKE_MEM") + $(to_mib "$K6_MEM") ))
+  # A target may need more than the profile's relay budget (a Python proxy does
+  # not fit 512 MiB); check() must count the cap compose will actually apply,
+  # not the profile value it overrides.
+  target_gateway_mem() {
+    if [[ -n "${TARGET_MEM_VAR:-}" ]]; then
+      printf '%s' "${!TARGET_MEM_VAR:-${TARGET_MEM_DEFAULT:-$GATEWAY_MEM}}"
+    else
+      printf '%s' "$GATEWAY_MEM"
+    fi
+  }
+  local gw_mem
+  gw_mem="$(target_gateway_mem)"
+  local total=$(( $(to_mib "$gw_mem") * REPLICAS + $(to_mib "$PG_MEM") + $(to_mib "$FAKE_MEM") + $(to_mib "$K6_MEM") ))
   [[ "$MONITORING" == 1 ]] && total=$((total + 1792))
   if ((total > mem_kb / 1024 - 512)); then
     die "the memory caps add up to ${total} MiB; this host has $((mem_kb / 1024)) MiB (keep >= 512 MiB for the host)"
   fi
-  log "limits: gateway ${GATEWAY_CPUS} CPU x ${REPLICAS} replica(s) on [${GATEWAY_CPUSET}] / ${GATEWAY_MEM} each; postgres ${PG_CPUS} on [${PG_CPUSET}] / ${PG_MEM}; fake ${FAKE_CPUS} on [${FAKE_CPUSET}] / ${FAKE_MEM}; k6 ${K6_CPUS} on [${K6_CPUSET}] / ${K6_MEM}; total ${total} MiB"
+  log "limits: gateway ${GATEWAY_CPUS} CPU x ${REPLICAS} replica(s) on [${GATEWAY_CPUSET}] / ${gw_mem} each; postgres ${PG_CPUS} on [${PG_CPUSET}] / ${PG_MEM}; fake ${FAKE_CPUS} on [${FAKE_CPUSET}] / ${FAKE_MEM}; k6 ${K6_CPUS} on [${K6_CPUSET}] / ${K6_MEM}; total ${total} MiB"
   # The containers ask for CONTAINER_NOFILE open files; runc cannot grant more
   # than the docker daemon's own hard limit.
   local want="${CONTAINER_NOFILE:-65536}" daemon_pid daemon_max
@@ -362,6 +374,25 @@ def sh(*cmd):
         return None
 
 def cpu_model():
+    # /proc/cpuinfo's "model name" field is x86-only. On ARM the useful name
+    # (Cortex-X925 / Cortex-A725) is in lscpu's model column, and a
+    # heterogeneous host has more than one.
+    try:
+        out = subprocess.run(["lscpu", "-J"], capture_output=True, text=True, check=True,
+                             env=dict(os.environ, LC_ALL="C")).stdout
+        rows = json.loads(out).get("lscpu") or []
+        names = []
+        for row in rows:
+            field = row.get("field", "").lower().rstrip(":")
+            if field == "model name":
+                # lscpu -J repeats the field once per socket; keep unique names.
+                value = row.get("data", "").strip()
+                if value and value not in names:
+                    names.append(value)
+        if names:
+            return " / ".join(names)
+    except Exception:
+        pass
     try:
         for line in open("/proc/cpuinfo"):
             if line.startswith("model name"):
@@ -369,6 +400,38 @@ def cpu_model():
     except OSError:
         pass
     return platform.processor() or None
+
+
+def cpu_topology():
+    """Per-CPU model and maximum frequency, so P/E-core placement is not hidden."""
+    base = ["lscpu", "-e=CPU,NODE,SOCKET,CORE,MAXMHZ,MINMHZ"]
+    env = dict(os.environ, LC_ALL="C")
+    # MODELNAME is newer than the other columns; older util-linux rejects the
+    # whole query if it is present. Keep the topology columns in that case.
+    for columns in ([base[0], base[1] + ",MODELNAME"], base):
+        try:
+            out = subprocess.run(columns + ["-J"], capture_output=True,
+                                 text=True, check=True, env=env).stdout
+            return json.loads(out).get("cpus") or []
+        except Exception:
+            continue
+    return []
+
+
+def cpu_governors():
+    try:
+        values = set()
+        for name in os.listdir("/sys/devices/system/cpu"):
+            if not name.startswith("cpu") or not name[3:].isdigit():
+                continue
+            path = "/sys/devices/system/cpu/%s/cpufreq/scaling_governor" % name
+            try:
+                values.add(open(path).read().strip())
+            except OSError:
+                pass
+        return sorted(values)
+    except OSError:
+        return []
 
 profile = {}
 for line in open("$PROFILE_FILE"):
@@ -411,6 +474,8 @@ meta = {
         "hostname": platform.node(),
         "kernel": platform.release(),
         "cpu_model": cpu_model(),
+        "cpu_topology": cpu_topology(),
+        "cpu_governors": cpu_governors(),
         "logical_cpus": os.cpu_count(),
         "mem_total_mib": int(open("/proc/meminfo").read().split("MemTotal:")[1].split()[0]) // 1024,
         "docker": sh("docker", "version", "--format", "{{.Server.Version}}"),

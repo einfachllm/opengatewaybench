@@ -29,6 +29,8 @@ METRICS = [
     ("error_rate", "Error rate", "%", "lower"),
     ("gw_cpu_avg_pct", "Gateway CPU", "%", "lower"),
     ("gw_mem_max_mib", "Gateway memory", "MiB", "lower"),
+    ("stack_cpu_avg_pct", "Stack CPU", "%", "lower"),
+    ("stack_mem_max_mib", "Stack memory", "MiB", "lower"),
     ("dropped_iterations", "Dropped iterations", "", "lower"),
 ]
 
@@ -76,6 +78,9 @@ def why_not_publishable(run_dir):
         if not git.get("commit"):
             return ("%s records no git commit: the result cannot be traced to a "
                     "harness revision" % os.path.basename(rep))
+        if target_provenance(meta)["built_from_source"]:
+            return ("%s measured a build from source, not a published image "
+                    "pinned by digest (METHODOLOGY.md rule 1)" % os.path.basename(rep))
     return None
 
 
@@ -129,6 +134,11 @@ def run_record(run_dir):
             spread[key] = {"min": min(vals), "max": max(vals), "n": len(vals)}
 
     started = first.get("started_utc") or ""
+    # An SLO claim belongs to the whole run, not its first repetition: one
+    # passing repetition must not hide a miss in r2/r3.
+    slo_passed = all(bool(m.get("thresholds_passed")) for m in metas)
+    exit_codes = [m.get("k6_exit_code") for m in metas]
+    k6_exit_code = next((c for c in exit_codes if c not in (0, None)), 0)
     return {
         "run": os.path.basename(run_dir),
         "scenario": first.get("scenario") or "",
@@ -138,8 +148,9 @@ def run_record(run_dir):
         "repetitions": len(reps),
         "started_utc": started,
         "finished_utc": first.get("finished_utc") or "",
-        "slo_passed": bool(first.get("thresholds_passed")),
-        "k6_exit_code": first.get("k6_exit_code"),
+        "slo_passed": slo_passed,
+        "k6_exit_code": k6_exit_code,
+        "k6_exit_codes": exit_codes,
         "harness": {"commit": git.get("commit") or "", "branch": git.get("branch") or "",
                     "dirty": bool(git.get("dirty"))},
         "host": {
@@ -211,11 +222,15 @@ LOG_TAIL_LINES = 400
 def copy_raw(run_dir, raw_root):
     """Copy the curated raw artifacts of one run under raw_root/<run>."""
     dest = os.path.join(raw_root, os.path.basename(run_dir))
+    # Replace the destination rather than merging into it: an older export may
+    # contain r2 or a log that the retained source no longer has.
+    if os.path.isdir(dest):
+        shutil.rmtree(dest)
+    os.makedirs(dest, exist_ok=True)
     notes = []
     for name in RAW_KEEP:
         src = os.path.join(run_dir, name)
         if os.path.exists(src):
-            os.makedirs(dest, exist_ok=True)
             shutil.copyfile(src, os.path.join(dest, name))
     for rep in rep_dirs(run_dir):
         rdest = os.path.join(dest, os.path.basename(rep))
@@ -289,6 +304,10 @@ def main(argv):
         out_dir, runs = argv[0], argv[1:]
     cells = {}
     skipped = []
+    # Remember the exact source directory that supplied each retained record.
+    # Basenames are not identities: two inputs can share one, and only the
+    # selected source may write that run's public artifacts.
+    retained_paths = {}
     for run in runs:
         reason = why_not_publishable(run)
         if reason:
@@ -296,15 +315,40 @@ def main(argv):
             continue
         rec = run_record(run)
         key = (rec["scenario"], rec["profile"])
-        cells.setdefault(key, []).append(rec)
+        by_target = cells.setdefault(key, {})
+        previous = by_target.get(rec["target"])
+        # A leaderboard row is the latest measurement of one target, not an
+        # archive of every time it was ever run.
+        if previous is not None:
+            newer, older = ((rec, previous) if rec["started_utc"] > previous["started_utc"]
+                            else (previous, rec))
+            skipped.append({"run": older["run"],
+                            "reason": "superseded by newer run %s" % newer["run"]})
+            by_target[rec["target"]] = newer
+            if newer is rec:
+                retained_paths[(key, rec["target"])] = run
+        else:
+            by_target[rec["target"]] = rec
+            retained_paths[(key, rec["target"])] = run
+
+    # A run basename is the public artifact id, so it must identify exactly one
+    # retained source directory.
+    by_id = {}
+    for path in retained_paths.values():
+        run_id = os.path.basename(path)
+        real = os.path.realpath(path)
+        if run_id in by_id and by_id[run_id] != real:
+            raise SystemExit("duplicate run id %r from %s and %s" %
+                             (run_id, by_id[run_id], real))
+        by_id[run_id] = real
 
     os.makedirs(out_dir, exist_ok=True)
     index = {"generated_from": "tools/publish.py",
              "metrics": [{"key": k, "label": l, "unit": u, "better": b} for k, l, u, b in METRICS],
              "metrics_note": DATASET_NOTE,
              "cells": [], "skipped": skipped}
-    for (scenario, profile), records in sorted(cells.items()):
-        records.sort(key=lambda r: (r["target"], r["started_utc"]))
+    for (scenario, profile), by_target in sorted(cells.items()):
+        records = sorted(by_target.values(), key=lambda r: r["target"])
         doc = {"scenario": scenario, "profile": profile, "runs": records}
         os.makedirs(os.path.join(out_dir, scenario), exist_ok=True)
         path = os.path.join(out_dir, scenario, profile + ".json")
@@ -316,6 +360,19 @@ def main(argv):
             "path": "%s/%s.json" % (scenario, profile),
         })
         print("wrote %s (%d target(s))" % (path, len(records)))
+
+    # A new dataset must not sit next to cell files from an older run set.
+    current_cells = set(cells)
+    for scenario_name in os.listdir(out_dir):
+        scenario_dir = os.path.join(out_dir, scenario_name)
+        if not os.path.isdir(scenario_dir):
+            continue
+        for name in os.listdir(scenario_dir):
+            if not name.endswith(".json"):
+                continue
+            if (scenario_name, name[:-5]) not in current_cells:
+                os.remove(os.path.join(scenario_dir, name))
+
     # One file the site imports at build time, so every page is statically
     # rendered: a reader without JavaScript still sees the numbers, and a
     # missing dataset fails the site build instead of rendering an empty page.
@@ -328,13 +385,20 @@ def main(argv):
     json.dump(index, open(os.path.join(out_dir, "index.json"), "w"), indent=2, sort_keys=True)
     if raw_root:
         published = []
-        for records in cells.values():
-            published.extend(records)
-        for rec in published:
-            pass
-        for run in runs:
-            if why_not_publishable(run) is None:
-                copy_raw(run, raw_root)
+        for by_target in cells.values():
+            published.extend(by_target.values())
+        # Copy only the exact sources that won selection, never another input
+        # that happens to share the run's basename.
+        for run in retained_paths.values():
+            copy_raw(run, raw_root)
+        retained_ids = set(by_id)
+        # Republishing into an existing tree must withdraw evidence for runs
+        # that are no longer in the dataset, or the site can serve stale raw
+        # files that no published record points at.
+        for name in os.listdir(raw_root):
+            path = os.path.join(raw_root, name)
+            if os.path.isdir(path) and name not in retained_ids:
+                shutil.rmtree(path)
         write_raw_index(raw_root, published)
         print("wrote raw tree %s" % raw_root)
     for s in skipped:

@@ -34,3 +34,7 @@ model_list:
 
 litellm_settings:
   drop_params: true
+  # /v1/messages defaults to the OpenAI Responses API, which fake-llm does not
+  # implement. Route it through /chat/completions, the endpoint every
+  # OpenAI-compatible upstream in this rig serves.
+  use_chat_completions_url_for_anthropic_messages: true
