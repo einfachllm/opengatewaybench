@@ -101,7 +101,7 @@ const cards = computed(() =>
 }
 .ogb-metric-track {
   height: 5px;
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--ogb-track);
   border-radius: 3px;
   overflow: hidden;
 }

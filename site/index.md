@@ -77,8 +77,8 @@ number, including the results the maintainer's own gateway loses.
   </div>
   <div class="ogb-principle">
     <div class="ogb-principle-num">03</div>
-    <h3>Capabilities, not zeros</h3>
-    <p>A control a target does not offer is reported as <em>not available</em>. It is never folded into a score as if it cost nothing.</p>
+    <h3>Missing is not zero</h3>
+    <p>A target that could not hold the rate keeps its measured number. A gap is shown as a gap, never as a zero that flatters or punishes it.</p>
   </div>
   <div class="ogb-principle">
     <div class="ogb-principle-num">04</div>
@@ -108,8 +108,8 @@ scenario can be re-run.
   padding: 84px 24px 56px;
   border-bottom: 1px solid var(--ogb-border-soft);
   background:
-    radial-gradient(900px 380px at 15% -10%, rgba(77, 156, 255, 0.14), transparent 70%),
-    radial-gradient(700px 320px at 85% 0%, rgba(61, 220, 151, 0.09), transparent 70%);
+    radial-gradient(900px 380px at 15% -10%, var(--ogb-hero-glow-1), transparent 70%),
+    radial-gradient(700px 320px at 85% 0%, var(--ogb-hero-glow-2), transparent 70%);
 }
 .ogb-hero-inner {
   max-width: 900px;
@@ -132,7 +132,7 @@ scenario can be re-run.
   color: var(--ogb-text);
 }
 .ogb-hero-accent {
-  background: linear-gradient(92deg, #4d9cff 0%, #3ddc97 100%);
+  background: linear-gradient(92deg, var(--ogb-hero-grad-from) 0%, var(--ogb-hero-grad-to) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -169,11 +169,11 @@ scenario can be re-run.
 .ogb-btn-primary {
   background: var(--ogb-accent);
   border-color: var(--ogb-accent);
-  color: #06111f !important;
+  color: var(--ogb-btn-primary-text) !important;
 }
 .ogb-btn-primary:hover {
-  background: #6cb0ff;
-  border-color: #6cb0ff;
+  background: var(--ogb-btn-primary-hover);
+  border-color: var(--ogb-btn-primary-hover);
 }
 
 .ogb-home {
@@ -235,7 +235,7 @@ scenario can be re-run.
   font-size: 11px;
   padding: 2px 8px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.045);
+  background: var(--ogb-chip-bg);
   color: var(--ogb-text-dim);
   font-family: var(--ogb-mono);
 }

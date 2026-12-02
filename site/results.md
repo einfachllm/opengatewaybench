@@ -165,13 +165,13 @@ container stats and gateway log, so any figure can be checked.
 }
 .ogb-switch-btn.is-active {
   border-color: var(--ogb-accent);
-  background: rgba(77, 156, 255, 0.1);
+  background: var(--ogb-selected-bg);
   color: var(--ogb-text);
 }
 .ogb-switch-count {
   font-family: var(--ogb-mono);
   font-size: 10.5px;
-  background: rgba(255, 255, 255, 0.07);
+  background: var(--ogb-chip-bg-strong);
   padding: 1px 6px;
   border-radius: 999px;
 }

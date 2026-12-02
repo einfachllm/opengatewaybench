@@ -69,9 +69,11 @@ run is listed with the reason it was excluded instead of being averaged in.
    documentation recommends for production, and its maintainers are asked to
    review changes to it. Deviations are written down in the target's `NOTES.md`,
    not left to be discovered.
-3. **Capabilities, not zeros.** Every target declares which controls it has. A
-   control a target does not offer is reported as *not available* — never folded
-   into a score as if it cost nothing.
+3. **Absence is reported, not scored.** A target that cannot serve the workload
+   as configured is named and reported as such. Anything the measured build does
+   not expose — an endpoint, a timing header, a metric — is recorded as *not
+   available*, never as a zero and never as a silent pass in a performance
+   number.
 4. **Same workload for everyone.** The same scenario, profile, rate, prompt and
    model run against every target. Where a target cannot hold the offered rate,
    that is the result.

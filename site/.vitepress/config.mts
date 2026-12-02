@@ -15,11 +15,17 @@ export default defineConfig({
   srcExclude: ['public/raw/**'],
   ignoreDeadLinks: [/^(\.\/)?r\d+\/report/, /^(\.\/)?report/],
   lastUpdated: true,
+  // Dark first, but both faces are first-class: the theme ships a light
+  // palette in :root and the dark one under .dark, and the nav toggle picks
+  // either without a reload.
   appearance: 'dark',
 
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/opengatewaybench/favicon.svg' }],
-    ['meta', { name: 'theme-color', content: '#0b0d12' }],
+    // The browser chrome colour follows the OS preference; the in-page toggle
+    // only changes the document, so the media queries are the honest hint.
+    ['meta', { name: 'theme-color', content: '#ffffff', media: '(prefers-color-scheme: light)' }],
+    ['meta', { name: 'theme-color', content: '#0b0d12', media: '(prefers-color-scheme: dark)' }],
     ['meta', { property: 'og:title', content: 'Open Gateway Bench' }],
     [
       'meta',
@@ -32,7 +38,6 @@ export default defineConfig({
     siteTitle: 'Open Gateway Bench',
     nav: [
       { text: 'Results', link: '/results' },
-      { text: 'Gateways', link: '/targets' },
       { text: 'Methodology', link: '/methodology' },
       { text: 'Raw data', link: '/raw-data' },
     ],
