@@ -61,9 +61,6 @@ defineProps<{ caveats: Caveat[] }>()
 }
 .ogb-caveat-body :deep(code) {
   font-size: 12px;
-  background: var(--ogb-code-bg);
-  padding: 1px 5px;
-  border-radius: 4px;
 }
 @media (max-width: 560px) {
   .ogb-caveat {

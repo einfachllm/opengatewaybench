@@ -99,7 +99,7 @@ const rows = computed(() => {
 .ogb-seg button.is-active {
   background: var(--ogb-accent);
   border-color: var(--ogb-accent);
-  color: var(--ogb-btn-primary-text);
+  color: #06111f;
 }
 .ogb-seg button:focus-visible {
   outline: 2px solid var(--ogb-accent);
@@ -131,7 +131,7 @@ const rows = computed(() => {
 }
 .ogb-track {
   height: 10px;
-  background: var(--ogb-track);
+  background: rgba(255, 255, 255, 0.05);
   border-radius: 5px;
   overflow: hidden;
 }

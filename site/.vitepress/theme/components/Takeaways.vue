@@ -82,7 +82,7 @@ const saturated = computed(() => props.runs.filter((r) => isSaturated(r, rate.va
 }
 .ogb-tk-tile.is-bad {
   --accent: var(--ogb-bad);
-  background: var(--ogb-bad-soft);
+  background: rgba(255, 107, 107, 0.05);
 }
 .ogb-tk-title {
   font-size: 12px;

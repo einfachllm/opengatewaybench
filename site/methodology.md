@@ -29,9 +29,7 @@ higher latency and dropped requests instead of quietly receiving less load.
    Deviations (e.g. a larger memory limit) are listed in its `NOTES.md`.
 3. **Same workload.** Same scenario, rate, prompt and model for all. If a target
    cannot keep up, that is the result.
-4. **Missing is not zero.** Anything a build does not expose (an endpoint, a
-   timing header, a metric) is reported as *not available*, never as a zero.
-5. **Both directions.** The repository is maintained by the vendor of one
+4. **Both directions.** The repository is maintained by the vendor of one
    target (einfachllm). Its results follow the same rules, losses included.
 
 ## Limits
