@@ -17,6 +17,12 @@ saturates its core and queues, so the run needs the generator's 2 GiB
 (`K6_MEM` in the profile): with 1 GiB k6 itself is OOM-killed before it can
 write a summary. The gateway's numbers do not depend on the generator's memory.
 
+**Limits differ from the profile:** the proxy runs with 5 GiB
+(`LITELLM_MEM`), not the profile's 512 MiB gateway budget - a Python proxy does
+not fit the relay profile. `meta.json` records the limits Docker actually
+applied, and the profile's memory pre-check counts the smaller budget, so read
+the applied values rather than the requested ones.
+
 **Overhead:** `x-litellm-overhead-duration-ms` measures all processing outside
 the provider call — a different metric from einfachllm's `Server-Timing`. The
 report names it per target; compare end-to-end latency and rate.
