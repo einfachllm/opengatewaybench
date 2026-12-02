@@ -20,6 +20,8 @@ TARGET_HEALTH_PATH=/health
 TARGET_START_TIMEOUT=180
 TARGET_METRICS_PATH=""
 TARGET_STAT_SERVICES="gateway fake-llm"
+TARGET_MEM_VAR=BIFROST_MEM
+TARGET_MEM_DEFAULT=512m
 
 target_build() {
   # Pinned by digest in compose.yaml; nothing to compile locally.

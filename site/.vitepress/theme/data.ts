@@ -16,8 +16,10 @@ const METRIC_TEXT: Record<string, { label: string; hint: string }> = {
   p95_ms: { label: 'Latency p95', hint: 'slow requests' },
   p99_ms: { label: 'Latency p99', hint: 'slowest 1%' },
   error_rate: { label: 'Errors', hint: 'failed requests' },
-  gw_cpu_avg_pct: { label: 'CPU', hint: 'average use' },
-  gw_mem_max_mib: { label: 'Memory', hint: 'peak use' },
+  gw_cpu_avg_pct: { label: 'Gateway CPU', hint: 'average use' },
+  gw_mem_max_mib: { label: 'Gateway memory', hint: 'peak use' },
+  stack_cpu_avg_pct: { label: 'Stack CPU', hint: 'gateway + database + cache + LB' },
+  stack_mem_max_mib: { label: 'Stack memory', hint: 'peak, all sampled services' },
   dropped_iterations: { label: 'Dropped', hint: 'never sent' },
 }
 

@@ -43,7 +43,7 @@ import shlex
 import subprocess
 import sys
 
-OHA_IMAGE = "ghcr.io/hatoo/oha:latest"
+OHA_IMAGE = "ghcr.io/hatoo/oha:1.17.0@sha256:9e8cd7468794d692acda410de42738aa1d2fa0268a5c56d1d58581874ee2b0eb8"
 STATUS_KEYS = {200: "status_2xx"}
 
 
@@ -89,7 +89,9 @@ def plan(scenario, env):
     if scenario in ("00", "01", "02"):
         rate = env_int(env, "RATE", 200)
         duration = env_int(env, "DURATION", 120)
-        warmup = env_int(env, "WARMUP", 15)
+        # Scenario 01's default; the native path must use the same window or
+        # its numbers are not comparable with the k6 runs.
+        warmup = env_int(env, "WARMUP", 30)
         target = "fake-llm" if scenario == "00" else "gateway"
         return {"kind": "constant", "unit": "req/s", "target": rate, "main_seconds": duration,
                 "warmup_seconds": warmup, "steps": [], "slo": slo, "url_target": target}
@@ -129,7 +131,7 @@ def connections_for(rate, p99_ms):
     return max(64, min(20000, int(math.ceil(rate * max(p99_ms, 1.0) / 1000.0 * 1.5))))
 
 
-def run_oha(compose, url, key, body, seconds, rate, conns):
+def run_oha(compose, url, key, body, seconds, rate, conns, extra_headers=None):
     args = shlex.split(compose) + [
         "run", "--rm", "-T", "gen", "-z", "%ds" % seconds, "-q", str(rate),
         "-c", str(conns), "-t", "120s", "--no-tui", "--output-format", "json",
@@ -137,6 +139,8 @@ def run_oha(compose, url, key, body, seconds, rate, conns):
     ]
     if key:
         args += ["-H", "Authorization: Bearer %s" % key]
+    for name, value in (extra_headers or {}).items():
+        args += ["-H", "%s: %s" % (name, value)]
     args += ["-d", body, url]
     proc = subprocess.run(args, capture_output=True, text=True)
     if proc.returncode != 0:
@@ -218,16 +222,20 @@ def aggregate(records, seconds):
         "status_network_error": {"count": sum(r["counts"]["status_network_error"]["count"] for r in records)},
     }
     durs = [r["duration"] for r in records]
+    # Percentiles cannot be combined across windows from per-window summaries:
+    # averaging p(95) is mathematically invalid and taking the max of p(99)
+    # is a worst-window value, not the combined p(99). Only the mean is
+    # additive, and it is weighted by request count. Leave the percentiles
+    # absent for multi-window groups; the per-step windows carry them.
     duration = {
         "count": count,
-        "avg": sum(d["avg"] for d in durs) / len(durs),
+        "avg": (sum(d["avg"] * r["count"] for d, r in zip(durs, records)) / count
+                if count else 0.0),
         "min": min(d["min"] for d in durs),
-        "med": sum(d["med"] for d in durs) / len(durs),
         "max": max(d["max"] for d in durs),
-        "p(90)": sum(d["p(90)"] for d in durs) / len(durs),
-        "p(95)": sum(d["p(95)"] for d in durs) / len(durs),
-        "p(99)": max(d["p(99)"] for d in durs),
     }
+    if len(durs) == 1:
+        duration.update({k: durs[0][k] for k in ("med", "p(90)", "p(95)", "p(99)")})
     return duration, counts
 
 
@@ -245,6 +253,13 @@ def main(argv):
     for kv in args.overrides:
         k, _, v = kv.partition("=")
         env[k] = v
+
+    extra_headers = {}
+    if env.get("EXTRA_HEADERS"):
+        try:
+            extra_headers = json.loads(env["EXTRA_HEADERS"])
+        except json.JSONDecodeError as err:
+            raise SystemExit("native generator: EXTRA_HEADERS must be a JSON object: %s" % err)
 
     scenario = args.scenario[:2]
     p = plan(scenario, env)
@@ -273,7 +288,7 @@ def main(argv):
     # connection pool from. Without it a slow upstream (streaming) is starved
     # by a guessed pool and the reported rate is the pool, not the gateway.
     probe_rate = min(50, max(1, windows_plan[0][2]))
-    probe = run_oha(args.compose, url, args.key, body, 3, probe_rate, 16)
+    probe = run_oha(args.compose, url, args.key, body, 3, probe_rate, 16, extra_headers)
     _, _, probe_total, _, _, probe_count = windows(probe)
     p99 = probe["latencyPercentiles"]["p99"] * 1000
     print("probe: %d req/s at %d target, p99 %.0f ms -> %s connections for the first window" % (
@@ -282,7 +297,7 @@ def main(argv):
     records = []
     for tags, seconds, rate in windows_plan:
         conns = connections_for(rate, p99)
-        doc = run_oha(args.compose, url, args.key, body, seconds, rate, conns)
+        doc = run_oha(args.compose, url, args.key, body, seconds, rate, conns, extra_headers)
         duration, counts, total, dropped, ok, count = windows(doc)
         # The pool is fixed for the window; if it was too small the achieved
         # rate falls short of the target. Retry once with a pool sized from the
@@ -297,7 +312,7 @@ def main(argv):
             p99 = duration["p(99)"]
             conns = connections_for(rate, p99 * 2)
             print("  retry with %d connections (achieved %.0f of %d req/s)" % (conns, count / total, rate))
-            doc = run_oha(args.compose, url, args.key, body, seconds, rate, conns)
+            doc = run_oha(args.compose, url, args.key, body, seconds, rate, conns, extra_headers)
             duration, counts, total, dropped, ok, count = windows(doc)
         print("%-28s %7.0f req/s  p99 %8.1f ms  %d ok / %d" % (
             ",".join("%s=%s" % kv for kv in tags.items()), count / total, duration["p(99)"], ok, count))

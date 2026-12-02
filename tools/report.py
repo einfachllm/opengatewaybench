@@ -13,6 +13,7 @@ data plus the scenario's resolved `loadtest_plan`), meta.json, stats.jsonl
 (docker stats samples), fake-stats-{before,after}.json.
 """
 
+import datetime
 import json
 import os
 import re
@@ -138,29 +139,71 @@ def write_stats_csv(d, rows):
                     f"{r['mem_mib']:.1f},{r['mem_limit_mib']:.1f},{r['pids']}\n")
 
 
+def _aggregate_stats(rows):
+    """CPU/memory of one group of containers, aggregated per timestamp.
+
+    A scaled service has one row per replica per sample. CPU and memory are
+    summed over the replicas, so "gateway CPU" is the total, not one
+    instance's share.
+    """
+    per_ts = {}
+    for r in rows:
+        per_ts.setdefault(r["ts"], []).append(r)
+    cpu = [sum(x["cpu_pct"] for x in xs) for xs in per_ts.values()]
+    mem = [sum(x["mem_mib"] for x in xs) for xs in per_ts.values()]
+    return {
+        "cpu_avg_pct": statistics.mean(cpu),
+        "cpu_max_pct": max(cpu),
+        "mem_first_mib": mem[0],
+        "mem_last_mib": mem[-1],
+        "mem_max_mib": max(mem),
+        "mem_limit_mib": max(sum(x["mem_limit_mib"] for x in xs)
+                             for xs in per_ts.values()) if per_ts else 0,
+        "instances": max(len(xs) for xs in per_ts.values()),
+        "samples": len(per_ts),
+    }
+
+
 def stats_summary(rows):
     out = {}
     for svc in sorted({r["service"] for r in rows}):
-        rs = [r for r in rows if r["service"] == svc]
-        # A scaled service has one row per replica per sample. Aggregate by
-        # timestamp: CPU and memory are sums over the replicas, so "gateway
-        # CPU" is the total, not one instance's share.
-        per_ts = {}
-        for r in rs:
-            per_ts.setdefault(r["ts"], []).append(r)
-        cpu = [sum(x["cpu_pct"] for x in xs) for xs in per_ts.values()]
-        mem = [sum(x["mem_mib"] for x in xs) for xs in per_ts.values()]
-        out[svc] = {
-            "cpu_avg_pct": statistics.mean(cpu),
-            "cpu_max_pct": max(cpu),
-            "mem_first_mib": mem[0],
-            "mem_last_mib": mem[-1],
-            "mem_max_mib": max(mem),
-            "mem_limit_mib": rs[0]["mem_limit_mib"],
-            "instances": max(len(xs) for xs in per_ts.values()),
-            "samples": len(per_ts),
-        }
+        out[svc] = _aggregate_stats([r for r in rows if r["service"] == svc])
+    # The gateway is not the whole bill: Postgres, Redis and the load balancer
+    # run on their own budgets too. Keep their total visible, next to the
+    # per-service rows, so a database doing the work cannot disappear. The
+    # generator and the fake upstream are excluded: they are the rig, not the
+    # target.
+    stack_rows = [r for r in rows if r["service"] not in ("k6", "gen", "fake-llm")]
+    if stack_rows:
+        out["_stack"] = _aggregate_stats(stack_rows)
     return out
+
+
+def measured_bounds(meta, plan):
+    """UTC epoch bounds of the measured phase, or None when not recorded."""
+    try:
+        started = datetime.datetime.fromisoformat(
+            (meta.get("started_utc") or "").replace("Z", "+00:00")).timestamp()
+        warmup = float(plan["warmup_seconds"])
+        duration = float(plan["main_seconds"])
+    except (KeyError, TypeError, ValueError):
+        return None
+    return started + warmup, started + warmup + duration
+
+
+def stats_in_window(rows, meta, plan):
+    """Keep docker stats sampled during the measured window only.
+
+    The sampler also runs during k6 startup and teardown; including those idle
+    samples makes an average CPU number that no request ever produced.
+    """
+    bounds = measured_bounds(meta, plan)
+    if bounds is None:
+        return rows
+    start, end = bounds
+    kept = [r for r in rows if isinstance(r.get("ts"), (int, float))
+            and start <= r["ts"] <= end + 1.0]
+    return kept or rows
 
 
 # --- one repetition -------------------------------------------------------------
@@ -229,7 +272,7 @@ def analyse(d):
                 break
             best = s
         res["best_step"] = best
-    rows = load_stats(d)
+    rows = stats_in_window(load_stats(d), meta, plan)
     if rows:
         write_stats_csv(d, rows)
     res["containers"] = stats_summary(rows)
@@ -342,17 +385,23 @@ def render_rep(res):
         L.append("")
 
     if res["containers"]:
-        L.append("## Containers (docker stats over the whole run; CPU in % of one core, memory without page cache)")
+        L.append("## Containers (docker stats over the measured phase; CPU in % of one core, memory without page cache)")
         L.append("")
         L.append("| service | CPU avg | CPU max | mem first | mem last | mem max | mem limit |")
         L.append("|---|---|---|---|---|---|---|")
         for svc, c in res["containers"].items():
-            limit_total = c["mem_limit_mib"] * c.get("instances", 1)
+            if svc == "_stack":
+                continue
             L.append(f"| {svc} | {fmt(c['cpu_avg_pct'])}% | {fmt(c['cpu_max_pct'])}% | {fmt(c['mem_first_mib'])} MiB | "
-                     f"{fmt(c['mem_last_mib'])} MiB | {fmt(c['mem_max_mib'])} MiB | {fmt(limit_total, 0)} MiB |")
+                     f"{fmt(c['mem_last_mib'])} MiB | {fmt(c['mem_max_mib'])} MiB | {fmt(c['mem_limit_mib'], 0)} MiB |")
+        stack = res["containers"].get("_stack")
+        if stack:
+            L.append(f"| **target stack** (no k6/fake) | **{fmt(stack['cpu_avg_pct'])}%** | **{fmt(stack['cpu_max_pct'])}%** | "
+                     f"**{fmt(stack['mem_first_mib'])} MiB** | **{fmt(stack['mem_last_mib'])} MiB** | "
+                     f"**{fmt(stack['mem_max_mib'])} MiB** | {fmt(stack['mem_limit_mib'], 0)} MiB |")
         L.append("")
         gw = res["containers"].get("gateway")
-        if gw and gw["mem_limit_mib"] and gw["mem_max_mib"] > 0.9 * gw["mem_limit_mib"] * gw.get("instances", 1):
+        if gw and gw["mem_limit_mib"] and gw["mem_max_mib"] > 0.9 * gw["mem_limit_mib"]:
             L.append("> The gateway came within 10% of its memory limit (summed over replicas).")
             L.append("")
 
@@ -413,6 +462,9 @@ def figures(res):
     gw = res["containers"].get("gateway", {})
     f["gw_cpu_avg_pct"] = gw.get("cpu_avg_pct")
     f["gw_mem_max_mib"] = gw.get("mem_max_mib")
+    stack = res["containers"].get("_stack", {})
+    f["stack_cpu_avg_pct"] = stack.get("cpu_avg_pct")
+    f["stack_mem_max_mib"] = stack.get("mem_max_mib")
     f["dropped_iterations"] = res["dropped_iterations"]
     if res["best_step"]:
         f["best_step_target"] = res["best_step"]["target"]

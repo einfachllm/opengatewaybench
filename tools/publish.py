@@ -29,6 +29,8 @@ METRICS = [
     ("error_rate", "Error rate", "%", "lower"),
     ("gw_cpu_avg_pct", "Gateway CPU", "%", "lower"),
     ("gw_mem_max_mib", "Gateway memory", "MiB", "lower"),
+    ("stack_cpu_avg_pct", "Stack CPU", "%", "lower"),
+    ("stack_mem_max_mib", "Stack memory", "MiB", "lower"),
     ("dropped_iterations", "Dropped iterations", "", "lower"),
 ]
 
@@ -76,6 +78,9 @@ def why_not_publishable(run_dir):
         if not git.get("commit"):
             return ("%s records no git commit: the result cannot be traced to a "
                     "harness revision" % os.path.basename(rep))
+        if target_provenance(meta)["built_from_source"]:
+            return ("%s measured a build from source, not a published image "
+                    "pinned by digest (METHODOLOGY.md rule 1)" % os.path.basename(rep))
     return None
 
 
@@ -129,6 +134,11 @@ def run_record(run_dir):
             spread[key] = {"min": min(vals), "max": max(vals), "n": len(vals)}
 
     started = first.get("started_utc") or ""
+    # An SLO claim belongs to the whole run, not its first repetition: one
+    # passing repetition must not hide a miss in r2/r3.
+    slo_passed = all(bool(m.get("thresholds_passed")) for m in metas)
+    exit_codes = [m.get("k6_exit_code") for m in metas]
+    k6_exit_code = next((c for c in exit_codes if c not in (0, None)), 0)
     return {
         "run": os.path.basename(run_dir),
         "scenario": first.get("scenario") or "",
@@ -138,8 +148,9 @@ def run_record(run_dir):
         "repetitions": len(reps),
         "started_utc": started,
         "finished_utc": first.get("finished_utc") or "",
-        "slo_passed": bool(first.get("thresholds_passed")),
-        "k6_exit_code": first.get("k6_exit_code"),
+        "slo_passed": slo_passed,
+        "k6_exit_code": k6_exit_code,
+        "k6_exit_codes": exit_codes,
         "harness": {"commit": git.get("commit") or "", "branch": git.get("branch") or "",
                     "dirty": bool(git.get("dirty"))},
         "host": {
@@ -296,15 +307,26 @@ def main(argv):
             continue
         rec = run_record(run)
         key = (rec["scenario"], rec["profile"])
-        cells.setdefault(key, []).append(rec)
+        by_target = cells.setdefault(key, {})
+        previous = by_target.get(rec["target"])
+        # A leaderboard row is the latest measurement of one target, not an
+        # archive of every time it was ever run.
+        if previous is not None:
+            newer, older = ((rec, previous) if rec["started_utc"] > previous["started_utc"]
+                            else (previous, rec))
+            skipped.append({"run": older["run"],
+                            "reason": "superseded by newer run %s" % newer["run"]})
+            by_target[rec["target"]] = newer
+        else:
+            by_target[rec["target"]] = rec
 
     os.makedirs(out_dir, exist_ok=True)
     index = {"generated_from": "tools/publish.py",
              "metrics": [{"key": k, "label": l, "unit": u, "better": b} for k, l, u, b in METRICS],
              "metrics_note": DATASET_NOTE,
              "cells": [], "skipped": skipped}
-    for (scenario, profile), records in sorted(cells.items()):
-        records.sort(key=lambda r: (r["target"], r["started_utc"]))
+    for (scenario, profile), by_target in sorted(cells.items()):
+        records = sorted(by_target.values(), key=lambda r: r["target"])
         doc = {"scenario": scenario, "profile": profile, "runs": records}
         os.makedirs(os.path.join(out_dir, scenario), exist_ok=True)
         path = os.path.join(out_dir, scenario, profile + ".json")
@@ -328,12 +350,11 @@ def main(argv):
     json.dump(index, open(os.path.join(out_dir, "index.json"), "w"), indent=2, sort_keys=True)
     if raw_root:
         published = []
-        for records in cells.values():
-            published.extend(records)
-        for rec in published:
-            pass
+        for by_target in cells.values():
+            published.extend(by_target.values())
+        published_runs = {rec["run"] for rec in published}
         for run in runs:
-            if why_not_publishable(run) is None:
+            if os.path.basename(run) in published_runs:
                 copy_raw(run, raw_root)
         write_raw_index(raw_root, published)
         print("wrote raw tree %s" % raw_root)

@@ -28,4 +28,4 @@ export function run() {
   chat(GATEWAY, MODEL, STREAM);
 }
 
-export const handleSummary = summary({ kind: 'constant', unit: 'req/s', target: RATE, main_seconds: DURATION, model: MODEL, stream: STREAM, default_p99_ms: 500 });
+export const handleSummary = summary({ kind: 'constant', unit: 'req/s', target: RATE, main_seconds: DURATION, warmup_seconds: WARMUP, model: MODEL, stream: STREAM, default_p99_ms: 500 });

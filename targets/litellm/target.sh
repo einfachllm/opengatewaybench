@@ -17,6 +17,10 @@ TARGET_HEALTH_PATH=/health/liveliness
 TARGET_START_TIMEOUT=180
 TARGET_METRICS_PATH=""
 TARGET_STAT_SERVICES="gateway postgres fake-llm"
+# The proxy needs more than the profile's gateway budget; check() must count
+# the same value compose applies.
+TARGET_MEM_VAR=LITELLM_MEM
+TARGET_MEM_DEFAULT=5g
 
 target_build() {
   # Pinned by digest in compose.yaml; nothing to compile locally.
@@ -39,5 +43,5 @@ target_mint_key() {
 }
 
 target_version() {
-  echo "litellm v1.111.0 (litellm/litellm@sha256:ce00096d0127…)"
+  echo "litellm v1.112.0 (litellm/litellm@sha256:7e26f198655a…)"
 }

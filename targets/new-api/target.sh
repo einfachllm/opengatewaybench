@@ -15,7 +15,11 @@
 TARGET_HEALTH_PATH=/api/status
 TARGET_START_TIMEOUT=120
 TARGET_METRICS_PATH=""
-TARGET_STAT_SERVICES="gateway fake-llm"
+# Consume logs and the token cache live in Postgres; the gateway's own CPU is
+# only part of what this target costs.
+TARGET_STAT_SERVICES="gateway postgres fake-llm"
+TARGET_MEM_VAR=NEWAPI_MEM
+TARGET_MEM_DEFAULT=1g
 
 target_build() {
   # Pinned by digest in compose.yaml; nothing to compile locally.
