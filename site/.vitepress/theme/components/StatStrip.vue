@@ -1,39 +1,21 @@
 <script setup lang="ts">
-// The four numbers that answer "what is this and can I trust it?" before the
-// reader has to scroll. Everything here is derived from the published data,
-// not written by hand, so it cannot drift from the results.
+// The test setup in four numbers, derived from the runs so it cannot drift
+// from the data.
 import { computed } from 'vue'
-import type { Run } from '../lib'
+import { type Run, offeredRate } from '../lib'
 
-const props = defineProps<{ runs: Run[]; skipped?: number }>()
-
-const unique = (xs: Array<string | undefined | null>) =>
-  Array.from(new Set(xs.filter((x): x is string => !!x)))
+const props = defineProps<{ runs: Run[] }>()
 
 const stats = computed(() => {
   const runs = props.runs
-  const first = runs[0]
+  const host = runs[0]?.host
+  const reps = runs.length ? Math.min(...runs.map((r) => r.repetitions || 0)) : 0
   return [
-    {
-      label: 'Gateways',
-      value: String(unique(runs.map((r) => r.target)).length),
-      hint: 'same workload',
-    },
-    {
-      label: 'Repetitions',
-      value: String(Math.min(...runs.map((r) => r.repetitions || 0)) || 0),
-      hint: 'median reported',
-    },
-    {
-      label: 'Harness commits',
-      value: String(unique(runs.map((r) => r.harness?.commit)).length),
-      hint: 'every run traceable',
-    },
-    {
-      label: 'Raw artifacts',
-      value: first?.slo_passed === false ? 'yes' : 'yes',
-      hint: 'published with each run',
-    },
+    { label: 'Gateways', value: String(new Set(runs.map((r) => r.target)).size) },
+    { label: 'Offered load', value: `${offeredRate(runs)} req/s` },
+    { label: 'Runs per gateway', value: String(reps) },
+    { label: 'Gateway cores', value: String(runs[0]?.limits?.gateway_cpus ?? '–') },
+    { label: 'Host', value: host?.logical_cpus ? `${host.logical_cpus} CPUs` : '–' },
   ]
 })
 </script>
@@ -43,12 +25,6 @@ const stats = computed(() => {
     <div v-for="s in stats" :key="s.label" class="ogb-stat">
       <div class="ogb-stat-value ogb-mono">{{ s.value }}</div>
       <div class="ogb-stat-label">{{ s.label }}</div>
-      <div class="ogb-stat-hint">{{ s.hint }}</div>
-    </div>
-    <div v-if="skipped" class="ogb-stat ogb-stat-skipped">
-      <div class="ogb-stat-value ogb-mono">{{ skipped }}</div>
-      <div class="ogb-stat-label">Runs excluded</div>
-      <div class="ogb-stat-hint">not publishable, see note</div>
     </div>
   </div>
 </template>
@@ -56,37 +32,27 @@ const stats = computed(() => {
 <style scoped>
 .ogb-strip {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
   gap: 1px;
   background: var(--ogb-border-soft);
   border: 1px solid var(--ogb-border);
-  border-radius: var(--ogb-radius);
+  border-radius: var(--ogb-radius-sm);
   overflow: hidden;
-  margin: 24px 0;
+  margin: 20px 0;
 }
 .ogb-stat {
   background: var(--ogb-bg-soft);
-  padding: 16px 18px;
+  padding: 12px 16px;
 }
 .ogb-stat-value {
-  font-size: 26px;
+  font-size: 18px;
   font-weight: 700;
-  letter-spacing: -0.02em;
   color: var(--ogb-text);
-  line-height: 1.1;
+  line-height: 1.2;
 }
 .ogb-stat-label {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--ogb-text-dim);
-  margin-top: 6px;
-}
-.ogb-stat-hint {
-  font-size: 11px;
+  font-size: 11.5px;
   color: var(--ogb-text-faint);
-  margin-top: 2px;
-}
-.ogb-stat-skipped .ogb-stat-value {
-  color: var(--ogb-warn);
+  margin-top: 3px;
 }
 </style>

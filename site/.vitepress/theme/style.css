@@ -71,22 +71,6 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-.ogb-eyebrow {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ogb-text-faint);
-  margin: 0 0 10px;
-}
-
-.ogb-card {
-  background: linear-gradient(180deg, var(--ogb-panel) 0%, var(--ogb-bg-soft) 100%);
-  border: 1px solid var(--ogb-border);
-  border-radius: var(--ogb-radius);
-  padding: 22px;
-}
-
 .ogb-pill {
   display: inline-flex;
   align-items: center;
@@ -127,13 +111,55 @@ body {
   box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.04);
 }
 
-/* Sections inside markdown pages get real breathing room. */
-.ogb-section {
-  margin: 40px 0;
+/* Horizontal scroll container for wide tables (keeps the page itself from
+ * scrolling sideways on a phone). */
+.ogb-table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--ogb-border);
+  border-radius: var(--ogb-radius-sm);
 }
-.ogb-section > h2,
-.ogb-section > h3 {
-  border-top: 0;
+
+.vp-doc .ogb-table-wrap table {
+  border: 0;
+  border-radius: 0;
+  margin: 0;
+}
+
+/* Pages without the outline (results) use the full width for the tables. */
+@media (min-width: 960px) {
+  .VPDoc:not(.has-aside) .content-container {
+    max-width: 1060px !important;
+  }
+  .VPDoc:not(.has-aside) .container,
+  .VPDoc:not(.has-aside) .content {
+    max-width: 1060px !important;
+  }
+}
+
+.ogb-btn {
+  display: inline-flex;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--ogb-border);
+  color: var(--ogb-text) !important;
+  text-decoration: none !important;
+  transition: border-color 0.15s, background 0.15s;
+}
+.ogb-btn:hover {
+  border-color: var(--ogb-accent);
+}
+.ogb-btn-primary {
+  background: var(--ogb-accent);
+  border-color: var(--ogb-accent);
+  color: #06111f !important;
+}
+.ogb-btn-primary:hover {
+  background: #6cb0ff;
+  border-color: #6cb0ff;
 }
 
 .ogb-hint {
@@ -206,11 +232,4 @@ body {
 .vp-doc blockquote p {
   color: var(--ogb-text-dim);
   font-size: 14px;
-}
-
-@media (max-width: 640px) {
-  .ogb-card {
-    padding: 16px;
-    border-radius: 12px;
-  }
 }

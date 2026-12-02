@@ -1,257 +1,169 @@
 <script setup lang="ts">
-// The page's centre of gravity: every target's measured numbers side by side,
-// sorted by the metric the reader cares about. A saturation cell is a real
-// result (the gateway could not hold the offered rate), so it is shown rather
-// than hidden - but marked, because "0.6 req/s" and "200 req/s" must never be
-// read as comparable throughput.
+// Every target's medians side by side, sortable by any metric. A saturated
+// target (could not hold the offered rate) and a build from source are flagged
+// in the row, because neither is comparable to the others at face value.
 import { computed, ref } from 'vue'
-import { type Run, type MetricDef, fmtMetric, targetColor, scoreFor, bestBy } from '../lib'
+import {
+  type Run,
+  type MetricDef,
+  fmtMetric,
+  targetColor,
+  scoreFor,
+  offeredRate,
+  isSaturated,
+  builtFromSource,
+} from '../lib'
 
-const props = defineProps<{
-  runs: Run[]
-  metrics: MetricDef[]
-  scenario?: string
-  profile?: string
-}>()
+const props = defineProps<{ runs: Run[]; metrics: MetricDef[] }>()
 
-const sortKey = ref('achieved_rps')
+const sortKey = ref('p99_ms')
 
-const activeMetric = computed<MetricDef>(
+const active = computed<MetricDef | undefined>(
   () => props.metrics.find((m) => m.key === sortKey.value) || props.metrics[0],
 )
 
+const rate = computed(() => offeredRate(props.runs))
+
+const value = (run: Run, m: MetricDef): number | null => {
+  const v = run.median?.[m.key]
+  return typeof v === 'number' && !Number.isNaN(v) ? v : null
+}
+
 const sorted = computed(() => {
-  const m = activeMetric.value
+  const m = active.value
+  if (!m) return props.runs
   return [...props.runs].sort((a, b) => {
-    const av = a.median?.[m.key]
-    const bv = b.median?.[m.key]
-    if (av === null || av === undefined) return 1
-    if (bv === null || bv === undefined) return -1
+    const av = value(a, m)
+    const bv = value(b, m)
+    if (av === null) return 1
+    if (bv === null) return -1
     return m.better === 'higher' ? bv - av : av - bv
   })
 })
 
-function colValue(run: Run, m: MetricDef): number | null {
-  return (run.median?.[m.key] as number | null) ?? null
+function score(run: Run, m: MetricDef): number {
+  return scoreFor(value(run, m), props.runs.map((r) => value(r, m)), m.better)
 }
-
-function colScore(run: Run, m: MetricDef): number {
-  return scoreFor(
-    colValue(run, m),
-    props.runs.map((r) => colValue(r, m)),
-    m.better,
-  )
-}
-
-const best = computed(() => bestBy(props.runs, activeMetric.value))
-
-// The offered rate comes from the run itself (the plan's target), not a
-// constant: a page that hard-codes 200 req/s would lie the moment the
-// scenario changes.
-const offeredRate = computed(() => {
-  const first = props.runs[0]
-  if (!first) return null
-  const t = first.params?.RATE
-  return t ? Number(t) : null
-})
-
-// A target "saturated" when it could not deliver most of the offered rate.
-function isSaturated(run: Run): boolean {
-  const rate = offeredRate.value
-  const got = run.median?.achieved_rps
-  if (!rate || typeof got !== 'number') return false
-  return got < rate * 0.9
-}
-
-const hasSLO = computed(() => props.runs.some((r) => r.slo_passed === false))
 </script>
 
 <template>
   <div class="ogb-lb">
-    <div class="ogb-lb-head">
-      <div>
-        <p class="ogb-eyebrow">Leaderboard</p>
-        <h3 class="ogb-lb-title">
-          {{ scenario || 'Scenario' }}
-          <span class="ogb-lb-sub" v-if="profile">· {{ profile }} profile</span>
-        </h3>
-        <p class="ogb-hint">
-          Sorted by <strong>{{ activeMetric.label.toLowerCase() }}</strong
-          >. Click a column to re-sort. {{ runs.length }} targets, same workload.
-          <template v-if="offeredRate"> Offered <b>{{ offeredRate }} req/s</b>.</template>
-        </p>
-      </div>
-      <div class="ogb-lb-legend">
-        <span class="ogb-pill" v-for="r in runs" :key="r.target">
-          <span class="ogb-dot" :style="{ background: targetColor(r.target) }" />{{ r.target }}
-        </span>
-      </div>
-    </div>
-
     <div class="ogb-table-wrap">
       <table class="ogb-table">
         <thead>
           <tr>
-            <th class="ogb-th-rank">#</th>
             <th class="ogb-th-target">Gateway</th>
             <th
               v-for="m in metrics"
               :key="m.key"
-              class="ogb-th-metric"
-              :class="{ 'is-active': m.key === sortKey }"
-              @click="sortKey = m.key"
-              :title="`Sort by ${m.label} (${m.better} is better)`"
+              :aria-sort="m.key === active?.key ? (m.better === 'higher' ? 'descending' : 'ascending') : 'none'"
+              :class="{ 'is-active': m.key === active?.key }"
             >
-              {{ m.label }}
-              <span class="ogb-unit">{{ m.unit }}</span>
+              <button type="button" class="ogb-sort" @click="sortKey = m.key" :title="`Sort by ${m.label} (${m.better} is better)`">
+                {{ m.label }}<span v-if="m.unit" class="ogb-unit">{{ m.unit }}</span>
+              </button>
             </th>
           </tr>
         </thead>
         <tbody>
-          <tr v-for="(run, i) in sorted" :key="run.run" :class="{ 'is-sat': isSaturated(run) }">
-            <td class="ogb-td-rank ogb-mono">{{ i + 1 }}</td>
+          <tr v-for="run in sorted" :key="run.run" :class="{ 'is-sat': isSaturated(run, rate) }">
             <td class="ogb-td-target">
               <span class="ogb-dot" :style="{ background: targetColor(run.target) }" />
               <span class="ogb-target-name">{{ run.target }}</span>
-              <span v-if="isSaturated(run)" class="ogb-pill is-bad">saturated</span>
+              <span v-if="isSaturated(run, rate)" class="ogb-pill is-bad" title="Could not hold the offered rate">saturated</span>
+              <span v-if="builtFromSource(run)" class="ogb-pill is-warn" title="Measured from a source build, not a pinned image">source build</span>
             </td>
-            <td
-              v-for="m in metrics"
-              :key="m.key"
-              class="ogb-td-metric ogb-mono"
-              :class="{ 'is-active': m.key === sortKey }"
-            >
-              <div class="ogb-cell">
-                <span class="ogb-val" :class="{ 'is-null': colValue(run, m) === null }">
-                  {{ fmtMetric(colValue(run, m), m.unit) }}
-                </span>
-                <span
-                  v-if="m.key === activeMetric.key && colValue(run, m) !== null"
-                  class="ogb-bar"
-                  :style="{
-                    width: `${Math.max(4, colScore(run, m) * 100)}%`,
-                    background: targetColor(run.target),
-                  }"
-                />
-              </div>
+            <td v-for="m in metrics" :key="m.key" class="ogb-mono" :class="{ 'is-active': m.key === active?.key }">
+              <span class="ogb-val" :class="{ 'is-null': value(run, m) === null }">
+                {{ fmtMetric(value(run, m), m.unit) }}
+              </span>
+              <span
+                v-if="m.key === active?.key && value(run, m) !== null"
+                class="ogb-bar"
+                :style="{ width: `${Math.max(6, score(run, m) * 100)}%`, background: targetColor(run.target) }"
+              />
             </td>
           </tr>
         </tbody>
       </table>
     </div>
-
     <p class="ogb-hint ogb-lb-foot">
-      <template v-if="hasSLO">
-        <span class="ogb-pill is-warn">SLO miss</span> marks a run that crossed its
-        thresholds: the offered rate was not held. That is a result, not a broken
-        run.
-      </template>
-      Gateway CPU and memory are the container limits applied by Docker, as recorded
-      in <code>meta.json</code>. A <span class="ogb-pill is-muted">–</span> means the
-      target does not expose the metric.
+      Median of {{ runs[0]?.repetitions ?? 3 }} runs at {{ rate }} req/s offered. Click a column to sort.
+      CPU and memory are measured usage of the gateway container.
     </p>
   </div>
 </template>
 
 <style scoped>
 .ogb-lb {
-  background: linear-gradient(180deg, var(--ogb-panel) 0%, var(--ogb-bg-soft) 100%);
-  border: 1px solid var(--ogb-border);
-  border-radius: var(--ogb-radius);
-  padding: 24px;
-  margin: 28px 0;
-}
-.ogb-lb-head {
-  display: flex;
-  justify-content: space-between;
-  gap: 24px;
-  align-items: flex-start;
-  flex-wrap: wrap;
-  margin-bottom: 18px;
-}
-.ogb-lb-title {
-  margin: 0 0 6px;
-  font-size: 20px;
-  letter-spacing: -0.02em;
-}
-.ogb-lb-sub {
-  color: var(--ogb-text-faint);
-  font-weight: 500;
-}
-.ogb-lb-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  max-width: 420px;
-}
-
-.ogb-table-wrap {
-  overflow-x: auto;
-  border: 1px solid var(--ogb-border-soft);
-  border-radius: var(--ogb-radius-sm);
+  margin: 20px 0 8px;
 }
 .ogb-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13.5px;
-  min-width: 760px;
+  font-size: 13px;
+  min-width: 720px;
 }
 .ogb-table th {
   background: var(--ogb-panel-2);
   color: var(--ogb-text-dim);
-  font-size: 10.5px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 11px;
   font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
   text-align: right;
-  padding: 12px 14px;
+  padding: 0;
   white-space: nowrap;
   border-bottom: 1px solid var(--ogb-border);
 }
-.ogb-th-rank,
 .ogb-th-target {
   text-align: left !important;
+  padding: 10px 10px !important;
 }
-.ogb-th-metric {
+.ogb-sort {
+  all: unset;
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  padding: 10px 10px;
+  text-align: right;
   cursor: pointer;
-  user-select: none;
-  transition: color 0.15s, background 0.15s;
 }
-.ogb-th-metric:hover {
+.ogb-sort:hover,
+.ogb-sort:focus-visible {
   color: var(--ogb-text);
   background: #202634;
 }
-.ogb-th-metric.is-active {
+.ogb-sort:focus-visible {
+  outline: 2px solid var(--ogb-accent);
+  outline-offset: -2px;
+}
+.ogb-table th.is-active .ogb-sort {
   color: var(--ogb-accent);
 }
 .ogb-unit {
   color: var(--ogb-text-faint);
   font-weight: 500;
   margin-left: 4px;
-  font-size: 9.5px;
+  font-size: 10px;
 }
-
 .ogb-table td {
-  padding: 12px 14px;
+  padding: 10px 10px;
   text-align: right;
   border-bottom: 1px solid var(--ogb-border-soft);
+  vertical-align: middle;
 }
 .ogb-table tr:last-child td {
   border-bottom: 0;
-}
-.ogb-table tbody tr {
-  transition: background 0.12s;
 }
 .ogb-table tbody tr:hover {
   background: rgba(77, 156, 255, 0.05);
 }
 .ogb-table tbody tr.is-sat {
-  background: rgba(255, 107, 107, 0.045);
+  background: rgba(255, 107, 107, 0.05);
 }
-.ogb-td-rank {
-  color: var(--ogb-text-faint);
-  width: 44px;
-  text-align: left !important;
+.ogb-table td.is-active {
+  background: rgba(77, 156, 255, 0.05);
 }
 .ogb-td-target {
   text-align: left !important;
@@ -259,7 +171,7 @@ const hasSLO = computed(() => props.runs.some((r) => r.slo_passed === false))
 }
 .ogb-td-target .ogb-dot {
   display: inline-block;
-  margin-right: 9px;
+  margin-right: 8px;
   vertical-align: middle;
 }
 .ogb-target-name {
@@ -267,18 +179,14 @@ const hasSLO = computed(() => props.runs.some((r) => r.slo_passed === false))
   vertical-align: middle;
 }
 .ogb-td-target .ogb-pill {
-  margin-left: 9px;
-}
-.ogb-td-metric.is-active {
-  background: rgba(77, 156, 255, 0.05);
-}
-.ogb-cell {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 4px;
+  margin-left: 6px;
+  padding: 2px 7px;
+  font-size: 11px;
+  vertical-align: middle;
 }
 .ogb-val {
+  display: block;
+  white-space: nowrap;
   font-weight: 600;
   color: var(--ogb-text);
 }
@@ -287,15 +195,12 @@ const hasSLO = computed(() => props.runs.some((r) => r.slo_passed === false))
   font-weight: 400;
 }
 .ogb-bar {
-  height: 2.5px;
+  display: block;
+  margin: 4px 0 0 auto;
+  height: 3px;
   border-radius: 2px;
-  min-width: 4px;
-  opacity: 0.85;
 }
 .ogb-lb-foot {
-  margin: 16px 0 0;
-}
-.ogb-lb-foot .ogb-pill {
-  margin-right: 4px;
+  margin: 10px 0 0;
 }
 </style>

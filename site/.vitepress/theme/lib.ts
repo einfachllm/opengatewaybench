@@ -1,7 +1,6 @@
 // One place for the numbers -> display formatting and target identity, so the
 // leaderboard, the cards and the tables never disagree about a colour or a
 // rounding rule.
-import { computed, ref, onMounted } from 'vue'
 
 export interface Run {
   run: string
@@ -83,7 +82,7 @@ export function fmtMetric(v: number | null | undefined, unit: string, digits = 2
   // reads as "not measured", "0.00%" reads as "no errors", and those are very
   // different claims for a benchmark to make.
   if (unit === '%') return `${((v <= 1 ? v * 100 : v)).toFixed(2)}%`
-  if (unit === 'ms') return `${fmtNum(v, v < 10 ? 2 : 0)} ms`
+  if (unit === 'ms') return `${fmtNum(v, v < 10 ? 2 : 1)} ms`
   if (unit === 'req/s') return `${fmtNum(v, 1)}`
   if (unit === 'MiB') return `${fmtNum(v, 1)} MiB`
   return fmtNum(v, digits)
@@ -108,51 +107,37 @@ export function relativeTo(value: number | null, best: number | null): string {
   return `${fmtNum(r, 1)}×`
 }
 
-/** Load one JSON artifact the build published. */
-export async function fetchJson<T>(path: string): Promise<T> {
-  const base = import.meta.env.BASE_URL || '/'
-  const res = await fetch(`${base}data/${path}`.replace(/\/+/g, '/'))
-  if (!res.ok) throw new Error(`${res.status} loading ${path}`)
-  return (await res.json()) as T
-}
-
-export interface Dataset {
-  scenario: string
-  profile: string
-  runs: Run[]
-}
-
-export interface Index {
-  metrics: MetricDef[]
-  cells: Array<{ scenario: string; profile: string; targets: string[]; runs: number; path: string }>
-  skipped: Array<{ run: string; reason: string }>
-  capabilities_note: string
-}
-
-/** Load the dataset for one (scenario, profile) cell. */
-export function useDataset(path: string) {
-  const data = ref<Dataset | null>(null)
-  const error = ref<string | null>(null)
-  const loading = ref(true)
-
-  onMounted(async () => {
-    try {
-      data.value = await fetchJson<Dataset>(path)
-    } catch (e: any) {
-      error.value = e?.message || String(e)
-    } finally {
-      loading.value = false
-    }
-  })
-
-  const runs = computed(() => data.value?.runs ?? [])
-  return { data, runs, error, loading }
-}
-
 export function bestBy(runs: Run[], metric: MetricDef): number | null {
   const vals = runs
     .map((r) => r.median?.[metric.key])
     .filter((v): v is number => typeof v === 'number' && !Number.isNaN(v))
   if (!vals.length) return null
   return metric.better === 'higher' ? Math.max(...vals) : Math.min(...vals)
+}
+
+// The scenario's default arrival rate (scenarios/01-chat-nonstream.js). A run
+// records RATE in its params only when it overrode the default.
+const DEFAULT_RATE = 200
+
+/** The arrival rate the load generator offered, read from the runs. */
+export function offeredRate(runs: Run[]): number {
+  const r = runs.find((x) => x.params?.RATE)?.params?.RATE
+  const n = Number(r)
+  return Number.isFinite(n) && n > 0 ? n : DEFAULT_RATE
+}
+
+/** A target saturated when it delivered less than 90% of the offered rate. */
+export function isSaturated(run: Run, rate: number): boolean {
+  const got = run.median?.achieved_rps
+  return typeof got === 'number' && got < rate * 0.9
+}
+
+export function builtFromSource(run: Run): boolean {
+  return !!run.target_provenance?.built_from_source
+}
+
+/** Absolute URL of a published raw file (served as a static file, not a page). */
+export function rawUrl(path: string): string {
+  const base = import.meta.env.BASE_URL || '/'
+  return `${base}raw/${path}`.replace(/\/+/g, '/')
 }

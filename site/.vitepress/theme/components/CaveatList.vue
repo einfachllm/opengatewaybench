@@ -28,7 +28,7 @@ defineProps<{ caveats: Caveat[] }>()
 <style scoped>
 .ogb-caveats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
   gap: 12px;
   margin: 22px 0;
 }

@@ -60,7 +60,7 @@ const anyUnknown = computed(() => names.value.some((t) => FIELDS.some((f) => cel
 <template>
   <div class="ogb-fn">
     <div class="ogb-fn-legend">
-      <span class="ogb-fn-key"><span class="ogb-mark is-yes">●</span> available in this build</span>
+      <span class="ogb-fn-key"><span class="ogb-mark is-yes">●</span> available</span>
       <span class="ogb-fn-key"><span class="ogb-mark is-no">○</span> not available</span>
       <span class="ogb-fn-key"><span class="ogb-mark is-unknown">?</span> not verified</span>
     </div>
@@ -102,9 +102,7 @@ const anyUnknown = computed(() => names.value.some((t) => FIELDS.some((f) => cel
     </div>
 
     <p v-if="anyUnknown" class="ogb-hint ogb-fn-note">
-      <strong>?</strong> means the target's own documentation did not state it and
-      the benchmark has not verified it. It is not a "no": treating an unverified
-      control as absent would flatter the targets that document more.
+      <strong>?</strong> = not stated in the target's docs and not tested yet. It is not a "no".
     </p>
 
     <div class="ogb-fn-details">
@@ -179,11 +177,6 @@ const anyUnknown = computed(() => names.value.some((t) => FIELDS.some((f) => cel
   font-weight: 700;
 }
 
-.ogb-table-wrap {
-  overflow-x: auto;
-  border: 1px solid var(--ogb-border);
-  border-radius: var(--ogb-radius-sm);
-}
 .ogb-fn-table {
   width: 100%;
   border-collapse: collapse;
@@ -253,10 +246,16 @@ const anyUnknown = computed(() => names.value.some((t) => FIELDS.some((f) => cel
 .ogb-fn-detail summary {
   cursor: pointer;
   font-size: 13px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  line-height: 1.5;
   list-style: none;
+}
+.ogb-fn-detail summary .ogb-dot {
+  display: inline-block;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+.ogb-fn-detail summary strong {
+  white-space: nowrap;
 }
 .ogb-fn-detail summary::-webkit-details-marker {
   display: none;
