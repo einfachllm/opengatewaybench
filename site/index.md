@@ -39,7 +39,7 @@ const headline = metrics.filter((m) => HEADLINE.includes(m.key))
   <div class="ogb-rules">
     <div><strong>Pinned images</strong><span>Every target is a published image, pinned by digest.</span></div>
     <div><strong>Same workload</strong><span>Same rate, prompt and limits for all. The rate is never lowered.</span></div>
-    <div><strong>Recommended setup</strong><span>Each gateway is configured as its own docs recommend.</span></div>
+    <div><strong>Missing is not zero</strong><span>A gap is shown as a gap, never as a zero.</span></div>
     <div><strong>Raw data</strong><span>Every number links to its k6 summary, stats and logs.</span></div>
   </div>
 </section>

@@ -146,7 +146,7 @@ const sorted = computed(() => {
 .ogb-sort:hover,
 .ogb-sort:focus-visible {
   color: var(--ogb-text);
-  background: #202634;
+  background: var(--ogb-th-hover);
 }
 .ogb-sort:focus-visible {
   outline: 2px solid var(--ogb-accent);
@@ -162,17 +162,21 @@ const sorted = computed(() => {
   border-bottom: 1px solid var(--ogb-border-soft);
   color: var(--ogb-text);
 }
+/* No zebra: the sticky gateway cell is opaque and would break the stripes. */
+.ogb-table tr {
+  background: transparent !important;
+}
 .ogb-table tr:last-child td {
   border-bottom: 0;
 }
 .ogb-table tbody tr:hover td {
-  background-color: rgba(77, 156, 255, 0.05);
+  background-color: var(--ogb-row-hover);
 }
 .ogb-table tbody tr.is-sat td {
-  background-color: rgba(255, 107, 107, 0.06);
+  background-color: var(--ogb-row-bad-bg);
 }
 .ogb-table td.is-active {
-  background-color: rgba(77, 156, 255, 0.05);
+  background-color: var(--ogb-cell-active);
 }
 .ogb-table td.is-best {
   color: var(--ogb-good);
@@ -190,7 +194,7 @@ const sorted = computed(() => {
   background: var(--ogb-bg);
 }
 .ogb-table tbody tr.is-sat .ogb-td-target {
-  background: #1a1316;
+  background: linear-gradient(var(--ogb-row-bad-bg), var(--ogb-row-bad-bg)), var(--ogb-bg);
 }
 .ogb-td-target .ogb-dot {
   display: inline-block;

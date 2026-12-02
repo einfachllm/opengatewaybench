@@ -49,10 +49,11 @@ publishable.
    own documentation recommends for production, and its maintainers are asked
    to review changes to that directory. Deviations are written down in the
    target's `NOTES.md`, not left to be discovered.
-3. **Capabilities, not zeros.** Every target declares which controls it has
-   (rate limits, money budget, input guardrail, streaming, replicas). A control
-   a target does not offer is reported as *not available* — it is never folded
-   into a score as if it cost nothing.
+3. **Absence is reported, not scored.** When a target cannot serve the workload
+   as configured, or the measured build does not expose something the report
+   would otherwise show (an endpoint, a control, a timing header), the result
+   records it as *not available*. It is never folded into a performance number
+   as a zero, and never silently dropped.
 4. **Same workload for everyone.** The same scenario, profile, rate, prompt
    and model run against every target. Where a target cannot hold the offered
    rate, that is the result; the rate is not lowered until it can.

@@ -1,10 +1,93 @@
-/* Open Gateway Bench - a dark, data-forward theme.
+/* Open Gateway Bench - a data-forward theme with a light and a dark face.
  *
  * The page is a measurement surface: numbers get the space, chrome stays out
  * of the way. One accent per target family (defined in targetColor()), so a
- * reader follows the same colour from the leaderboard to the detail cards. */
+ * reader follows the same colour from the leaderboard to the detail cards.
+ *
+ * Colours are declared twice on purpose: `:root` is the light palette and
+ * `.dark` (the class VitePress puts on <html>) restates every token with the
+ * dark values. Components only ever read --ogb-* tokens, so a token that
+ * exists in one mode must exist in the other - that is the whole contract.
+ * The dark values are the original ones; the light palette is a deliberate
+ * pair to them, not a filter of them. */
 
 :root {
+  /* Surfaces: paper white page, cool soft-grey panel, thick enough borders
+   * that a table edge survives on white without turning into a dark rule. */
+  --ogb-bg: #ffffff;
+  --ogb-bg-soft: #f6f7fa;
+  --ogb-panel: #f2f4f9;
+  --ogb-panel-2: #e9edf4;
+  --ogb-border: #d3d9e4;
+  --ogb-border-soft: #e4e8f0;
+
+  /* Text scale: slate, with three deliberate steps so hierarchy survives
+   * copy-paste into a light-only reader. */
+  --ogb-text: #1a2230;
+  --ogb-text-dim: #49536a;
+  --ogb-text-faint: #5f6b80;
+
+  /* Accent for light surfaces: the dark theme's #4d9cff is a 2.8:1 hue on
+   * white, so it stays a dark-mode colour. These are its darker siblings. */
+  --ogb-accent: #1160c4;
+  --ogb-accent-2: #0d4f9e;
+  --ogb-accent-3: #0d4f9e;
+  --ogb-good: #0d7048;
+  --ogb-warn: #8a5200;
+  --ogb-bad: #b3261e;
+
+  /* Semantic surfaces. Every literal that used to sit in a rule body lives
+   * here, so "light mode shows a dark chip" cannot happen again. */
+  --ogb-nav-bg: rgba(255, 255, 255, 0.82);
+  --ogb-sidebar-bg: var(--ogb-bg-soft);
+  --ogb-chip-bg: #e6ebf3;
+  --ogb-chip-bg-strong: #dfe5ef;
+  --ogb-row-hover: rgba(17, 96, 196, 0.05);
+  --ogb-row-bad-bg: rgba(179, 38, 30, 0.05);
+  --ogb-cell-active: rgba(17, 96, 196, 0.07);
+  --ogb-selected-bg: rgba(17, 96, 196, 0.1);
+  --ogb-th-hover: #dfe5ef;
+  --ogb-dot-ring: rgba(26, 34, 48, 0.08);
+  --ogb-track: #d8dfe9;
+  --ogb-zebra: rgba(26, 34, 48, 0.022);
+  --ogb-code-bg: rgba(26, 34, 48, 0.06);
+  --ogb-blockquote-bg: rgba(17, 96, 196, 0.045);
+  --ogb-brand-soft: rgba(17, 96, 196, 0.1);
+  --ogb-hero-glow-1: rgba(31, 111, 208, 0.1);
+  --ogb-hero-glow-2: rgba(18, 134, 90, 0.07);
+  --ogb-hero-grad-from: #1160c4;
+  --ogb-hero-grad-to: #0d7048;
+  --ogb-btn-primary-text: #ffffff;
+  --ogb-btn-primary-hover: #0d4f9e;
+  --ogb-good-soft: rgba(13, 112, 72, 0.1);
+  --ogb-good-line: rgba(13, 112, 72, 0.38);
+  --ogb-warn-soft: rgba(138, 82, 0, 0.1);
+  --ogb-warn-line: rgba(138, 82, 0, 0.38);
+  --ogb-bad-soft: rgba(179, 38, 30, 0.1);
+  --ogb-bad-line: rgba(179, 38, 30, 0.38);
+
+  --ogb-radius: 14px;
+  --ogb-radius-sm: 9px;
+  --ogb-mono: 'JetBrains Mono', 'SF Mono', 'Cascadia Code', ui-monospace, Menlo, monospace;
+
+  /* Target identity, restated per mode because the six dark-theme hues are
+   * pale on white (1.7-2.8:1). These values keep the dot, the bar and the
+   * card top-rule at >=3:1 against the page in light mode; the dark block
+   * below republishes the original hues unchanged. The sat/light pair feeds
+   * the deterministic fallback in targetColor() for unknown targets. */
+  --ogb-target-einfachllm: #1a64c0;
+  --ogb-target-litellm: #0b8557;
+  --ogb-target-bifrost: #9c6200;
+  --ogb-target-kong: #8247b5;
+  --ogb-target-new-api: #c73535;
+  --ogb-target-portkey: #0b857a;
+  --ogb-target-sat: 55%;
+  --ogb-target-lit: 38%;
+
+  color-scheme: light;
+}
+
+.dark {
   --ogb-bg: #0b0d12;
   --ogb-bg-soft: #11141c;
   --ogb-panel: #141824;
@@ -13,17 +96,60 @@
   --ogb-border-soft: #1b2130;
   --ogb-text: #e7ebf3;
   --ogb-text-dim: #98a2b8;
-  --ogb-text-faint: #6b768e;
+  --ogb-text-faint: #7f8ca4;
   --ogb-accent: #4d9cff;
+  --ogb-accent-2: #6cb0ff;
+  --ogb-accent-3: #2f7fe0;
   --ogb-good: #3ddc97;
   --ogb-warn: #ffb454;
   --ogb-bad: #ff6b6b;
-  --ogb-radius: 14px;
-  --ogb-radius-sm: 9px;
-  --ogb-mono: 'JetBrains Mono', 'SF Mono', 'Cascadia Code', ui-monospace, Menlo, monospace;
+
+  --ogb-nav-bg: rgba(11, 13, 18, 0.82);
+  --ogb-sidebar-bg: var(--ogb-bg);
+  --ogb-chip-bg: rgba(255, 255, 255, 0.045);
+  --ogb-chip-bg-strong: rgba(255, 255, 255, 0.07);
+  --ogb-row-hover: rgba(77, 156, 255, 0.05);
+  --ogb-row-bad-bg: rgba(255, 107, 107, 0.045);
+  --ogb-cell-active: rgba(77, 156, 255, 0.05);
+  --ogb-selected-bg: rgba(77, 156, 255, 0.1);
+  --ogb-th-hover: #202634;
+  --ogb-dot-ring: rgba(255, 255, 255, 0.04);
+  --ogb-track: rgba(255, 255, 255, 0.05);
+  --ogb-zebra: rgba(255, 255, 255, 0.012);
+  --ogb-code-bg: rgba(255, 255, 255, 0.05);
+  --ogb-blockquote-bg: rgba(77, 156, 255, 0.06);
+  --ogb-brand-soft: rgba(77, 156, 255, 0.14);
+  --ogb-hero-glow-1: rgba(77, 156, 255, 0.14);
+  --ogb-hero-glow-2: rgba(61, 220, 151, 0.09);
+  --ogb-hero-grad-from: #4d9cff;
+  --ogb-hero-grad-to: #3ddc97;
+  --ogb-btn-primary-text: #06111f;
+  --ogb-btn-primary-hover: #6cb0ff;
+  --ogb-good-soft: rgba(61, 220, 151, 0.08);
+  --ogb-good-line: rgba(61, 220, 151, 0.35);
+  --ogb-warn-soft: rgba(255, 180, 84, 0.08);
+  --ogb-warn-line: rgba(255, 180, 84, 0.35);
+  --ogb-bad-soft: rgba(255, 107, 107, 0.08);
+  --ogb-bad-line: rgba(255, 107, 107, 0.35);
+
+  --ogb-target-einfachllm: #4d9cff;
+  --ogb-target-litellm: #3ddc97;
+  --ogb-target-bifrost: #ffb454;
+  --ogb-target-kong: #c792ea;
+  --ogb-target-new-api: #ff6b6b;
+  --ogb-target-portkey: #64d8cb;
+  --ogb-target-sat: 70%;
+  --ogb-target-lit: 62%;
+
+  color-scheme: dark;
 }
 
-.dark {
+/* VitePress reads --vp-c-* for everything it owns: nav, sidebar, code
+ * blocks, table borders, links. Point them at the tokens rather than at
+ * fixed values, and they follow the mode for free - a declaration of
+ * `var(--ogb-x)` resolves against the tokens cascaded onto <html>, so the
+ * `.dark` block above is enough to switch the whole default theme. */
+:root {
   --vp-c-bg: var(--ogb-bg);
   --vp-c-bg-alt: var(--ogb-bg-soft);
   --vp-c-bg-elv: var(--ogb-panel);
@@ -33,10 +159,54 @@
   --vp-c-text-1: var(--ogb-text);
   --vp-c-text-2: var(--ogb-text-dim);
   --vp-c-text-3: var(--ogb-text-faint);
+
   --vp-c-brand-1: var(--ogb-accent);
-  --vp-c-brand-2: #6cb0ff;
-  --vp-c-brand-3: #2f7fe0;
-  --vp-c-brand-soft: rgba(77, 156, 255, 0.14);
+  --vp-c-brand-2: var(--ogb-accent-2);
+  --vp-c-brand-3: var(--ogb-accent-3);
+  --vp-c-brand-soft: var(--ogb-brand-soft);
+
+  --vp-c-default-1: var(--ogb-border);
+  --vp-c-default-2: var(--ogb-panel-2);
+  --vp-c-default-3: var(--ogb-panel);
+  --vp-c-default-soft: var(--ogb-code-bg);
+
+  --vp-c-success-1: var(--ogb-good);
+  --vp-c-success-2: var(--ogb-good);
+  --vp-c-success-3: var(--ogb-good);
+  --vp-c-success-soft: var(--ogb-good-soft);
+  --vp-c-warning-1: var(--ogb-warn);
+  --vp-c-warning-2: var(--ogb-warn);
+  --vp-c-warning-3: var(--ogb-warn);
+  --vp-c-warning-soft: var(--ogb-warn-soft);
+  --vp-c-danger-1: var(--ogb-bad);
+  --vp-c-danger-2: var(--ogb-bad);
+  --vp-c-danger-3: var(--ogb-bad);
+  --vp-c-danger-soft: var(--ogb-bad-soft);
+  --vp-c-caution-1: var(--ogb-bad);
+  --vp-c-caution-2: var(--ogb-bad);
+  --vp-c-caution-3: var(--ogb-bad);
+  --vp-c-caution-soft: var(--ogb-bad-soft);
+
+  --vp-nav-bg-color: var(--ogb-nav-bg);
+  --vp-nav-screen-bg-color: var(--ogb-bg);
+  --vp-sidebar-bg-color: var(--ogb-sidebar-bg);
+  --vp-local-nav-bg-color: var(--ogb-nav-bg);
+
+  --vp-code-color: var(--ogb-accent);
+  --vp-code-link-color: var(--ogb-accent);
+  --vp-code-link-hover-color: var(--ogb-accent-2);
+  --vp-code-bg: var(--ogb-code-bg);
+  --vp-code-block-bg: var(--ogb-bg-soft);
+  --vp-code-copy-code-bg: var(--ogb-panel);
+  --vp-code-copy-code-active-text: var(--ogb-text-dim);
+  --vp-code-line-highlight-color: var(--ogb-cell-active);
+
+  --vp-button-brand-text: var(--ogb-btn-primary-text);
+  --vp-button-brand-bg: var(--ogb-accent-3);
+  --vp-button-brand-hover-text: var(--ogb-btn-primary-text);
+  --vp-button-brand-hover-bg: var(--ogb-btn-primary-hover);
+  --vp-button-brand-active-text: var(--ogb-btn-primary-text);
+  --vp-button-brand-active-bg: var(--ogb-accent-2);
 }
 
 html {
@@ -50,7 +220,7 @@ body {
 
 /* The default VitePress hero is too loud for a data page. */
 .VPNavBar {
-  background: rgba(11, 13, 18, 0.82) !important;
+  background: var(--ogb-nav-bg) !important;
   backdrop-filter: saturate(140%) blur(12px);
   border-bottom: 1px solid var(--ogb-border-soft);
 }
@@ -60,7 +230,7 @@ body {
 }
 
 .VPSidebar {
-  background: var(--ogb-bg) !important;
+  background: var(--ogb-sidebar-bg) !important;
   border-right: 1px solid var(--ogb-border-soft);
 }
 
@@ -85,18 +255,18 @@ body {
 }
 .ogb-pill.is-good {
   color: var(--ogb-good);
-  border-color: rgba(61, 220, 151, 0.35);
-  background: rgba(61, 220, 151, 0.08);
+  border-color: var(--ogb-good-line);
+  background: var(--ogb-good-soft);
 }
 .ogb-pill.is-bad {
   color: var(--ogb-bad);
-  border-color: rgba(255, 107, 107, 0.35);
-  background: rgba(255, 107, 107, 0.08);
+  border-color: var(--ogb-bad-line);
+  background: var(--ogb-bad-soft);
 }
 .ogb-pill.is-warn {
   color: var(--ogb-warn);
-  border-color: rgba(255, 180, 84, 0.35);
-  background: rgba(255, 180, 84, 0.08);
+  border-color: var(--ogb-warn-line);
+  background: var(--ogb-warn-soft);
 }
 .ogb-pill.is-muted {
   color: var(--ogb-text-faint);
@@ -108,7 +278,7 @@ body {
   height: 8px;
   border-radius: 50%;
   flex: none;
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.04);
+  box-shadow: 0 0 0 3px var(--ogb-dot-ring);
 }
 
 /* Horizontal scroll container for wide tables (keeps the page itself from
@@ -155,11 +325,11 @@ body {
 .ogb-btn-primary {
   background: var(--ogb-accent);
   border-color: var(--ogb-accent);
-  color: #06111f !important;
+  color: var(--ogb-btn-primary-text) !important;
 }
 .ogb-btn-primary:hover {
-  background: #6cb0ff;
-  border-color: #6cb0ff;
+  background: var(--ogb-btn-primary-hover);
+  border-color: var(--ogb-btn-primary-hover);
 }
 
 .ogb-hint {
@@ -184,7 +354,7 @@ body {
   border-top: 1px solid var(--ogb-border-soft);
 }
 .vp-doc tr:nth-child(2n) {
-  background: rgba(255, 255, 255, 0.012);
+  background: var(--ogb-zebra);
 }
 .vp-doc th {
   background: var(--ogb-panel-2);
@@ -225,7 +395,7 @@ body {
 /* Custom blockquotes read as honest asides, not decoration. */
 .vp-doc blockquote {
   border-left: 2px solid var(--ogb-accent);
-  background: rgba(77, 156, 255, 0.06);
+  background: var(--ogb-blockquote-bg);
   border-radius: 0 var(--ogb-radius-sm) var(--ogb-radius-sm) 0;
   padding: 12px 18px;
 }

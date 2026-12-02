@@ -69,8 +69,7 @@ needs (`TARGET_HEALTH_PATH`, `target_build`, `target_mint_key`,
 
 `site/` is a VitePress site published to GitHub Pages at
 <https://einfachllm.github.io/opengatewaybench/>. It renders the performance
-results, a capability matrix per target, the methodology, and the raw run
-directories.
+results, the methodology, and the raw run directories.
 
 The dataset is generated, never hand-written: `./run.sh publish` runs
 `tools/publish.py` over the result directories, which
@@ -101,9 +100,10 @@ npm run build    # static output in site/.vitepress/dist
 - Not a vendor scoreboard. A result describes one published image under one
   profile on one machine; the raw artifacts are there so a different setup can
   be measured.
-- Not a feature comparison. Each target runs the controls its own build
-  supports; a control a target does not have is recorded as *not available*,
-  never as zero.
+- Not a feature comparison. The site publishes performance results, not a
+  functionality matrix. What a target's build does not offer is written down in
+  its `NOTES.md`, and the published numbers never score it as if it cost
+  nothing.
 - Not a substitute for your own workload. The upstream is a deterministic fake,
   the prompts are fixed, and v0.1 measures non-streamed relay only.
 
