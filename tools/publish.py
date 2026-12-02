@@ -222,11 +222,15 @@ LOG_TAIL_LINES = 400
 def copy_raw(run_dir, raw_root):
     """Copy the curated raw artifacts of one run under raw_root/<run>."""
     dest = os.path.join(raw_root, os.path.basename(run_dir))
+    # Replace the destination rather than merging into it: an older export may
+    # contain r2 or a log that the retained source no longer has.
+    if os.path.isdir(dest):
+        shutil.rmtree(dest)
+    os.makedirs(dest, exist_ok=True)
     notes = []
     for name in RAW_KEEP:
         src = os.path.join(run_dir, name)
         if os.path.exists(src):
-            os.makedirs(dest, exist_ok=True)
             shutil.copyfile(src, os.path.join(dest, name))
     for rep in rep_dirs(run_dir):
         rdest = os.path.join(dest, os.path.basename(rep))

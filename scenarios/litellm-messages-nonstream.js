@@ -20,7 +20,7 @@
 import http from 'k6/http';
 import { check } from 'k6';
 import {
-  GATEWAY, envInt, envStr, constantRateScenarios,
+  GATEWAY, envInt, envFloat, envStr, constantRateScenarios,
   mergeThresholds, reportThresholds, sloThresholds, summary, TREND_STATS,
   gatewayOverhead, upstreamTtfb, status2xx, status429, status4xx, status5xx,
   statusNet, headerValue,
@@ -34,6 +34,10 @@ const API_KEY = envStr('API_KEY', '');
 const MAX_TOKENS = envInt('MAX_TOKENS', 256);
 const PROMPT_BYTES = envInt('PROMPT_BYTES', 512);
 const PROMPT = 'lorem ipsum dolor sit amet '.repeat(Math.ceil(PROMPT_BYTES / 27)).slice(0, PROMPT_BYTES);
+// `complete message` also fails for a non-2xx response, so its pass rate is
+// bounded by the configured HTTP error budget, not a separate fixed 99%.
+const COMPLETE_RATE = 1 - envFloat('SLO_ERROR_RATE', 0.01);
+const STARTED_EPOCH_MS = Date.now();
 
 export const options = {
   scenarios: constantRateScenarios('run', RATE, DURATION, WARMUP),
@@ -42,7 +46,7 @@ export const options = {
     sloThresholds('phase:main', 500),
     // A 200 with the wrong body is not a successful message. k6 checks do not
     // affect the exit code unless a threshold says so.
-    { 'checks{check:"complete message",phase:main}': ['rate>0.99'] },
+    { 'checks{check:"complete message",phase:main}': [`rate>=${COMPLETE_RATE}`] },
   ),
   summaryTrendStats: TREND_STATS,
 };
@@ -118,6 +122,7 @@ export const handleSummary = summary({
   target: RATE,
   main_seconds: DURATION,
   warmup_seconds: WARMUP,
+  started_epoch_ms: STARTED_EPOCH_MS,
   model: MODEL,
   stream: false,
   endpoint: '/v1/messages',

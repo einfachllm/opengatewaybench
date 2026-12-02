@@ -13,7 +13,6 @@ data plus the scenario's resolved `loadtest_plan`), meta.json, stats.jsonl
 (docker stats samples), fake-stats-{before,after}.json.
 """
 
-import datetime
 import json
 import os
 import re
@@ -180,10 +179,14 @@ def stats_summary(rows):
 
 
 def measured_bounds(meta, plan):
-    """UTC epoch bounds of the measured phase, or None when not recorded."""
+    """Epoch bounds of the measured phase, or None when not recorded.
+
+    Use the generator's own setup timestamp, not the driver's `started_utc`:
+    the latter is taken before the k6 container starts, so deriving the window
+    from it would include container initialisation and cut the end short.
+    """
     try:
-        started = datetime.datetime.fromisoformat(
-            (meta.get("started_utc") or "").replace("Z", "+00:00")).timestamp()
+        started = float(plan["started_epoch_ms"]) / 1000.0
         warmup = float(plan["warmup_seconds"])
         duration = float(plan["main_seconds"])
     except (KeyError, TypeError, ValueError):
@@ -199,7 +202,9 @@ def stats_in_window(rows, meta, plan):
     """
     bounds = measured_bounds(meta, plan)
     if bounds is None:
-        return rows
+        # Without a recorded load start, every sample is startup/warm-up/
+        # teardown. Do not present that as a measured-phase figure.
+        return []
     start, end = bounds
     kept = [r for r in rows if isinstance(r.get("ts"), (int, float))
             and start <= r["ts"] <= end + 1.0]
@@ -276,8 +281,9 @@ def analyse(d):
             best = s
         res["best_step"] = best
     rows = stats_in_window(load_stats(d), meta, plan)
-    if rows:
-        write_stats_csv(d, rows)
+    # Always replace the CSV, including with a header-only file: re-rendering
+    # an older result must not leave its whole-run stats.csv behind.
+    write_stats_csv(d, rows)
     res["containers"] = stats_summary(rows)
     res["fake"] = fake_delta(d)
     return res

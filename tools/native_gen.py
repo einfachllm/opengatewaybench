@@ -42,6 +42,7 @@ import os
 import shlex
 import subprocess
 import sys
+import time
 
 OHA_IMAGE = "ghcr.io/hatoo/oha:1.17.0@sha256:9e8cd7468794d692acda410de42738aa1d2fa0268a5c56d1d58581874ee2b0eb8"
 STATUS_KEYS = {200: "status_2xx"}
@@ -295,6 +296,9 @@ def main(argv):
         probe_count / probe_total, probe_rate, p99, connections_for(windows_plan[0][2], p99)))
 
     records = []
+    # The probe above is generator warm-up, not measured load. Start the
+    # report's measured-window clock now, immediately before the real windows.
+    p["started_epoch_ms"] = int(time.time() * 1000)
     for tags, seconds, rate in windows_plan:
         conns = connections_for(rate, p99)
         doc = run_oha(args.compose, url, args.key, body, seconds, rate, conns, extra_headers)

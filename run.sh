@@ -408,7 +408,7 @@ def cpu_topology():
     env = dict(os.environ, LC_ALL="C")
     # MODELNAME is newer than the other columns; older util-linux rejects the
     # whole query if it is present. Keep the topology columns in that case.
-    for columns in (base + ["MODELNAME"], base):
+    for columns in ([base[0], base[1] + ",MODELNAME"], base):
         try:
             out = subprocess.run(columns + ["-J"], capture_output=True,
                                  text=True, check=True, env=env).stdout
