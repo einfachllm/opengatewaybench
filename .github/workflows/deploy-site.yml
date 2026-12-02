@@ -39,7 +39,27 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # This repository uses the SHA-256 object format. actions/checkout
+      # initialises a SHA-1 repository and then asks upload-pack for a
+      # SHA-256 commit, which cannot resolve, so a plain clone is used and the
+      # object format is inherited from the remote.
+      - name: Check out the PR head
+        run: |
+          git clone --depth 1 \
+            "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" repo
+          cd repo
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            git fetch --depth 1 origin "${{ github.event.pull_request.head.sha }}"
+            git checkout --detach FETCH_HEAD
+          fi
+          echo "checked out $(git rev-parse HEAD) ($(git rev-parse --show-object-format))"
+
+      - name: Move the checkout into place
+        run: |
+          shopt -s dotglob nullglob
+          mv repo/* .
+          rmdir repo
+          git rev-parse HEAD
 
       # Fail the build when the committed dataset is stale or incomplete
       # rather than deploying it: a dataset is only as good as the check.
