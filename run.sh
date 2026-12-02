@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# einfachllm load-test driver. See loadtest/README.md.
+# Open Gateway Bench driver. See README.md.
 #
 #   ./run.sh check  [-p PROFILE] [-t TARGET]     verify host, cores, limits
 #   ./run.sh build  [-t TARGET]                  build/pull gateway, fake, k6
@@ -17,6 +17,8 @@
 #   ./run.sh index                               rewrite results/README.md
 #   ./run.sh chart series|bars OUTFILE --metric M [--title T] RESULT_DIR ...
 #                                                SVG chart
+#   ./run.sh publish [RUN_DIR ...]               publish runs to the website
+#                                                (results/ when no dir is given)
 #
 # A run lands in results/<PROFILE>/<TARGET>/<UTC time>_<scenario>_<target>_<profile>/.
 # SCENARIO is a file name prefix under scenarios/ ("01", "03-ramp", …).
@@ -28,7 +30,11 @@
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO="$(cd "$HERE/.." && pwd)"
+# The driver sits at the repository root, so the tree it records in meta.json
+# (commit, branch, dirty flag) is the same directory it lives in. This was
+# "$HERE/.." when the driver lived in <repo>/loadtest/, which recorded a git
+# commit of null for every run.
+REPO="$HERE"
 RESULTS="$HERE/results"
 STATE="$HERE/.state"
 MASTER_KEY="${EINFACHLLM_MASTER_KEY:-loadtest-master-key-0123456789abcdef}"
@@ -169,13 +175,17 @@ check() {
   fi
 
   # Memory: the sum of all hard caps must fit, with headroom for the host.
+  # Docker accepts decimal caps ("1.5g"), so the parse has to as well: bash
+  # arithmetic is integer-only and turned "1.5g" into a syntax error.
   to_mib() {
-    local v="${1,,}"
+    local v="${1,,}" num mult
     case "$v" in
-      *g) echo $(( ${v%g} * 1024 )) ;;
-      *m) echo "${v%m}" ;;
+      *g) num="${v%g}"; mult=1024 ;;
+      *m) num="${v%m}"; mult=1 ;;
       *) die "memory '$1' must end in m or g" ;;
     esac
+    [[ "$num" =~ ^[0-9]+([.][0-9]+)?$ ]] || die "memory '$1' is not a number"
+    awk -v n="$num" -v m="$mult" 'BEGIN { printf "%d", n * m }'
   }
   local total=$(( $(to_mib "$GATEWAY_MEM") * REPLICAS + $(to_mib "$PG_MEM") + $(to_mib "$FAKE_MEM") + $(to_mib "$K6_MEM") ))
   [[ "$MONITORING" == 1 ]] && total=$((total + 1792))
@@ -288,6 +298,20 @@ resolve_scenario() {
   mapfile -t matches < <(cd "$HERE/scenarios" && ls -1 "$1"*.js 2>/dev/null || true)
   ((${#matches[@]} == 1)) || die "scenario '$1' matches ${#matches[@]} files in scenarios/ (${matches[*]:-none})"
   echo "${matches[0]}"
+}
+
+# The scenario prefixes that exist, in file-name order: the suite runs exactly
+# these. The lib/ subdirectory and the soak (05-*) are excluded - the soak is
+# long by design and has to be asked for.
+suite_scenarios() {
+  local f name
+  for f in "$HERE"/scenarios/[0-9]*.js; do
+    [[ -f "$f" ]] || continue
+    name="$(basename "$f" .js)"
+    if [[ "$WITH_SOAK" == 1 || "$name" != 05-* ]]; then
+      echo "${name:0:2}"
+    fi
+  done
 }
 
 sample_stats() {
@@ -522,8 +546,12 @@ case "$cmd" in
   suite)
     parse_opts "$@"; resolve_profile; resolve_target; check
     ((${#K6_ENV[@]} == 0)) || die "suite runs every scenario with its defaults; use 'run' for -e overrides"
-    list=(00 01 02 03 04 06 07 08)
-    [[ "$WITH_SOAK" == 1 ]] && list+=(05)
+    # Derived from scenarios/*.js, never a fixed list: a scenario that exists
+    # runs, and one that does not is not silently skipped. The soak (05) is
+    # long by design, so it only runs on request.
+    mapfile -t list < <(suite_scenarios)
+    ((${#list[@]})) || die "no scenarios found in $HERE/scenarios"
+    log "suite: ${#list[@]} scenario(s): ${list[*]}"
     for s in "${list[@]}"; do run_scenario "$s"; done ;;
   report)
     [[ -n "${1:-}" ]] || die "report needs a result directory"
@@ -531,6 +559,19 @@ case "$cmd" in
   compare)
     [[ -n "${1:-}" && -n "${2:-}" ]] || die "compare needs two result directories"
     python3 "$HERE/tools/report.py" compare "$1" "$2" ;;
+  publish)
+    # The website reads exactly these files: the dataset is derived from the
+    # raw result directories, so a page cannot show a number that no run
+    # produced. Runs that are not publishable are listed with the reason.
+    pub_runs=()
+    if (($#)); then
+      pub_runs=("$@")
+    else
+      while IFS= read -r d; do pub_runs+=("$d"); done \
+        < <(find "$RESULTS" -name report.md -printf '%h\n' 2>/dev/null | sort -u)
+    fi
+    ((${#pub_runs[@]})) || die "no run directories to publish (run a scenario first)"
+    python3 "$HERE/tools/publish.py" --raw "$HERE/site/public/raw" "${pub_runs[@]}" ;;
   index)
     python3 "$HERE/tools/charts.py" index "$RESULTS" ;;
   chart)

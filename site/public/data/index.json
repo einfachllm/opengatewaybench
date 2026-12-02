@@ -1,0 +1,71 @@
+{
+  "capabilities_note": "Controls a target enforces in the build that was measured. A control the build does not offer is reported as 'not available', never as zero.",
+  "cells": [
+    {
+      "path": "01-chat-nonstream.js/small.json",
+      "profile": "small",
+      "runs": 6,
+      "scenario": "01-chat-nonstream.js",
+      "targets": [
+        "bifrost",
+        "einfachllm",
+        "kong",
+        "litellm",
+        "new-api",
+        "portkey"
+      ]
+    }
+  ],
+  "generated_from": "tools/publish.py",
+  "metrics": [
+    {
+      "better": "higher",
+      "key": "achieved_rps",
+      "label": "Achieved rate",
+      "unit": "req/s"
+    },
+    {
+      "better": "lower",
+      "key": "p50_ms",
+      "label": "p50 latency",
+      "unit": "ms"
+    },
+    {
+      "better": "lower",
+      "key": "p95_ms",
+      "label": "p95 latency",
+      "unit": "ms"
+    },
+    {
+      "better": "lower",
+      "key": "p99_ms",
+      "label": "p99 latency",
+      "unit": "ms"
+    },
+    {
+      "better": "lower",
+      "key": "error_rate",
+      "label": "Error rate",
+      "unit": "%"
+    },
+    {
+      "better": "lower",
+      "key": "gw_cpu_avg_pct",
+      "label": "Gateway CPU",
+      "unit": "%"
+    },
+    {
+      "better": "lower",
+      "key": "gw_mem_max_mib",
+      "label": "Gateway memory",
+      "unit": "MiB"
+    },
+    {
+      "better": "lower",
+      "key": "dropped_iterations",
+      "label": "Dropped iterations",
+      "unit": ""
+    }
+  ],
+  "skipped": []
+}

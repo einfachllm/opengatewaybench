@@ -1,0 +1,83 @@
+{
+  "containers": [
+    {
+      "cpuset": "0",
+      "image": "litellm/litellm@sha256:ce00096d012719d58c52cecfa373f7c6256dd1b0ff08f6fa607e10e9628f1f46",
+      "image_id": "sha256:ce00096d012719d58c52cecfa373f7c6256dd1b0ff08f6fa607e10e9628f1f46",
+      "memory": 5368709120,
+      "memory_swap": 5368709120,
+      "nano_cpus": 1000000000,
+      "service": "gateway"
+    },
+    {
+      "cpuset": "1",
+      "image": "postgres:16.6",
+      "image_id": "sha256:557fea37a744d5f4c8faab304b0a90858b53ab119735a88c131fd19dab802f36",
+      "memory": 1073741824,
+      "memory_swap": 1073741824,
+      "nano_cpus": 1000000000,
+      "service": "postgres"
+    },
+    {
+      "cpuset": "2",
+      "image": "einfachllm-loadtest/fake-llm:local",
+      "image_id": "sha256:96d3bdf442329247274d457c2398053843fbf44c20d546b26044447aa90a9dda",
+      "memory": 268435456,
+      "memory_swap": 268435456,
+      "nano_cpus": 500000000,
+      "service": "fake-llm"
+    }
+  ],
+  "finished_utc": "2026-12-01T17:08:55Z",
+  "git": {
+    "branch": "HEAD",
+    "commit": "c70d1597aad969079a1e5874b2007b18e15a1639",
+    "dirty": false
+  },
+  "host": {
+    "cpu_model": "aarch64",
+    "docker": "29.6.2",
+    "hostname": "thinkstationpgx-a688",
+    "kernel": "7.0.0-1025-nvidia",
+    "logical_cpus": 20,
+    "mem_total_mib": 124544
+  },
+  "k6_exit_code": 99,
+  "monitoring": false,
+  "params": {
+    "GENERATOR": "k6"
+  },
+  "profile": "small",
+  "profile_overrides": {
+    "K6_MEM": "2g"
+  },
+  "profile_values": {
+    "FAKE_CPUS": "0.5",
+    "FAKE_CPUSET": "2",
+    "FAKE_MEM": "256m",
+    "GATEWAY_CPUS": "1",
+    "GATEWAY_CPUSET": "0",
+    "GATEWAY_DB_MAX_CONNECTIONS": "8",
+    "GATEWAY_MEM": "512m",
+    "K6_CPUS": "1",
+    "K6_CPUSET": "3",
+    "K6_MEM": "2g",
+    "MON_CPUSET": "2",
+    "PG_CPUS": "1",
+    "PG_CPUSET": "1",
+    "PG_MAX_CONNECTIONS": "100",
+    "PG_MEM": "1g",
+    "PG_SHARED_BUFFERS": "128MB"
+  },
+  "repetition": 1,
+  "replicas": 1,
+  "scenario": "01-chat-nonstream.js",
+  "started_utc": "2026-12-01T17:05:55Z",
+  "target": "litellm",
+  "target_env": {
+    "hot": false,
+    "team": "loadtest"
+  },
+  "target_version": "litellm v1.111.0 (litellm/litellm@sha256:ce00096d0127\u2026)",
+  "thresholds_passed": false
+}

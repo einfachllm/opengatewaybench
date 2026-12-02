@@ -1,0 +1,72 @@
+{
+  "containers": [
+    {
+      "cpuset": "0",
+      "image": "maximhq/bifrost@sha256:5d36913face05d0c55119846fd4bba12f1f7f973b8db40a9df8ff606aad01bfc",
+      "image_id": "sha256:5d36913face05d0c55119846fd4bba12f1f7f973b8db40a9df8ff606aad01bfc",
+      "memory": 536870912,
+      "memory_swap": 536870912,
+      "nano_cpus": 1000000000,
+      "service": "gateway"
+    },
+    {
+      "cpuset": "2",
+      "image": "einfachllm-loadtest/fake-llm:local",
+      "image_id": "sha256:96d3bdf442329247274d457c2398053843fbf44c20d546b26044447aa90a9dda",
+      "memory": 268435456,
+      "memory_swap": 268435456,
+      "nano_cpus": 500000000,
+      "service": "fake-llm"
+    }
+  ],
+  "finished_utc": "2026-12-01T16:46:01Z",
+  "git": {
+    "branch": "HEAD",
+    "commit": "c70d1597aad969079a1e5874b2007b18e15a1639",
+    "dirty": false
+  },
+  "host": {
+    "cpu_model": "aarch64",
+    "docker": "29.6.2",
+    "hostname": "thinkstationpgx-a688",
+    "kernel": "7.0.0-1025-nvidia",
+    "logical_cpus": 20,
+    "mem_total_mib": 124544
+  },
+  "k6_exit_code": 0,
+  "monitoring": false,
+  "params": {
+    "GENERATOR": "k6"
+  },
+  "profile": "small",
+  "profile_overrides": {},
+  "profile_values": {
+    "FAKE_CPUS": "0.5",
+    "FAKE_CPUSET": "2",
+    "FAKE_MEM": "256m",
+    "GATEWAY_CPUS": "1",
+    "GATEWAY_CPUSET": "0",
+    "GATEWAY_DB_MAX_CONNECTIONS": "8",
+    "GATEWAY_MEM": "512m",
+    "K6_CPUS": "1",
+    "K6_CPUSET": "3",
+    "K6_MEM": "1g",
+    "MON_CPUSET": "2",
+    "PG_CPUS": "1",
+    "PG_CPUSET": "1",
+    "PG_MAX_CONNECTIONS": "100",
+    "PG_MEM": "1g",
+    "PG_SHARED_BUFFERS": "128MB"
+  },
+  "repetition": 3,
+  "replicas": 1,
+  "scenario": "01-chat-nonstream.js",
+  "started_utc": "2026-12-01T16:43:30Z",
+  "target": "bifrost",
+  "target_env": {
+    "hot": false,
+    "team": "loadtest"
+  },
+  "target_version": "bifrost v2.7.0 OSS (maximhq/bifrost@sha256:5d36913f\u2026), single process, SQLite config store, virtual-key auth, request logging off",
+  "thresholds_passed": true
+}

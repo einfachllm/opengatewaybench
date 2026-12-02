@@ -1,0 +1,216 @@
+/* Open Gateway Bench - a dark, data-forward theme.
+ *
+ * The page is a measurement surface: numbers get the space, chrome stays out
+ * of the way. One accent per target family (defined in targetColor()), so a
+ * reader follows the same colour from the leaderboard to the detail cards. */
+
+:root {
+  --ogb-bg: #0b0d12;
+  --ogb-bg-soft: #11141c;
+  --ogb-panel: #141824;
+  --ogb-panel-2: #1a1f2e;
+  --ogb-border: #232a3b;
+  --ogb-border-soft: #1b2130;
+  --ogb-text: #e7ebf3;
+  --ogb-text-dim: #98a2b8;
+  --ogb-text-faint: #6b768e;
+  --ogb-accent: #4d9cff;
+  --ogb-good: #3ddc97;
+  --ogb-warn: #ffb454;
+  --ogb-bad: #ff6b6b;
+  --ogb-radius: 14px;
+  --ogb-radius-sm: 9px;
+  --ogb-mono: 'JetBrains Mono', 'SF Mono', 'Cascadia Code', ui-monospace, Menlo, monospace;
+}
+
+.dark {
+  --vp-c-bg: var(--ogb-bg);
+  --vp-c-bg-alt: var(--ogb-bg-soft);
+  --vp-c-bg-elv: var(--ogb-panel);
+  --vp-c-bg-soft: var(--ogb-panel);
+  --vp-c-border: var(--ogb-border);
+  --vp-c-divider: var(--ogb-border-soft);
+  --vp-c-text-1: var(--ogb-text);
+  --vp-c-text-2: var(--ogb-text-dim);
+  --vp-c-text-3: var(--ogb-text-faint);
+  --vp-c-brand-1: var(--ogb-accent);
+  --vp-c-brand-2: #6cb0ff;
+  --vp-c-brand-3: #2f7fe0;
+  --vp-c-brand-soft: rgba(77, 156, 255, 0.14);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-feature-settings: 'tnum' 1, 'cv05' 1;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The default VitePress hero is too loud for a data page. */
+.VPNavBar {
+  background: rgba(11, 13, 18, 0.82) !important;
+  backdrop-filter: saturate(140%) blur(12px);
+  border-bottom: 1px solid var(--ogb-border-soft);
+}
+.VPNavBarTitle .title {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.VPSidebar {
+  background: var(--ogb-bg) !important;
+  border-right: 1px solid var(--ogb-border-soft);
+}
+
+/* --- shared primitives ---------------------------------------------------- */
+
+.ogb-mono {
+  font-family: var(--ogb-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.ogb-eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ogb-text-faint);
+  margin: 0 0 10px;
+}
+
+.ogb-card {
+  background: linear-gradient(180deg, var(--ogb-panel) 0%, var(--ogb-bg-soft) 100%);
+  border: 1px solid var(--ogb-border);
+  border-radius: var(--ogb-radius);
+  padding: 22px;
+}
+
+.ogb-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--ogb-border);
+  color: var(--ogb-text-dim);
+  white-space: nowrap;
+}
+.ogb-pill.is-good {
+  color: var(--ogb-good);
+  border-color: rgba(61, 220, 151, 0.35);
+  background: rgba(61, 220, 151, 0.08);
+}
+.ogb-pill.is-bad {
+  color: var(--ogb-bad);
+  border-color: rgba(255, 107, 107, 0.35);
+  background: rgba(255, 107, 107, 0.08);
+}
+.ogb-pill.is-warn {
+  color: var(--ogb-warn);
+  border-color: rgba(255, 180, 84, 0.35);
+  background: rgba(255, 180, 84, 0.08);
+}
+.ogb-pill.is-muted {
+  color: var(--ogb-text-faint);
+  border-style: dashed;
+}
+
+.ogb-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.04);
+}
+
+/* Sections inside markdown pages get real breathing room. */
+.ogb-section {
+  margin: 40px 0;
+}
+.ogb-section > h2,
+.ogb-section > h3 {
+  border-top: 0;
+}
+
+.ogb-hint {
+  font-size: 13px;
+  color: var(--ogb-text-faint);
+  line-height: 1.6;
+}
+
+/* Tables: the default VitePress table is heavy; a benchmark table is dense. */
+.vp-doc table {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13.5px;
+  display: table;
+  width: 100%;
+  border: 1px solid var(--ogb-border);
+  border-radius: var(--ogb-radius-sm);
+  overflow: hidden;
+}
+.vp-doc tr {
+  background: transparent;
+  border-top: 1px solid var(--ogb-border-soft);
+}
+.vp-doc tr:nth-child(2n) {
+  background: rgba(255, 255, 255, 0.012);
+}
+.vp-doc th {
+  background: var(--ogb-panel-2);
+  color: var(--ogb-text-dim);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 600;
+  border: 0;
+  padding: 10px 14px;
+  white-space: nowrap;
+}
+.vp-doc td {
+  border: 0;
+  padding: 11px 14px;
+  vertical-align: middle;
+}
+.vp-doc td:first-child,
+.vp-doc th:first-child {
+  padding-left: 16px;
+}
+
+.vp-doc a {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+.vp-doc h1 {
+  letter-spacing: -0.025em;
+  font-weight: 750;
+}
+.vp-doc h2 {
+  letter-spacing: -0.015em;
+  border-top: 1px solid var(--ogb-border-soft);
+  padding-top: 26px;
+}
+
+/* Custom blockquotes read as honest asides, not decoration. */
+.vp-doc blockquote {
+  border-left: 2px solid var(--ogb-accent);
+  background: rgba(77, 156, 255, 0.06);
+  border-radius: 0 var(--ogb-radius-sm) var(--ogb-radius-sm) 0;
+  padding: 12px 18px;
+}
+.vp-doc blockquote p {
+  color: var(--ogb-text-dim);
+  font-size: 14px;
+}
+
+@media (max-width: 640px) {
+  .ogb-card {
+    padding: 16px;
+    border-radius: 12px;
+  }
+}

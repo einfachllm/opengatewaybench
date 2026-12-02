@@ -1,6 +1,7 @@
 # Open Gateway Bench
 
-A reproducible load-test harness for AI gateways, and the results it produces.
+A reproducible load-test harness for AI gateways, the results it produces, and
+a website that publishes them: **https://einfachllm.github.io/opengatewaybench/**
 
 Every target is a published image pinned by digest, every run records the
 commit, the image digest, the host and the resource limits Docker actually
@@ -9,10 +10,11 @@ to it. The rules that keep a comparison honest are in
 [`METHODOLOGY.md`](METHODOLOGY.md).
 
 **Status: v0.1.** One scenario (`01-chat-nonstream`, a constant arrival rate of
-200 req/s on the `small` profile) and two targets (`einfachllm`, `litellm`).
-More scenarios and targets are added around that core; anything not listed in
-the target table below is simply not measured yet, which is different from
-being slow.
+200 req/s on the `small` profile). Two targets are configured in this repository
+(`einfachllm`, `litellm`); the published dataset was produced by a six-target
+campaign whose target directories live with the harness and are imported here
+as they are validated. Anything not listed in the target table below is simply
+not measured yet, which is different from being slow.
 
 ## Quick start
 
@@ -27,6 +29,8 @@ cd opengatewaybench
 ./run.sh build  -t einfachllm             # pull the image, build the fake
 ./run.sh run 01 -p small -t einfachllm --repeat 3
 ./run.sh run 01 -p small -t litellm    --repeat 3
+
+./run.sh publish                          # regenerate the website's dataset
 ```
 
 Each run leaves `results/small/<target>/<UTC time>_01-chat-nonstream_<target>_small/`
@@ -36,16 +40,61 @@ raw k6 summary, `meta.json`, container stats and the gateway log. Use
 
 ## Targets
 
-| target | image | key |
-|---|---|---|
-| `einfachllm` | `ghcr.io/einfachllm/einfachllm@sha256:e09480c3…` (v0.3.0) | `POST /admin/keys` |
-| `litellm` | `litellm/litellm@sha256:ce00096d…` (v1.111.0) | `POST /key/generate` |
+| target | image | key | gateway budget |
+|---|---|---|---|
+| `einfachllm` | `ghcr.io/einfachllm/einfachllm@sha256:e09480c3…` (v0.3.0) | `POST /admin/keys` | profile (`512m`) |
+| `litellm` | `litellm/litellm@sha256:ce00096d…` (v1.111.0) | `POST /key/generate` | `LITELLM_MEM` (`5g`) |
+| `bifrost` | `maximhq/bifrost@sha256:5d36913f…` (v2.7.0 OSS) | static virtual key in `config.json` | `BIFROST_MEM` (`512m`) |
+| `kong` | `kong@sha256:e9b87ddd0e60…` (3.9.5 OSS) | static HS256 JWT | `KONG_MEM` (`1g`) |
+| `new-api` | `calciumion/new-api@sha256:3015ce453f9a…` (v1.0.0-rc.52) | Admin API seed | `NEWAPI_MEM` (`1g`) |
+| `portkey` | `portkeyai/gateway@sha256:97f094d9…` (v1.15.2 OSS) | none (no inbound auth in OSS) | `PORTKEY_MEM` (`512m`) |
+
+Every target carries its own memory default because a runtime that does not fit
+the `small` profile's 512 MiB relay budget would be measured as an OOM kill
+rather than as a gateway. `meta.json` records the limits Docker actually
+applied, and the profile's memory pre-check counts the profile value; read the
+applied values when comparing.
+
+Each target's directory also carries a `NOTES.md` describing what it is, which
+controls its build enforces, what is not available, and any deviation from its
+default setup.
 
 A target is a directory under `targets/`: a `compose.yaml` that defines the
 service `gateway` on port 8000, and a `target.sh` with the hooks the driver
 needs (`TARGET_HEALTH_PATH`, `target_build`, `target_mint_key`,
 `target_version`, optional `target_pre_up`). See
 [`METHODOLOGY.md`](METHODOLOGY.md#adding-a-target).
+
+## The website
+
+`site/` is a VitePress site published to GitHub Pages at
+<https://einfachllm.github.io/opengatewaybench/>. It renders the performance
+results, a capability matrix per target, the methodology, and the raw run
+directories.
+
+The dataset is generated, never hand-written: `./run.sh publish` runs
+`tools/publish.py` over the result directories, which
+
+- writes `site/public/data/dataset.json` — the numbers the page shows,
+- copies each run's curated raw artifacts into `site/public/raw/` (logs
+  truncated to their last 400 lines, with the truncation recorded), and
+- **refuses runs that are not publishable** under `METHODOLOGY.md`: a missing
+  summary or `meta.json`, an interrupted repetition, or no recorded git commit.
+  Excluded runs are listed with their reason on the raw-data page instead of
+  being averaged in.
+
+Because the data is imported at build time, the pages are statically rendered: a
+reader without JavaScript still sees the numbers, and a missing dataset fails the
+site build instead of shipping an empty page.
+
+Run it locally with:
+
+```bash
+cd site
+npm install
+npm run dev      # http://localhost:5173/opengatewaybench/
+npm run build    # static output in site/.vitepress/dist
+```
 
 ## What this is not
 
@@ -61,14 +110,19 @@ needs (`TARGET_HEALTH_PATH`, `target_build`, `target_mint_key`,
 ## Layout
 
 ```
-run.sh              the driver: check, build, up, run, suite, report, compare
+run.sh              the driver: check, build, up, run, suite, report,
+                    compare, index, chart, publish
 compose.yaml        postgres + fake-llm (+ k6), shared by every target
 profiles/*.env      resource profiles: cores, CPU quota, memory per service
 scenarios/          k6 scenarios and their shared helpers
 fake-llm/           the deterministic OpenAI-compatible upstream
-targets/<name>/     one gateway: compose service, config, target.sh hooks
+targets/<name>/     one gateway: compose service, config, target.sh, NOTES.md
 tools/report.py     reports, medians over repetitions, A/B comparison
-methodology         the rules a result must satisfy
+tools/charts.py     result index and SVG charts
+tools/native_gen.py the native (oha) generator for high rates
+tools/publish.py    run directories -> the website's dataset and raw tree
+site/               the VitePress site published to GitHub Pages
+METHODOLOGY.md      the rules a result must satisfy
 ```
 
 ## License
