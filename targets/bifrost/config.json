@@ -34,6 +34,28 @@
         "allow_private_network": true,
         "max_retries": 0
       }
+    },
+    "anthropic": {
+      "keys": [
+        {
+          "name": "fake-anthropic",
+          "value": "env.FAKE_UPSTREAM_KEY",
+          "models": [
+            "fake-fast",
+            "fake-realistic",
+            "fake-slow",
+            "fake-flaky",
+            "fake-limited",
+            "fake-failover"
+          ],
+          "weight": 1
+        }
+      ],
+      "network_config": {
+        "base_url": "http://fake-llm:9000",
+        "allow_private_network": true,
+        "max_retries": 0
+      }
     }
   },
   "config_store": {
@@ -56,6 +78,20 @@
         "provider_configs": [
           {
             "provider": "openai",
+            "weight": 1,
+            "allowed_models": ["*"],
+            "key_ids": ["*"]
+          }
+        ]
+      },
+      {
+        "id": "vk-loadtest-anthropic",
+        "name": "loadtest-anthropic",
+        "value": "sk-bf-anthropic-0123456789",
+        "is_active": true,
+        "provider_configs": [
+          {
+            "provider": "anthropic",
             "weight": 1,
             "allowed_models": ["*"],
             "key_ids": ["*"]

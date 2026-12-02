@@ -6,10 +6,11 @@
 # /tmp/config.db inside the container, which is dropped together with the
 # container on every fresh run. /app/data itself is mounted read-only.
 #
-# Auth is real: the load traffic carries the virtual key from config.json.
-# That key is pinned to the `openai` provider, which is also what resolves the
-# bare model names the scenarios send - Bifrost wants `provider/model`
-# otherwise. Without a key the gateway answers 401.
+# Auth is real: the load traffic carries a virtual key from config.json. The
+# chat key is pinned to the `openai` provider, which also resolves the bare
+# model names the scenarios send - Bifrost wants `provider/model` otherwise.
+# A second key pinned to `anthropic` serves the Anthropic Messages scenario.
+# Without a key the gateway answers 401.
 #
 # Request logging is off (client.enable_logging: false, logs_store disabled),
 # so the request path writes no database row. Bifrost fetches its pricing

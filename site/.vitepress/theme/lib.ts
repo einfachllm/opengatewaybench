@@ -73,6 +73,7 @@ export function targetName(target: string): string {
 // Plain names for the test scenarios. Unknown scenarios fall back to their id.
 const SCENARIO_NAMES: Record<string, string> = {
   '01-chat-nonstream': 'Chat completions, no streaming',
+  '08-messages-nonstream': 'Anthropic Messages, no streaming',
 }
 
 export function scenarioName(scenario: string): string {

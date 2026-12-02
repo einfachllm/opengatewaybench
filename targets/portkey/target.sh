@@ -26,6 +26,12 @@ TARGET_SMOKE_HEADERS=(
   "x-portkey-custom-host: http://fake-llm:9000/v1"
 )
 TARGET_K6_ENV='EXTRA_HEADERS={"x-portkey-provider":"openai","x-portkey-custom-host":"http://fake-llm:9000/v1"}'
+# Native Anthropic Messages requests must use the anthropic provider; with the
+# custom host above, Portkey appends /messages and fake-llm answers it. Chat
+# requests keep the openai provider from TARGET_K6_ENV.
+TARGET_MESSAGES_K6_ENV=(
+  'MESSAGES_EXTRA_HEADERS={"x-portkey-provider":"anthropic","x-portkey-custom-host":"http://fake-llm:9000/v1"}'
+)
 
 target_build() {
   # Pinned by digest in compose.yaml; nothing to compile locally.

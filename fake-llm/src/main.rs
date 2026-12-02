@@ -1,4 +1,5 @@
-//! A deterministic, OpenAI-compatible fake LLM for load tests.
+//! A deterministic fake LLM for load tests, speaking both the OpenAI chat
+//! completions and Anthropic Messages shapes.
 //!
 //! The gateway sends its `upstream_model` as the request's `model`; that name
 //! selects a *profile* (timing, length, error injection) from a JSON file, so
@@ -273,6 +274,91 @@ async fn chat_completions(State(state): State<Arc<AppState>>, body: Bytes) -> Re
         .into_response()
 }
 
+/// Anthropic Messages API (`POST /v1/messages`), non-streamed.
+///
+/// Gateways that accept Anthropic-format clients either translate the request
+/// to the OpenAI `/chat/completions` upstream or pass it through. Serving both
+/// shapes here lets the rig measure the Anthropic path without a real provider:
+/// the timing profile, error injection and counters are the same as for chat.
+async fn messages(State(state): State<Arc<AppState>>, body: Bytes) -> Response {
+    let request: Value = match serde_json::from_slice(&body) {
+        Ok(v) => v,
+        Err(_) => {
+            return (
+                StatusCode::BAD_REQUEST,
+                Json(json!({
+                    "type": "error",
+                    "error": {"type": "invalid_request_error", "message": "invalid JSON"}
+                })),
+            )
+                .into_response()
+        }
+    };
+    let model = request
+        .get("model")
+        .and_then(Value::as_str)
+        .unwrap_or("")
+        .to_owned();
+    let stream = request
+        .get("stream")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    if stream {
+        return (
+            StatusCode::BAD_REQUEST,
+            Json(json!({
+                "type": "error",
+                "error": {"type": "invalid_request_error", "message": "streaming is not implemented"}
+            })),
+        )
+            .into_response();
+    }
+    // Same rough approximation as chat: ~4 bytes per token.
+    let prompt_tokens = (body.len() as u64 / 4).max(1);
+
+    let ps = state.profile(&model);
+    let p = ps.profile.clone();
+    let n = ps.counters.requests.fetch_add(1, Ordering::Relaxed);
+
+    if p.ttft_ms > 0 {
+        tokio::time::sleep(Duration::from_millis(p.ttft_ms)).await;
+    }
+    if injects_error(n, p.error_rate) {
+        ps.counters.errors.fetch_add(1, Ordering::Relaxed);
+        let status =
+            StatusCode::from_u16(p.error_status).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR);
+        let mut resp = (
+            status,
+            Json(json!({
+                "type": "error",
+                "error": {"type": "api_error", "message": "injected upstream error"}
+            })),
+        )
+            .into_response();
+        if status == StatusCode::TOO_MANY_REQUESTS {
+            resp.headers_mut()
+                .insert(header::RETRY_AFTER, HeaderValue::from_static("1"));
+        }
+        return resp;
+    }
+
+    if p.tokens > 0 && p.inter_token_ms > 0 {
+        tokio::time::sleep(Duration::from_millis(p.tokens * p.inter_token_ms)).await;
+    }
+    let content = "tok ".repeat(p.tokens as usize);
+    Json(json!({
+        "id": "msg_fake",
+        "type": "message",
+        "role": "assistant",
+        "model": model,
+        "content": [{"type": "text", "text": content}],
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "usage": {"input_tokens": prompt_tokens, "output_tokens": p.tokens},
+    }))
+    .into_response()
+}
+
 async fn models(State(state): State<Arc<AppState>>) -> Json<Value> {
     let data: Vec<Value> = state
         .profiles
@@ -356,6 +442,7 @@ async fn main() {
     });
     let app = Router::new()
         .route("/v1/chat/completions", post(chat_completions))
+        .route("/v1/messages", post(messages))
         .route("/v1/models", get(models))
         .route("/stats", get(stats))
         .route("/health", get(health))

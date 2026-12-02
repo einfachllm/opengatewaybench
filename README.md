@@ -9,13 +9,7 @@ applied, and every report is generated from raw k6 output that is stored next
 to it. The rules that keep a comparison honest are in
 [`METHODOLOGY.md`](METHODOLOGY.md).
 
-**Status: v0.1.** One cross-target scenario (`01-chat-nonstream`, a constant
-arrival rate of 200 req/s on the `small` profile) and six configured targets
-(`einfachllm`, `litellm`, `bifrost`, `kong`, `new-api`, `portkey`). There is also
-one target-specific scenario, `litellm-messages-nonstream`, which measures
-LiteLLM's Anthropic `/v1/messages` route without putting non-comparable targets
-on that table. Anything not listed in the target table below is simply not
-measured yet, which is different from being slow.
+**Status: v0.1.** Two cross-target scenarios, both on the `small` profile: `01-chat-nonstream` (OpenAI chat completions, a constant arrival rate of 200 req/s) and `08-messages-nonstream` (the same client load speaking the Anthropic Messages API). Six configured targets (`einfachllm`, `litellm`, `bifrost`, `kong`, `new-api`, `portkey`). Anything not listed in the target table below is simply not measured yet, which is different from being slow.
 
 ## Quick start
 
@@ -29,8 +23,9 @@ cd opengatewaybench
 ./run.sh check  -p small -t einfachllm    # host, cores, limits
 ./run.sh build  -t einfachllm             # pull the image, build the fake
 ./run.sh run 01 -p small -t einfachllm --repeat 3
+./run.sh run 08 -p small -t einfachllm --repeat 3
 ./run.sh run 01 -p small -t litellm    --repeat 3
-./run.sh run litellm-messages -p small -t litellm --repeat 3
+./run.sh run 08 -p small -t litellm    --repeat 3
 
 ./run.sh publish                          # regenerate the website's dataset
 ```
@@ -117,7 +112,7 @@ run.sh              the driver: check, build, up, run, suite, report,
 compose.yaml        postgres + fake-llm (+ k6), shared by every target
 profiles/*.env      resource profiles: cores, CPU quota, memory per service
 scenarios/          k6 scenarios and their shared helpers
-fake-llm/           the deterministic OpenAI-compatible upstream
+fake-llm/           the deterministic fake upstream (OpenAI chat + Anthropic messages)
 targets/<name>/     one gateway: compose service, config, target.sh, NOTES.md
 tools/report.py     reports, medians over repetitions, A/B comparison
 tools/charts.py     result index and SVG charts

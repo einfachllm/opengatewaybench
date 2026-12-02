@@ -27,3 +27,6 @@ features:**
 
 **Overhead:** no timing header is exposed, so the overhead columns stay empty.
 Compare end-to-end rate and latency only.
+
+**Anthropic Messages:** New API accepts `/v1/messages` and converts it to the
+OpenAI-type channel above; `08-messages-nonstream` measures that path.

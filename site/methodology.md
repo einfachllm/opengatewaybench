@@ -10,11 +10,11 @@ The rules every number on this site follows.
 
 | Parameter | Value |
 |---|---|
-| Test | Chat completions, no streaming (`01-chat-nonstream`) — the only test so far |
+| Test | Chat completions (`01-chat-nonstream`) and Anthropic Messages (`08-messages-nonstream`), no streaming — two separate measurements |
 | Load | constant **200 req/s** arrival rate ([k6](https://k6.io)) |
 | Duration | 30 s warm-up (excluded) + 120 s measured |
 | Repetitions | 3, median reported, none dropped |
-| Upstream | `fake-llm`, a deterministic OpenAI-compatible server answering in ~0 ms |
+| Upstream | `fake-llm`, a deterministic server speaking both request shapes and answering in ~0 ms |
 | Gateway limits | 1 pinned core, own memory cap, swap off — never shares a core with k6 |
 | State | containers and database recreated before every repetition |
 

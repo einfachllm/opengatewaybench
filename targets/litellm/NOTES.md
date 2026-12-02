@@ -31,5 +31,6 @@ report names it per target; compare end-to-end latency and rate.
 which fake-llm does not implement. `config.yaml` therefore enables the
 documented `use_chat_completions_url_for_anthropic_messages` bridge, so the
 Anthropic-format request is translated to the same `/chat/completions` upstream
-every other target uses. The extra `litellm-messages-nonstream` scenario
-measures that path; it is LiteLLM-only and not part of the cross-target suite.
+every other target uses. The cross-target `08-messages-nonstream` scenario
+measures that path; it is a separate result from the OpenAI chat scenario, not
+a replacement for it.
