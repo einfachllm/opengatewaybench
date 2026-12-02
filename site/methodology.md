@@ -10,7 +10,7 @@ The rules every number on this site follows.
 
 | Parameter | Value |
 |---|---|
-| Scenario | `01-chat-nonstream` — non-streamed chat completions |
+| Test | Chat completions, no streaming (`01-chat-nonstream`) — the only test so far |
 | Load | constant **200 req/s** arrival rate ([k6](https://k6.io)) |
 | Duration | 30 s warm-up (excluded) + 120 s measured |
 | Repetitions | 3, median reported, none dropped |

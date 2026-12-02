@@ -67,6 +67,16 @@ export function targetName(target: string): string {
   return TARGET_NAMES[target] || target
 }
 
+// Plain names for the test scenarios. Unknown scenarios fall back to their id.
+const SCENARIO_NAMES: Record<string, string> = {
+  '01-chat-nonstream': 'Chat completions, no streaming',
+}
+
+export function scenarioName(scenario: string): string {
+  const id = scenario.replace(/\.js$/, '')
+  return SCENARIO_NAMES[id] || id
+}
+
 // Colour by target, stable across every view. Two targets with the same hue
 // would make the charts lie about which line is which.
 const TARGET_COLORS: Record<string, string> = {

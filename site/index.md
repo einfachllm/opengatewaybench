@@ -5,6 +5,7 @@ title: Open Gateway Bench
 
 <script setup>
 import { cells, metrics, datasetFor } from './.vitepress/theme/data'
+import { scenarioName } from './.vitepress/theme/lib'
 
 const cell = cells[0] || null
 const data = cell ? datasetFor(cell.scenario, cell.profile) : null
@@ -25,7 +26,7 @@ const headline = metrics.filter((m) => HEADLINE.includes(m.key))
 </section>
 
 <section v-if="data">
-  <h2>Latest results <span class="ogb-sub">{{ cell.scenario.replace('.js', '') }} · {{ cell.profile }} profile</span></h2>
+  <h2>Latest results <span class="ogb-sub">{{ cells.length === 1 ? 'One test so far: ' : '' }}{{ scenarioName(cell.scenario) }}</span></h2>
   <StatStrip :runs="data.runs" />
   <Takeaways :runs="data.runs" :metrics="metrics" />
   <Leaderboard :runs="data.runs" :metrics="headline" />
@@ -82,8 +83,7 @@ const headline = metrics.filter((m) => HEADLINE.includes(m.key))
   border-top: 1px solid var(--ogb-border-soft);
 }
 .ogb-sub {
-  font-family: var(--ogb-mono);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--ogb-text-faint);
   margin-left: 8px;

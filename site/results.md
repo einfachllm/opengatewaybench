@@ -7,7 +7,7 @@ outline: false
 <script setup>
 import { ref, computed } from 'vue'
 import { cells, metrics, datasetFor } from './.vitepress/theme/data'
-import { offeredRate, isSaturated, builtFromSource, targetName } from './.vitepress/theme/lib'
+import { offeredRate, isSaturated, builtFromSource, targetName, scenarioName } from './.vitepress/theme/lib'
 
 const selected = ref(0)
 const cell = computed(() => cells[selected.value] || null)
@@ -33,7 +33,12 @@ const notes = computed(() => {
 
 # Results
 
-Same load, same machine, same limits for every gateway.
+<p class="ogb-test" v-if="cell">
+  <span class="ogb-test-label">{{ cells.length === 1 ? 'One test so far' : 'Test' }}</span>
+  <strong>{{ scenarioName(cell.scenario) }}</strong>
+</p>
+
+Same load, same machine, same limits for every gateway. More test types will be added here.
 
 <div v-if="cells.length > 1" class="ogb-switch" role="tablist">
   <button
@@ -45,7 +50,7 @@ Same load, same machine, same limits for every gateway.
     class="ogb-switch-btn"
     :class="{ 'is-active': i === selected }"
     @click="selected = i"
-  >{{ c.scenario.replace('.js', '') }} · {{ c.profile }}</button>
+  >{{ scenarioName(c.scenario) }}</button>
 </div>
 
 <template v-if="data">
@@ -98,6 +103,24 @@ Same load, same machine, same limits for every gateway.
 }
 .ogb-switch-btn.is-active {
   background: var(--vp-c-brand-soft);
+}
+.ogb-test {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 0 !important;
+  font-size: 16px;
+}
+.ogb-test-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ogb-accent);
+  border: 1px solid var(--ogb-accent);
+  border-radius: 999px;
+  padding: 2px 9px;
 }
 .ogb-runs {
   margin-top: 32px;
