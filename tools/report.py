@@ -181,9 +181,11 @@ def stats_summary(rows):
 def measured_bounds(meta, plan):
     """Epoch bounds of the measured phase, or None when not recorded.
 
-    Use the generator's own setup timestamp, not the driver's `started_utc`:
-    the latter is taken before the k6 container starts, so deriving the window
-    from it would include container initialisation and cut the end short.
+    Use the generator's own start timestamp: the driver's `started_utc` is
+    taken before the k6 container starts, so deriving the window from it would
+    include container initialisation and cut the end short. Results recorded
+    before the generator stamped that timestamp are handled by the caller: they
+    have no trustworthy window and keep their whole-run samples.
     """
     try:
         started = float(plan["started_epoch_ms"]) / 1000.0
@@ -280,9 +282,19 @@ def analyse(d):
                 break
             best = s
         res["best_step"] = best
-    rows = stats_in_window(load_stats(d), meta, plan)
-    # Always replace the CSV, including with a header-only file: re-rendering
-    # an older result must not leave its whole-run stats.csv behind.
+    if plan.get("started_epoch_ms") is not None:
+        rows = stats_in_window(load_stats(d), meta, plan)
+        res["containers_window"] = "measured phase"
+    else:
+        # Recorded before the generator stamped its start time (and without a
+        # warm-up length), so no measured window can be reconstructed. Keep the
+        # whole-run samples rather than emptying a report that was published
+        # with them, and label the section as the whole run so the figures are
+        # not passed off as measured-phase numbers.
+        rows = load_stats(d)
+        res["containers_window"] = "whole run"
+    # Always replace the CSV: a re-render must not leave a stale stats.csv from
+    # an earlier window (or whole run) behind.
     write_stats_csv(d, rows)
     res["containers"] = stats_summary(rows)
     res["fake"] = fake_delta(d)
@@ -394,7 +406,8 @@ def render_rep(res):
         L.append("")
 
     if res["containers"]:
-        L.append("## Containers (docker stats over the measured phase; CPU in % of one core, memory without page cache)")
+        window = res.get("containers_window", "measured phase")
+        L.append(f"## Containers (docker stats over the {window}; CPU in % of one core, memory without page cache)")
         L.append("")
         L.append("| service | CPU avg | CPU max | mem first | mem last | mem max | mem limit |")
         L.append("|---|---|---|---|---|---|---|")

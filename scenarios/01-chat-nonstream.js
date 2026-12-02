@@ -20,9 +20,6 @@ const STREAM = envBool('STREAM', false);
 // `complete answer` also fails for a non-2xx response, so its pass rate is
 // bounded by the configured HTTP error budget, not by a separate fixed 99%.
 const COMPLETE_RATE = 1 - envFloat('SLO_ERROR_RATE', 0.01);
-// k6 initialises the module after the generator container is ready; the
-// driver's own started_utc is earlier (compose run + container startup).
-const STARTED_EPOCH_MS = Date.now();
 
 export const options = {
   scenarios: constantRateScenarios('run', RATE, DURATION, WARMUP),
@@ -40,4 +37,4 @@ export function run() {
   chat(GATEWAY, MODEL, STREAM);
 }
 
-export const handleSummary = summary({ kind: 'constant', unit: 'req/s', target: RATE, main_seconds: DURATION, warmup_seconds: WARMUP, started_epoch_ms: STARTED_EPOCH_MS, model: MODEL, stream: STREAM, default_p99_ms: 500 });
+export const handleSummary = summary({ kind: 'constant', unit: 'req/s', target: RATE, main_seconds: DURATION, warmup_seconds: WARMUP, model: MODEL, stream: STREAM, default_p99_ms: 500 });
