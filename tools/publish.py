@@ -300,6 +300,10 @@ def main(argv):
         out_dir, runs = argv[0], argv[1:]
     cells = {}
     skipped = []
+    # Remember the exact source directory that supplied each retained record.
+    # Basenames are not identities: two inputs can share one, and only the
+    # selected source may write that run's public artifacts.
+    retained_paths = {}
     for run in runs:
         reason = why_not_publishable(run)
         if reason:
@@ -317,8 +321,22 @@ def main(argv):
             skipped.append({"run": older["run"],
                             "reason": "superseded by newer run %s" % newer["run"]})
             by_target[rec["target"]] = newer
+            if newer is rec:
+                retained_paths[(key, rec["target"])] = run
         else:
             by_target[rec["target"]] = rec
+            retained_paths[(key, rec["target"])] = run
+
+    # A run basename is the public artifact id, so it must identify exactly one
+    # retained source directory.
+    by_id = {}
+    for path in retained_paths.values():
+        run_id = os.path.basename(path)
+        real = os.path.realpath(path)
+        if run_id in by_id and by_id[run_id] != real:
+            raise SystemExit("duplicate run id %r from %s and %s" %
+                             (run_id, by_id[run_id], real))
+        by_id[run_id] = real
 
     os.makedirs(out_dir, exist_ok=True)
     index = {"generated_from": "tools/publish.py",
@@ -338,6 +356,19 @@ def main(argv):
             "path": "%s/%s.json" % (scenario, profile),
         })
         print("wrote %s (%d target(s))" % (path, len(records)))
+
+    # A new dataset must not sit next to cell files from an older run set.
+    current_cells = set(cells)
+    for scenario_name in os.listdir(out_dir):
+        scenario_dir = os.path.join(out_dir, scenario_name)
+        if not os.path.isdir(scenario_dir):
+            continue
+        for name in os.listdir(scenario_dir):
+            if not name.endswith(".json"):
+                continue
+            if (scenario_name, name[:-5]) not in current_cells:
+                os.remove(os.path.join(scenario_dir, name))
+
     # One file the site imports at build time, so every page is statically
     # rendered: a reader without JavaScript still sees the numbers, and a
     # missing dataset fails the site build instead of rendering an empty page.
@@ -352,10 +383,18 @@ def main(argv):
         published = []
         for by_target in cells.values():
             published.extend(by_target.values())
-        published_runs = {rec["run"] for rec in published}
-        for run in runs:
-            if os.path.basename(run) in published_runs:
-                copy_raw(run, raw_root)
+        # Copy only the exact sources that won selection, never another input
+        # that happens to share the run's basename.
+        for run in retained_paths.values():
+            copy_raw(run, raw_root)
+        retained_ids = set(by_id)
+        # Republishing into an existing tree must withdraw evidence for runs
+        # that are no longer in the dataset, or the site can serve stale raw
+        # files that no published record points at.
+        for name in os.listdir(raw_root):
+            path = os.path.join(raw_root, name)
+            if os.path.isdir(path) and name not in retained_ids:
+                shutil.rmtree(path)
         write_raw_index(raw_root, published)
         print("wrote raw tree %s" % raw_root)
     for s in skipped:

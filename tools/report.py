@@ -203,7 +203,10 @@ def stats_in_window(rows, meta, plan):
     start, end = bounds
     kept = [r for r in rows if isinstance(r.get("ts"), (int, float))
             and start <= r["ts"] <= end + 1.0]
-    return kept or rows
+    # When bounds are known, an empty selection means the sampler produced no
+    # samples in the measured window. Do not silently substitute warm-up or
+    # teardown samples and then label them as measured-phase figures.
+    return kept
 
 
 # --- one repetition -------------------------------------------------------------

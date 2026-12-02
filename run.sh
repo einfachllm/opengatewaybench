@@ -378,7 +378,8 @@ def cpu_model():
     # (Cortex-X925 / Cortex-A725) is in lscpu's model column, and a
     # heterogeneous host has more than one.
     try:
-        out = subprocess.run(["lscpu", "-J"], capture_output=True, text=True, check=True).stdout
+        out = subprocess.run(["lscpu", "-J"], capture_output=True, text=True, check=True,
+                             env=dict(os.environ, LC_ALL="C")).stdout
         rows = json.loads(out).get("lscpu") or []
         names = []
         for row in rows:
@@ -403,13 +404,18 @@ def cpu_model():
 
 def cpu_topology():
     """Per-CPU model and maximum frequency, so P/E-core placement is not hidden."""
-    try:
-        out = subprocess.run(
-            ["lscpu", "-e=CPU,NODE,SOCKET,CORE,MAXMHZ,MINMHZ,MODELNAME", "-J"],
-            capture_output=True, text=True, check=True).stdout
-        return json.loads(out).get("cpus") or []
-    except Exception:
-        return []
+    base = ["lscpu", "-e=CPU,NODE,SOCKET,CORE,MAXMHZ,MINMHZ"]
+    env = dict(os.environ, LC_ALL="C")
+    # MODELNAME is newer than the other columns; older util-linux rejects the
+    # whole query if it is present. Keep the topology columns in that case.
+    for columns in (base + ["MODELNAME"], base):
+        try:
+            out = subprocess.run(columns + ["-J"], capture_output=True,
+                                 text=True, check=True, env=env).stdout
+            return json.loads(out).get("cpus") or []
+        except Exception:
+            continue
+    return []
 
 
 def cpu_governors():

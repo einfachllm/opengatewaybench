@@ -20,7 +20,13 @@ const STREAM = envBool('STREAM', false);
 
 export const options = {
   scenarios: constantRateScenarios('run', RATE, DURATION, WARMUP),
-  thresholds: mergeThresholds(reportThresholds('phase:main'), sloThresholds('phase:main', 500)),
+  thresholds: mergeThresholds(
+    reportThresholds('phase:main'),
+    sloThresholds('phase:main', 500),
+    // Checks do not fail a k6 run by themselves; make a 200 response with an
+    // incomplete body a SLO failure in the measured phase.
+    { 'checks{check:"complete answer",phase:main}': ['rate>0.99'] },
+  ),
   summaryTrendStats: TREND_STATS,
 };
 

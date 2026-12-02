@@ -23,7 +23,7 @@ import {
   GATEWAY, envInt, envStr, constantRateScenarios,
   mergeThresholds, reportThresholds, sloThresholds, summary, TREND_STATS,
   gatewayOverhead, upstreamTtfb, status2xx, status429, status4xx, status5xx,
-  statusNet,
+  statusNet, headerValue,
 } from './lib/common.js';
 
 const RATE = envInt('RATE', 200);
@@ -37,7 +37,13 @@ const PROMPT = 'lorem ipsum dolor sit amet '.repeat(Math.ceil(PROMPT_BYTES / 27)
 
 export const options = {
   scenarios: constantRateScenarios('run', RATE, DURATION, WARMUP),
-  thresholds: mergeThresholds(reportThresholds('phase:main'), sloThresholds('phase:main', 500)),
+  thresholds: mergeThresholds(
+    reportThresholds('phase:main'),
+    sloThresholds('phase:main', 500),
+    // A 200 with the wrong body is not a successful message. k6 checks do not
+    // affect the exit code unless a threshold says so.
+    { 'checks{check:"complete message",phase:main}': ['rate>0.99'] },
+  ),
   summaryTrendStats: TREND_STATS,
 };
 
@@ -79,11 +85,11 @@ function messages() {
   else status5xx.add(1);
 
   if (res.status >= 200 && res.status < 300) {
-    const st = parseServerTiming(res.headers['Server-Timing']);
+    const st = parseServerTiming(headerValue(res.headers, 'Server-Timing'));
     if (st.gateway !== undefined) gatewayOverhead.add(st.gateway);
     if (st.upstream !== undefined) upstreamTtfb.add(st.upstream);
     if (st.gateway === undefined) {
-      const lt = parseFloat(res.headers['x-litellm-overhead-duration-ms']);
+      const lt = parseFloat(headerValue(res.headers, 'x-litellm-overhead-duration-ms'));
       if (!Number.isNaN(lt)) gatewayOverhead.add(lt);
     }
   }
