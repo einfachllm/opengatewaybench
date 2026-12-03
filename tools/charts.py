@@ -309,15 +309,18 @@ def chart_series(outfile, metric, runs, title=None, subtitle=None, scale=None):
     xs = [x for _, _, pts in data for x, _ in pts]
     ys = [y for _, _, pts in data for _, y in pts]
     unit = UNITS.get(metric) or ("ms" if metric.endswith("p99_ms") else "req/s")
+    # The x-axis is the offered load, which is a rate for the rate scenarios and
+    # a stream count for the closed-loop concurrency scenario.
+    x_unit = "streams" if infos and (infos[0]["plan"].get("unit") == "VUs") else "req/s"
     log = min(ys) > 0 and max(ys) / min(ys) >= 25
     if scale == "log":
         log = True
     elif scale == "linear":
         log = False
     ttl = title or "%s per step" % metric
-    sub = subtitle or ("metric %s (%s), x = offered rate; log y-axis" % (metric, unit) if log
-                       else "metric %s (%s), x = offered rate" % (metric, unit))
-    s = frame(ttl, sub, "offered rate (req/s)",
+    sub = subtitle or ("metric %s (%s), x = offered load; log y-axis" % (metric, unit) if log
+                       else "metric %s (%s), x = offered load" % (metric, unit))
+    s = frame(ttl, sub, "offered load (%s)" % x_unit,
               "%s (%s)" % (METRIC_LABELS.get(metric) or metric.replace("_", " "), unit))
     x0, x1 = MARGIN_L, s.w - MARGIN_R
     y0, y1 = MARGIN_T, s.h - MARGIN_B
@@ -337,7 +340,7 @@ def chart_series(outfile, metric, runs, title=None, subtitle=None, scale=None):
     for x in nice_ticks(min(xs), max(xs), 7):
         if min(xs) <= x <= max(xs):
             s.line(sx(x), y0, sx(x), y1, "#eaeef2")
-            s.text(sx(x), y1 + 20, fmt_num(x, "req/s"), 11.5, "#57606a", "middle")
+            s.text(sx(x), y1 + 20, fmt_num(x, x_unit), 11.5, "#57606a", "middle")
     if log:
         yticks = [10 ** k for k in range(int(math.floor(math.log10(min(ys)))),
                                          int(math.ceil(math.log10(max(ys)))) + 1)]

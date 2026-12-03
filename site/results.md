@@ -7,7 +7,7 @@ outline: false
 <script setup>
 import { ref, computed } from 'vue'
 import { cells, metrics, datasetFor } from './.vitepress/theme/data'
-import { offeredRate, isSaturated, builtFromSource, targetName, scenarioName } from './.vitepress/theme/lib'
+import { offeredRate, offeredLoadLabel, loadUnit, isSaturated, builtFromSource, targetName, scenarioName } from './.vitepress/theme/lib'
 
 const selected = ref(0)
 const cell = computed(() => cells[selected.value] || null)
@@ -21,7 +21,10 @@ const notes = computed(() => {
   const rate = offeredRate(runs)
   const out = []
   const sat = runs.filter((r) => isSaturated(r, rate))
-  if (sat.length) out.push({ severity: 'bad', title: 'Saturated', body: `${names(sat)} could not handle ${rate} req/s. Requests queued and timed out.` })
+  if (sat.length) {
+    const pending = loadUnit(runs) === 'VUs' ? 'Streams' : 'Requests'
+    out.push({ severity: 'bad', title: 'Saturated', body: `${names(sat)} could not hold ${offeredLoadLabel(runs)} within the SLO. ${pending} queued and timed out.` })
+  }
   const src = runs.filter(builtFromSource)
   if (src.length) out.push({ severity: 'warn', title: 'Source build', body: `${names(src)} was built from source, not from a published image. Reference only.` })
   const translated = runs.filter((r) => r.ingress_mode === 'translated')

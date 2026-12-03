@@ -18,11 +18,13 @@
         "guardrails": "available",
         "streaming": "available",
         "replicas": "available",
-        "observability": "available"
+        "observability": "available",
+        "prompt_retention": "available"
       },
       "capability_notes": "Per-key model allowlists, regional ceiling, rpm/tpm/successful-rpm policies, money budgets on org/team/member/model/alias/provider, input guardrails (regex, presidio or lakera). Exposes Server-Timing and Prometheus metrics.",
       "deviations": "None enabled for scenario 01: a relay run must measure the relay, not a limit.",
-      "overhead_header": "Server-Timing: gateway, upstream"
+      "overhead_header": "Server-Timing: gateway, upstream",
+      "prompt_retention_note": "Prompt/response content retained via team audit_content + inference_retention_days 30."
     },
     "litellm": {
       "name": "LiteLLM",
@@ -41,11 +43,13 @@
         "guardrails": "available",
         "streaming": "available",
         "replicas": "available",
-        "observability": "available"
+        "observability": "available",
+        "prompt_retention": "available"
       },
       "capability_notes": "Virtual-key budgets and rpm/tpm limits in Postgres; guardrails as pre_call hooks, global-only in the OSS build (key-level guardrails answer 403 without a license).",
       "deviations": "Runs with 5 GiB (LITELLM_MEM), not the profile's 512 MiB: a Python proxy does not fit the relay budget. CPU, not memory, was the limiting resource.",
-      "overhead_header": "x-litellm-overhead-duration-ms"
+      "overhead_header": "x-litellm-overhead-duration-ms",
+      "prompt_retention_note": "Prompt/response content retained in spend logs (store_prompts_in_spend_logs) with a 30-day maximum retention."
     },
     "bifrost": {
       "name": "Bifrost",
@@ -64,11 +68,13 @@
         "guardrails": "unknown",
         "streaming": "available",
         "replicas": "unknown",
-        "observability": "unknown"
+        "observability": "unknown",
+        "prompt_retention": "available"
       },
       "capability_notes": "Single process with SQLite config store, virtual-key auth and request logging off for the measured run. Rate limits and budgets are exercised by a separate hot-path run.",
       "deviations": "Request logging disabled for the throughput run.",
-      "overhead_header": null
+      "overhead_header": null,
+      "prompt_retention_note": "Prompt/response content retained in a SQLite logs store with retention_days 30."
     },
     "kong": {
       "name": "Kong Gateway OSS",
@@ -87,11 +93,13 @@
         "guardrails": "unknown",
         "streaming": "available",
         "replicas": "available",
-        "observability": "unknown"
+        "observability": "unknown",
+        "prompt_retention": "not_available"
       },
       "capability_notes": "Kong OSS 3.9.5 is the last open-source release. The ai-proxy plugin runs in preserve mode; ai-proxy-advanced and Kong AI Gateway 2.x are Enterprise/Konnect-only. Key is a static HS256 JWT via the jwt plugin, not a managed virtual key.",
       "deviations": "Measured as plain OSS proxying with ai-proxy in preserve mode, not as Kong AI Gateway 2.x.",
-      "overhead_header": null
+      "overhead_header": null,
+      "prompt_retention_note": "Kong OSS 3.9.5 has no request-log content store or retention."
     },
     "new-api": {
       "name": "New API",
@@ -110,11 +118,13 @@
         "guardrails": "unknown",
         "streaming": "available",
         "replicas": "unknown",
-        "observability": "unknown"
+        "observability": "unknown",
+        "prompt_retention": "not_available"
       },
       "capability_notes": "Has its own user/channel/token store and quota accounting. Global API rate limit disabled for the run: its default (360 requests / 180 s per IP) would cap the workload at ~2 req/s.",
       "deviations": "SQLite swapped for Postgres (SQLite serialised consume logs and capped the run near 80 req/s), global rate limit disabled, root wallet raised by SQL to avoid 4xx quota errors. These are test preconditions, not product features.",
-      "overhead_header": null
+      "overhead_header": null,
+      "prompt_retention_note": "Usage logs keep billing metadata and request ids, not prompt bodies; no per-request content retention."
     },
     "portkey": {
       "name": "Portkey AI Gateway",
@@ -133,11 +143,38 @@
         "guardrails": "unknown",
         "streaming": "available",
         "replicas": "unknown",
-        "observability": "unknown"
+        "observability": "unknown",
+        "prompt_retention": "not_available"
       },
       "capability_notes": "The OSS build has no inbound auth: the bearer is forwarded as the upstream provider key. Provider and upstream come from client headers x-portkey-provider and x-portkey-custom-host rather than from the body's model.",
       "deviations": "Measured as a pure OSS self-hosted instance with no inbound auth; the client selects provider and upstream via headers (TRUSTED_CUSTOM_HOSTS allowlists the rig's fake upstream).",
-      "overhead_header": null
+      "overhead_header": null,
+      "prompt_retention_note": "OSS build streams logs in memory; no persistent content store or retention."
+    },
+    "gomodel": {
+      "name": "GoModel",
+      "vendor": "enterpilot",
+      "license": "MIT",
+      "language": "Go",
+      "image": "enterpilot/gomodel@sha256:4ba44c41dc55d44afbae68cac1108e5217f011d0ac1bdcda28189346a7122541",
+      "version": "v0.2.9",
+      "url": "https://github.com/ENTERPILOT/GoModel",
+      "one_liner": "Single-binary Go gateway with user paths, budgets, request logs and a dashboard",
+      "capabilities": {
+        "inbound_auth": "available",
+        "virtual_keys": "available",
+        "rate_limits": "available",
+        "budgets": "available",
+        "guardrails": "available",
+        "streaming": "available",
+        "replicas": "available",
+        "observability": "available",
+        "prompt_retention": "available"
+      },
+      "capability_notes": "Managed API keys, user-path scoping, rpm/tpm/concurrency limits, budgets, guardrails, virtual models/aliases, response cache, Prometheus metrics, request log. None enabled for the measured scenarios.",
+      "deviations": "None beyond logging/usage defaults; fit the 512 MiB profile.",
+      "overhead_header": "not available (Prometheus metrics, no per-response timing header)",
+      "prompt_retention_note": "Prompt/response content stored in request_logs with logging.retention_days 30."
     }
   },
   "_unknown": [

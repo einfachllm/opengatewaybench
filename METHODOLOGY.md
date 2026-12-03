@@ -6,7 +6,7 @@ logging silently disabled on one proxy while enabled on another, upstream
 response IDs colliding in audit tables, or back-to-back trials drifting with
 host thermals.
 
-## Scenarios (`scenarios/00..12`)
+## Scenarios (`scenarios/00..13`)
 
 - **`00-baseline-fake`**: Direct load against `fake-llm` (bypassing the gateway)
   on the same profile and cores. Establishes the rig floor so `tools/report.py`
@@ -39,9 +39,17 @@ host thermals.
 - **`12-failover-chaos`**: Upstream fault masking (`fake-failover`: seeded PRNG
   10% HTTP 503 on `fake-flaky` → `fake-fast`), tail-latency brownouts
   (`fake-brownout`), and mid-stream SSE disconnects (`fake-stream-drop`).
+- **`13-chat-stream-concurrency`**: Closed-loop streamed concurrency. Each VU
+  holds one SSE stream open, stepped 10 → 100 streams, and the report names the
+  highest level that still met the SLO. Unlike every scenario above, its load
+  unit is **streams, not req/s**: a slow gateway shows up as higher
+  time-to-completion, not dropped iterations, so its figures are not read
+  against an arrival rate.
 
 Constant arrival rate, not constant VUs: if the gateway slows down, that shows
-up as latency and dropped iterations instead of quietly lowering the load.
+up as latency and dropped iterations instead of quietly lowering the load —
+except in `13`, where fixed VUs *are* the load (closed loop) and the unit is
+carried separately so its numbers are never compared to a req/s run.
 
 ## Capability tiers (`--mode relay|governance`)
 

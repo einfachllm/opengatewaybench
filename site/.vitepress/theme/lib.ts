@@ -42,6 +42,8 @@ export interface Run {
   }
   profile_values: Record<string, string>
   params: Record<string, string>
+  load_unit?: string
+  load_target?: number | null
   median: Record<string, number | null>
   spread: Record<string, { min: number; max: number; n: number }>
   per_repetition: Array<Record<string, number | null>>
@@ -68,6 +70,7 @@ const TARGET_NAMES: Record<string, string> = {
   kong: 'Kong',
   'new-api': 'New API',
   portkey: 'Portkey',
+  gomodel: 'GoModel',
 }
 
 export function targetName(target: string): string {
@@ -92,6 +95,7 @@ const SCENARIO_NAMES: Record<string, string> = {
   '10-responses-nonstream': 'OpenAI Responses API, no streaming',
   '11-responses-stream': 'OpenAI Responses API, SSE streaming',
   '12-failover-chaos': 'Upstream chaos & automatic failover',
+  '13-chat-stream-concurrency': 'Streamed chat, concurrent streams',
 }
 
 export function scenarioName(scenario: string): string {
@@ -108,6 +112,7 @@ const TARGET_COLORS: Record<string, string> = {
   kong: '#c792ea',
   'new-api': '#ff6b6b',
   portkey: '#64d8cb',
+  gomodel: '#e5c07b',
 }
 
 export function targetColor(target: string): string {
@@ -172,15 +177,35 @@ export function bestBy(runs: Run[], metric: MetricDef): number | null {
 // records RATE in its params only when it overrode the default.
 const DEFAULT_RATE = 200
 
-/** The arrival rate the load generator offered, read from the runs. */
-export function offeredRate(runs: Run[]): number {
-  const r = runs.find((x) => x.params?.RATE)?.params?.RATE
-  const n = Number(r)
-  return Number.isFinite(n) && n > 0 ? n : DEFAULT_RATE
+// The scenario's load unit. Rate scenarios offer a constant arrival rate; the
+// concurrency scenario holds a fixed number of streams open instead. A run
+// records it, so the page never reads a stream count as req/s.
+export function loadUnit(runs: Run[]): string {
+  return runs.find((x) => x.load_unit)?.load_unit || 'req/s'
 }
 
-/** A target saturated when it delivered less than 90% of the offered rate. */
+/** The load the generator offered: req/s, or a stream count for VUs. */
+export function offeredRate(runs: Run[]): number {
+  const run = runs.find((x) => typeof x.load_target === 'number') || runs.find((x) => x.params?.RATE)
+  const n = Number(run?.load_target ?? run?.params?.RATE)
+  if (Number.isFinite(n) && n > 0) return n
+  return loadUnit(runs) === 'VUs' ? 0 : DEFAULT_RATE
+}
+
+/** Human-readable offered load, e.g. `200 req/s` or `100 streams`. */
+export function offeredLoadLabel(runs: Run[]): string {
+  const n = offeredRate(runs)
+  return loadUnit(runs) === 'VUs' ? `${n} streams` : `${n} req/s`
+}
+
+/**
+ * A target saturated when it could not hold the offered load: for a rate
+ * scenario that is delivering less than 90% of the offered rate; for a
+ * closed-loop concurrency scenario there is no rate to fall short of, so the
+ * run's SLO outcome is the signal.
+ */
 export function isSaturated(run: Run, rate: number): boolean {
+  if ((run.load_unit || 'req/s') === 'VUs') return run.slo_passed === false
   const got = run.median?.achieved_rps
   return typeof got === 'number' && got < rate * 0.9
 }

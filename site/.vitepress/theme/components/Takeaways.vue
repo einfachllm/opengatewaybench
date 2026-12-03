@@ -9,6 +9,8 @@ import {
   targetColor,
   targetName,
   offeredRate,
+  offeredLoadLabel,
+  loadUnit,
   isSaturated,
   builtFromSource,
 } from '../lib'
@@ -57,13 +59,16 @@ const saturated = computed(() => props.runs.filter((r) => isSaturated(r, rate.va
       <div class="ogb-tk-value ogb-mono">{{ fmtMetric(t.value, t.metric.unit) }}</div>
     </div>
     <div v-if="saturated.length" class="ogb-tk-tile is-bad">
-      <div class="ogb-tk-title">Could not keep up <span>at {{ rate }} req/s</span></div>
+      <div class="ogb-tk-title">Could not keep up <span>at {{ offeredLoadLabel(props.runs) }}</span></div>
       <div class="ogb-tk-name">
         <template v-for="(r, i) in saturated" :key="r.run">
           <span class="ogb-dot" :style="{ background: targetColor(r.target) }" />{{ targetName(r.target) }}<template v-if="i < saturated.length - 1">, </template>
         </template>
       </div>
-      <div class="ogb-tk-value ogb-mono">{{ fmtMetric(saturated[0].median.achieved_rps, 'req/s') }} req/s</div>
+      <div class="ogb-tk-value ogb-mono">
+        <template v-if="loadUnit(props.runs) === 'VUs'">SLO missed</template>
+        <template v-else>{{ fmtMetric(saturated[0].median.achieved_rps, 'req/s') }} req/s</template>
+      </div>
     </div>
   </div>
 </template>

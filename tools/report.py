@@ -443,6 +443,8 @@ def overhead_source(meta):
         return "no overhead header exposed by Bifrost OSS (columns stay empty)"
     if target == "portkey":
         return "no overhead header exposed by Portkey OSS (columns stay empty)"
+    if target == "gomodel":
+        return "no overhead header exposed by GoModel (Prometheus metrics only; columns stay empty)"
     if target == "baseline":
         return "direct fake-llm baseline (no gateway)"
     return "Server-Timing: arrival until the upstream request is sent"
@@ -502,9 +504,10 @@ def render_rep(res):
     L.append("| metric | value |")
     L.append("|---|---|")
     target = plan.get("target")
+    rate_unit = "VUs" if plan.get("unit") == "VUs" else "req/s"
     L.append(f"| requests | {fmt(m['requests'])} in {fmt(plan.get('main_seconds'))} s |")
     L.append(f"| achieved / target rate | {fmt(m['achieved_rps'])} req/s"
-             f"{f' / {fmt(target)} req/s' if target and plan.get('kind') == 'constant' else ''} |")
+             f"{f' / {fmt(target)} {rate_unit}' if target and plan.get('kind') == 'constant' else ''} |")
     L.append(f"| successful (2xx) rate | {fmt(m['ok_rps'])} req/s |")
     L.append(f"| error rate | {pct(m['error_rate'])} |")
     L.append(f"| latency p50 / p95 / p99 / max | {fmt(m['p50_ms'])} / {fmt(m['p95_ms'])} / {fmt(m['p99_ms'])} / {fmt(m['max_ms'])} ms |")
@@ -540,7 +543,7 @@ def render_rep(res):
         unit = plan.get("unit")
         L.append(f"## Steps (target in {unit}; hold windows only)")
         L.append("")
-        L.append("| step | target | achieved req/s | p50 ms | p95 ms | p99 ms | TTFB p99 ms | gw overhead p99 ms | errors | SLO |")
+        L.append(f"| step | target {unit} | achieved req/s | p50 ms | p95 ms | p99 ms | TTFB p99 ms | gw overhead p99 ms | errors | SLO |")
         L.append("|---|---|---|---|---|---|---|---|---|---|")
         for s in res["steps"]:
             L.append(f"| {s['label']} | {fmt(s['target'])} | {fmt(s['achieved_rps'])} | {fmt(s['p50_ms'])} | "
@@ -552,7 +555,8 @@ def render_rep(res):
             L.append(f"**Highest level meeting the SLO: {fmt(b['target'])} {unit}** "
                      f"({fmt(b['achieved_rps'])} req/s achieved, p99 {fmt(b['p99_ms'])} ms).")
         elif plan.get("find_max"):
-            L.append("**No step met the SLO** – start lower (START_RATE / START_VUS) or loosen SLO_P99_MS.")
+            hint = "START_VUS" if unit == "VUs" else "START_RATE"
+            L.append(f"**No step met the SLO** – start lower ({hint}) or loosen SLO_P99_MS.")
         L.append("")
 
     if res["containers"]:
@@ -772,7 +776,7 @@ def cmd_run(run_dir):
         unit = first["plan"].get("unit")
         L.append(f"## Steps (median over repetitions; target in {unit})")
         L.append("")
-        L.append("| step | target | achieved req/s | p99 ms |")
+        L.append(f"| step | target {unit} | achieved req/s | p99 ms |")
         L.append("|---|---|---|---|")
         for s in first["steps"]:
             n = s["step"]

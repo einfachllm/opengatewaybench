@@ -2,7 +2,7 @@
 // The test setup in one line, derived from the runs so it cannot drift from
 // the data.
 import { computed } from 'vue'
-import { type Run, offeredRate } from '../lib'
+import { type Run, offeredLoadLabel } from '../lib'
 
 const props = defineProps<{ runs: Run[] }>()
 
@@ -12,7 +12,7 @@ const items = computed(() => {
   const cores = runs[0]?.limits?.gateway_cpus
   return [
     `${new Set(runs.map((r) => r.target)).size} gateways`,
-    `${offeredRate(runs)} req/s`,
+    offeredLoadLabel(runs),
     `${reps} runs each`,
     cores ? `${cores} CPU core per gateway` : null,
     'fake upstream (~0 ms)',

@@ -11,6 +11,7 @@ import {
   targetName,
   bestBy,
   offeredRate,
+  offeredLoadLabel,
   isSaturated,
   builtFromSource,
 } from '../lib'
@@ -115,7 +116,7 @@ const sorted = computed(() => {
     </div>
     <p class="ogb-hint ogb-lb-foot">
       <span class="ogb-best-key">Green</span> = best in column. Median of {{ runs[0]?.repetitions ?? 3 }} runs at
-      {{ rate }} req/s. Click a column header to sort.
+      {{ offeredLoadLabel(runs) }}. Click a column header to sort.
     </p>
   </div>
 </template>
