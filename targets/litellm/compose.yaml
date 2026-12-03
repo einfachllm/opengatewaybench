@@ -14,12 +14,14 @@ services:
   gateway:
     image: litellm/litellm@sha256:7e26f198655a9c3f5e920a3de3f99cb6a12d8e9ace2fa6259a95909f1f208dcd
     # The entrypoint routes an argument starting with "-" to the proxy.
-    command: ["--config", "/app/config.yaml", "--port", "8000"]
+    command: ["--config", "/app/config.yaml", "--port", "8000", "--num_workers", "${LITELLM_WORKERS:-1}"]
     environment:
       DATABASE_URL: postgresql://einfachllm:einfachllm@postgres:5432/einfachllm
       LITELLM_MASTER_KEY: ${EINFACHLLM_MASTER_KEY:-loadtest-master-key-0123456789abcdef}
       # Do not fetch the model cost map from GitHub at startup or per call.
       LITELLM_LOCAL_MODEL_COST_MAP: "True"
+      # Suppress per-request INFO access logs to match Kong/Bifrost/Nginx.
+      LITELLM_LOG: ${LITELLM_LOG:-ERROR}
     cpuset: "${GATEWAY_CPUSET:?}"
     cpus: ${GATEWAY_CPUS:?}
     mem_limit: ${LITELLM_MEM:-5g}
@@ -36,7 +38,7 @@ services:
     ports:
       - "127.0.0.1:${GATEWAY_PORT:-8000}:8000"
     volumes:
-      - ./targets/litellm/config.yaml:/app/config.yaml:ro
+      - ./targets/litellm/${LITELLM_CONFIG_FILE:-config.yaml}:/app/config.yaml:ro
     healthcheck:
       # No curl in the image; the bundled Python is enough for a liveness probe.
       test: ["CMD-SHELL", "python -c 'import urllib.request; urllib.request.urlopen(\"http://127.0.0.1:8000/health/liveliness\")'"]

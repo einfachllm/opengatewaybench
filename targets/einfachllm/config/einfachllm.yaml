@@ -59,6 +59,22 @@ routing:
       upstream_model: fake-fast
       input_price: 0.10
       output_price: 0.20
+    # Agentic tool-call, tail-latency brownout, and mid-stream drop profiles.
+    - name: fake-tools
+      provider: fake
+      upstream_model: fake-tools
+      input_price: 0.10
+      output_price: 0.20
+    - name: fake-brownout
+      provider: fake
+      upstream_model: fake-brownout
+      input_price: 0.10
+      output_price: 0.20
+    - name: fake-stream-drop
+      provider: fake
+      upstream_model: fake-stream-drop
+      input_price: 0.10
+      output_price: 0.20
 
   aliases:
     # Every fifth request on the first target fails; the gateway must fall

@@ -1,9 +1,10 @@
-# Every model name the rig smokes is mapped onto the deterministic fake LLM
+# Every model name the rig exercises is mapped onto the deterministic fake LLM
 # (loadtest/fake-llm). Nothing here is a secret; the stack binds to loopback.
 #
-# Scenario 01 uses fake-fast only. The other models exist so the driver's
-# smoke check passes; rate limits and fallbacks are deliberately absent, so
-# a throughput run measures the proxy, not a policy.
+# Scenarios 01/02/03/05/06/08/09/10/11 use `fake-fast` (or `fake-realistic`),
+# which has no rate limit and never triggers fallback. Scenario 04 uses
+# `fake-tools`, Scenario 07 exercises `fake-limited` (600 RPM), and Scenario 12
+# exercises `fake-failover` (`fake-flaky` -> `fake-fast`).
 
 model_list:
   - model_name: fake-fast
@@ -21,20 +22,45 @@ model_list:
       model: openai/fake-slow
       api_base: http://fake-llm:9000/v1
       api_key: fake-key
+  - model_name: fake-flaky
+    litellm_params:
+      model: openai/fake-flaky
+      api_base: http://fake-llm:9000/v1
+      api_key: fake-key
   - model_name: fake-limited
     litellm_params:
       model: openai/fake-fast
       api_base: http://fake-llm:9000/v1
       api_key: fake-key
+      rpm: 600
   - model_name: fake-failover
     litellm_params:
-      model: openai/fake-fast
+      model: openai/fake-flaky
+      api_base: http://fake-llm:9000/v1
+      api_key: fake-key
+  - model_name: fake-tools
+    litellm_params:
+      model: openai/fake-tools
+      api_base: http://fake-llm:9000/v1
+      api_key: fake-key
+  - model_name: fake-brownout
+    litellm_params:
+      model: openai/fake-brownout
+      api_base: http://fake-llm:9000/v1
+      api_key: fake-key
+  - model_name: fake-stream-drop
+    litellm_params:
+      model: openai/fake-stream-drop
       api_base: http://fake-llm:9000/v1
       api_key: fake-key
 
+router_settings:
+  num_retries: 0
+  fallbacks:
+    - fake-failover: ["fake-fast"]
+
 litellm_settings:
   drop_params: true
-  # /v1/messages defaults to the OpenAI Responses API, which fake-llm does not
-  # implement. Route it through /chat/completions, the endpoint every
-  # OpenAI-compatible upstream in this rig serves.
+  # /v1/messages defaults to translating through /chat/completions so every
+  # OpenAI-compatible upstream model in model_list serves Anthropic clients.
   use_chat_completions_url_for_anthropic_messages: true

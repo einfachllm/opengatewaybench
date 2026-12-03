@@ -17,6 +17,7 @@
 TARGET_HEALTH_PATH=/
 TARGET_START_TIMEOUT=60
 TARGET_METRICS_PATH=""
+TARGET_TIER=relay
 TARGET_STAT_SERVICES="gateway fake-llm"
 TARGET_MEM_VAR=PORTKEY_MEM
 TARGET_MEM_DEFAULT=512m
@@ -41,6 +42,10 @@ target_build() {
 target_mint_key() {
   # No inbound auth in OSS; a non-empty value keeps run.sh's key file valid.
   echo "portkey-oss-no-auth"
+}
+
+target_mint_keys() {
+  echo '["portkey-oss-no-auth"]'
 }
 
 target_version() {

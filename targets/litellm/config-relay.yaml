@@ -1,0 +1,65 @@
+# Stateless Relay Parity config (`./run.sh ... -t litellm --mode relay`).
+#
+# Identical routing and virtual-key auth to config.yaml, with per-request
+# database spend/error logging disabled (`disable_spend_logs: true`) so
+# LiteLLM can be compared apples-to-apples against stateless proxies like
+# Bifrost (`enable_logging: false`) and Kong (`DB-less`).
+
+model_list:
+  - model_name: fake-fast
+    litellm_params:
+      model: openai/fake-fast
+      api_base: http://fake-llm:9000/v1
+      api_key: fake-key
+  - model_name: fake-realistic
+    litellm_params:
+      model: openai/fake-realistic
+      api_base: http://fake-llm:9000/v1
+      api_key: fake-key
+  - model_name: fake-slow
+    litellm_params:
+      model: openai/fake-slow
+      api_base: http://fake-llm:9000/v1
+      api_key: fake-key
+  - model_name: fake-flaky
+    litellm_params:
+      model: openai/fake-flaky
+      api_base: http://fake-llm:9000/v1
+      api_key: fake-key
+  - model_name: fake-limited
+    litellm_params:
+      model: openai/fake-fast
+      api_base: http://fake-llm:9000/v1
+      api_key: fake-key
+      rpm: 600
+  - model_name: fake-failover
+    litellm_params:
+      model: openai/fake-flaky
+      api_base: http://fake-llm:9000/v1
+      api_key: fake-key
+  - model_name: fake-tools
+    litellm_params:
+      model: openai/fake-tools
+      api_base: http://fake-llm:9000/v1
+      api_key: fake-key
+  - model_name: fake-brownout
+    litellm_params:
+      model: openai/fake-brownout
+      api_base: http://fake-llm:9000/v1
+      api_key: fake-key
+  - model_name: fake-stream-drop
+    litellm_params:
+      model: openai/fake-stream-drop
+      api_base: http://fake-llm:9000/v1
+      api_key: fake-key
+
+router_settings:
+  num_retries: 0
+  fallbacks:
+    - fake-failover: ["fake-fast"]
+
+litellm_settings:
+  drop_params: true
+  disable_spend_logs: true
+  disable_error_logs: true
+  use_chat_completions_url_for_anthropic_messages: true

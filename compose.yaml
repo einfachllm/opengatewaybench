@@ -93,6 +93,7 @@ services:
     volumes:
       - ./scenarios:/scenarios:ro
       - ./results:/results
+      - ./.state:/state:ro
 
   # Native generator for `run.sh -g native` (tools/native_gen.py). Same cores,
   # network and URL as k6, but ~5x less CPU per request: k6's JS runtime caps

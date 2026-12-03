@@ -42,4 +42,4 @@ services:
     ports:
       - "127.0.0.1:${GATEWAY_PORT:-8000}:8000"
     volumes:
-      - ./targets/bifrost/config.json:/app/data/config.json:ro
+      - ./targets/bifrost/${BIFROST_CONFIG_FILE:-config.json}:/app/data/config.json:ro

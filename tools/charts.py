@@ -35,9 +35,16 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import report  # noqa: E402  (same directory, shared parsing)
 
-SERIES_METRICS = ["achieved_rps", "p50_ms", "p95_ms", "p99_ms", "ttfb_p99_ms", "gw_overhead_p99_ms"]
+SERIES_METRICS = [
+    "achieved_rps", "p50_ms", "p95_ms", "p99_ms", "ttfb_p99_ms",
+    "gw_overhead_p99_ms", "stream_ttft_p99_ms", "stream_tpot_p99_ms",
+]
 BAR_METRICS = SERIES_METRICS + [
-    "error_rate", "gw_cpu_avg_pct", "gw_mem_max_mib", "best_step_target", "dropped_iterations",
+    "error_rate", "gw_cpu_avg_pct", "gw_mem_max_mib",
+    "stack_cpu_avg_pct", "stack_mem_max_mib", "rps_per_stack_cpu_pct",
+    "net_p50_ms", "net_p99_ms", "cold_start_ms", "gw_idle_mem_mib",
+    "stack_image_mib", "accounting_loss_rate", "quota_overshoot_pct",
+    "upstream_amplification", "best_step_target", "dropped_iterations",
 ]
 
 PALETTE = ["#2f6feb", "#d9480f", "#2b8a3e", "#9c36b5", "#0b7285", "#c2255c", "#5f3dc4", "#e8590c"]
@@ -47,10 +54,23 @@ METRIC_LABELS = {
     "p50_ms": "p50 latency",
     "p95_ms": "p95 latency",
     "p99_ms": "p99 latency",
+    "net_p50_ms": "net gateway latency Δp50",
+    "net_p99_ms": "net gateway latency Δp99",
     "ttfb_p99_ms": "time to first byte p99",
+    "stream_ttft_p99_ms": "SSE stream TTFT p99",
+    "stream_tpot_p99_ms": "SSE inter-chunk TPOT p99",
     "gw_overhead_p99_ms": "gateway overhead p99",
     "gw_cpu_avg_pct": "gateway CPU",
     "gw_mem_max_mib": "gateway memory",
+    "stack_cpu_avg_pct": "stack CPU",
+    "stack_mem_max_mib": "stack memory",
+    "rps_per_stack_cpu_pct": "CPU efficiency",
+    "cold_start_ms": "cold start",
+    "gw_idle_mem_mib": "idle gateway memory",
+    "stack_image_mib": "stack image footprint",
+    "accounting_loss_rate": "token accounting loss",
+    "quota_overshoot_pct": "rate-limit overshoot",
+    "upstream_amplification": "failover amplification",
     "best_step_target": "max sustainable rate",
     "dropped_iterations": "dropped iterations",
     "error_rate": "error rate",
@@ -61,11 +81,24 @@ UNITS = {
     "p50_ms": "ms",
     "p95_ms": "ms",
     "p99_ms": "ms",
+    "net_p50_ms": "ms",
+    "net_p99_ms": "ms",
     "ttfb_p99_ms": "ms",
+    "stream_ttft_p99_ms": "ms",
+    "stream_tpot_p99_ms": "ms",
     "gw_overhead_p99_ms": "ms",
     "error_rate": "ratio",
+    "accounting_loss_rate": "ratio",
+    "quota_overshoot_pct": "ratio",
+    "upstream_amplification": "x",
     "gw_cpu_avg_pct": "% of one core",
+    "stack_cpu_avg_pct": "% of one core",
+    "rps_per_stack_cpu_pct": "req/s/%",
     "gw_mem_max_mib": "MiB",
+    "stack_mem_max_mib": "MiB",
+    "gw_idle_mem_mib": "MiB",
+    "stack_image_mib": "MiB",
+    "cold_start_ms": "ms",
     "best_step_target": "req/s",
     "dropped_iterations": "iterations",
     "mem_mib": "memory",

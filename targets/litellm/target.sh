@@ -22,6 +22,18 @@ TARGET_STAT_SERVICES="gateway postgres fake-llm"
 TARGET_MEM_VAR=LITELLM_MEM
 TARGET_MEM_DEFAULT=5g
 
+if [[ "${GATEWAY_MODE:-}" == "relay" ]]; then
+  export LITELLM_CONFIG_FILE=config-relay.yaml
+  TARGET_TIER=relay
+else
+  export LITELLM_CONFIG_FILE=config.yaml
+  TARGET_TIER=governance
+fi
+
+export LITELLM_WORKERS="${LITELLM_WORKERS:-$(python3 -c 'import math,os; print(max(1, int(math.floor(float(os.environ.get("GATEWAY_CPUS","1"))))))')}"
+
+LITELLM_ALL_MODELS='["fake-fast","fake-realistic","fake-slow","fake-flaky","fake-limited","fake-failover","fake-tools","fake-brownout","fake-stream-drop"]'
+
 target_build() {
   # Pinned by digest in compose.yaml; nothing to compile locally.
   compose pull gateway
@@ -37,11 +49,62 @@ target_mint_key() {
   local resp
   resp="$(curl -fsS -X POST "http://127.0.0.1:$GATEWAY_PORT/key/generate" \
     -H "Authorization: Bearer $MASTER_KEY" -H 'Content-Type: application/json' \
-    -d '{"models":["fake-fast","fake-realistic","fake-slow","fake-limited","fake-failover"]}')" \
+    -d "{\"models\":$LITELLM_ALL_MODELS}")" \
     || die "minting a LiteLLM key failed (did the migrations run?)"
   python3 -c 'import json,sys; print(json.load(sys.stdin)["key"])' <<<"$resp"
 }
 
+target_mint_keys() {
+  local count="${1:-100}"
+  python3 - "$GATEWAY_PORT" "$MASTER_KEY" "$count" "$LITELLM_ALL_MODELS" <<'PY'
+import http.client, json, sys
+
+port, master_key, count, models_json = int(sys.argv[1]), sys.argv[2], int(sys.argv[3]), sys.argv[4]
+models = json.loads(models_json)
+conn = http.client.HTTPConnection("127.0.0.1", port, timeout=30)
+headers = {"Authorization": f"Bearer {master_key}", "Content-Type": "application/json"}
+body = json.dumps({"models": models})
+keys = []
+for i in range(count):
+    conn.request("POST", "/key/generate", body=body, headers=headers)
+    resp = conn.getresponse()
+    raw = resp.read()
+    if resp.status >= 300:
+        raise SystemExit(f"POST /key/generate #{i} -> {resp.status}: {raw.decode(errors='replace')}")
+    keys.append(json.loads(raw)["key"])
+conn.close()
+print(json.dumps(keys))
+PY
+}
+
+target_query_usage() {
+  if [[ "$TARGET_TIER" == "relay" ]]; then
+    echo '{"supported": false, "reason": "spend_logs_disabled_in_relay_mode"}'
+    return 0
+  fi
+  local row
+  row="$(compose exec -T postgres psql -U einfachllm -d einfachllm -At -c \
+    'SELECT COUNT(*), COALESCE(SUM(prompt_tokens),0), COALESCE(SUM(completion_tokens),0), COALESCE(SUM(total_tokens),0) FROM "LiteLLM_SpendLogs";' 2>/dev/null || true)"
+  python3 - "$row" <<'PY'
+import json, sys
+raw = sys.argv[1].strip()
+parts = raw.split("|") if raw else []
+if len(parts) == 4:
+    print(json.dumps({
+        "supported": True,
+        "table": "LiteLLM_SpendLogs",
+        "rows": int(parts[0]),
+        "prompt_tokens": int(parts[1]),
+        "completion_tokens": int(parts[2]),
+        "total_tokens": int(parts[3]),
+    }))
+else:
+    print(json.dumps({"supported": False}))
+PY
+}
+
 target_version() {
-  echo "litellm v1.112.0 (litellm/litellm@sha256:7e26f198655a…)"
+  local mode_desc="spend logs on"
+  [[ "$TARGET_TIER" == "relay" ]] && mode_desc="spend logs off"
+  echo "litellm v1.112.0 (litellm/litellm@sha256:7e26f198655a…), workers=${LITELLM_WORKERS}, ${mode_desc}"
 }

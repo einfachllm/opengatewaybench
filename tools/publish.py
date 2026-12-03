@@ -17,10 +17,10 @@ never silently averaged in.
 import json
 import os
 import shutil
+import statistics
 import sys
 
-# Metrics the site compares. The key is what the page shows; the value is the
-# column in figures.json (written by tools/report.py).
+# Metrics the site compares across every scenario.
 METRICS = [
     ("achieved_rps", "Achieved rate", "req/s", "higher"),
     ("p50_ms", "p50 latency", "ms", "lower"),
@@ -31,13 +31,40 @@ METRICS = [
     ("gw_mem_max_mib", "Gateway memory", "MiB", "lower"),
     ("stack_cpu_avg_pct", "Stack CPU", "%", "lower"),
     ("stack_mem_max_mib", "Stack memory", "MiB", "lower"),
+    ("rps_per_stack_cpu_pct", "CPU efficiency", "req/s/%", "higher"),
     ("dropped_iterations", "Dropped iterations", "", "lower"),
 ]
 
-# Provenance a published number must carry (METHODOLOGY.md): the image as the
-# run recorded it, and the harness commit that produced it. The site renders a
-# performance comparison only, so this note describes the metric table, not a
-# feature matrix.
+# Optional scenario-specific or operational footprint metrics carried in
+# `rec["extended"]` whenever a run measured them.
+EXTENDED_KEYS = [
+    "net_p50_ms",
+    "net_p99_ms",
+    "stream_ttft_p50_ms",
+    "stream_ttft_p99_ms",
+    "stream_tpot_p50_ms",
+    "stream_tpot_p99_ms",
+    "stream_clumped_responses",
+    "best_step_target",
+    "cold_start_ms",
+    "gw_idle_mem_mib",
+    "stack_idle_mem_mib",
+    "gw_image_mib",
+    "stack_image_mib",
+    "accounting_loss_rate",
+    "quota_overshoot_pct",
+    "upstream_amplification",
+]
+
+DEFAULT_TIER = {
+    "einfachllm": "governance",
+    "litellm": "governance",
+    "new-api": "governance",
+    "bifrost": "relay",
+    "kong": "relay",
+    "portkey": "relay",
+}
+
 DATASET_NOTE = (
     "Performance figures for the measured build of each target. A metric the "
     "build does not expose is recorded as 'not available', never as zero."
@@ -61,6 +88,11 @@ def rep_dirs(run_dir):
     return out
 
 
+def is_baseline_run(meta):
+    return (meta.get("target") == "baseline"
+            or (meta.get("scenario") or "").startswith("00-"))
+
+
 def why_not_publishable(run_dir):
     """The reason a run cannot be published, or None if it can."""
     reps = rep_dirs(run_dir)
@@ -78,7 +110,7 @@ def why_not_publishable(run_dir):
         if not git.get("commit"):
             return ("%s records no git commit: the result cannot be traced to a "
                     "harness revision" % os.path.basename(rep))
-        if target_provenance(meta)["built_from_source"]:
+        if not is_baseline_run(meta) and target_provenance(meta)["built_from_source"]:
             return ("%s measured a build from source, not a published image "
                     "pinned by digest (METHODOLOGY.md rule 1)" % os.path.basename(rep))
     return None
@@ -103,11 +135,26 @@ def target_provenance(meta):
         "digest": digest,
         "pinned": bool(digest),
         "version": meta.get("target_version") or "",
-        # A result is only comparable across targets when the artifact is a
-        # published image; a build from source describes a checkout instead.
         "built_from_source": "built from this checkout" in (meta.get("target_version") or "")
                               or not digest,
     }
+
+
+def _with_derived(fig):
+    out = dict(fig or {})
+    if out.get("rps_per_stack_cpu_pct") is None:
+        rps = out.get("achieved_rps")
+        scpu = out.get("stack_cpu_avg_pct")
+        if isinstance(rps, (int, float)) and isinstance(scpu, (int, float)) and scpu > 0:
+            out["rps_per_stack_cpu_pct"] = rps / scpu
+    return out
+
+
+def resolve_tier(base_target, meta):
+    raw = meta.get("tier")
+    if raw and raw not in ("unknown", "default"):
+        return raw
+    return DEFAULT_TIER.get(base_target, "relay")
 
 
 def run_record(run_dir):
@@ -120,13 +167,20 @@ def run_record(run_dir):
     profile_values = first.get("profile_values") or {}
     gw = gateway_container(first)
 
-    rep_values = []
-    for fig in figures.get("repetitions") or []:
-        rep_values.append({k: fig.get(k) for k, _, _, _ in METRICS})
-    median = {k: (figures.get("median") or {}).get(k) for k, _, _, _ in METRICS}
+    enriched_reps = [_with_derived(fig) for fig in (figures.get("repetitions") or [])]
+    enriched_med = _with_derived(figures.get("median") or {})
+    # Recompute median for backfilled derived keys (such as rps_per_stack_cpu_pct
+    # on multi-rep runs recorded before report.py wrote it directly).
+    for k, _, _, _ in METRICS:
+        if enriched_med.get(k) is None and enriched_reps:
+            vals = [r.get(k) for r in enriched_reps if isinstance(r.get(k), (int, float))]
+            if vals:
+                enriched_med[k] = statistics.median(vals)
 
-    # The per-repetition spread is what makes a median honest: the page shows
-    # it so a single lucky or unlucky run cannot look like a stable number.
+    rep_values = [{k: fig.get(k) for k, _, _, _ in METRICS} for fig in enriched_reps]
+    median = {k: enriched_med.get(k) for k, _, _, _ in METRICS}
+    extended = {k: enriched_med[k] for k in EXTENDED_KEYS if enriched_med.get(k) is not None}
+
     spread = {}
     for key, _, _, _ in METRICS:
         vals = [v.get(key) for v in rep_values if isinstance(v.get(key), (int, float))]
@@ -135,19 +189,24 @@ def run_record(run_dir):
 
     started = first.get("started_utc") or ""
     finished = metas[-1].get("finished_utc") or first.get("finished_utc") or ""
-    # An SLO claim belongs to the whole run, not its first repetition: one
-    # passing repetition must not hide a miss in r2/r3.
     slo_passed = all(bool(m.get("thresholds_passed")) for m in metas)
     exit_codes = [m.get("k6_exit_code") for m in metas]
     k6_exit_code = next((c for c in exit_codes if c not in (0, None)), 0)
     scenario_name = first.get("scenario") or ""
-    target_name = first.get("target") or ""
-    mode = ingress_mode(target_name, scenario_name)
+    base_target = first.get("target") or ""
+    tier = resolve_tier(base_target, first)
+    display_target = base_target
+    if base_target in DEFAULT_TIER and tier != DEFAULT_TIER[base_target]:
+        display_target = f"{base_target} ({tier})"
+
+    mode = ingress_mode(base_target, scenario_name)
     rec = {
         "run": os.path.basename(run_dir),
         "scenario": scenario_name,
         "profile": first.get("profile") or "",
-        "target": target_name,
+        "target": display_target,
+        "base_target": base_target,
+        "tier": tier,
         "target_provenance": target_provenance(first),
         "repetitions": len(reps),
         "started_utc": started,
@@ -176,18 +235,16 @@ def run_record(run_dir):
         "median": median,
         "spread": spread,
         "per_repetition": rep_values,
-        "overhead_source": overhead_source(target_name),
+        "overhead_source": overhead_source(base_target),
         "methodology_note": methodology_note(metas),
     }
+    if extended:
+        rec["extended"] = extended
     if mode is not None:
         rec["ingress_mode"] = mode
     return rec
 
 
-# On Anthropic Messages scenarios, some gateways translate `/v1/messages` to the
-# OpenAI `/chat/completions` upstream while others relay the Anthropic body
-# unchanged (see each target's NOTES.md). Record which path ran so the table can
-# label rows directly instead of leaving the distinction in prose alone.
 MESSAGES_MODE = {
     "einfachllm": "translated",
     "litellm": "translated",
@@ -220,7 +277,7 @@ def overhead_source(target):
 
 def methodology_note(metas):
     notes = []
-    if any(target_provenance(m)["built_from_source"] for m in metas):
+    if any(not is_baseline_run(m) and target_provenance(m)["built_from_source"] for m in metas):
         notes.append(
             "This run measured a build from source, not a published image pinned "
             "by digest. Keep it as a reference, but it is not comparable across "
@@ -235,23 +292,21 @@ def methodology_note(metas):
     return notes
 
 
-
 # --- raw artifact publishing ------------------------------------------------
 
-# A published run must carry its raw data, but a 43 MB gateway log does not
-# belong in a git repository. These are the files a reader needs to check a
-# number; logs are truncated at the tail (the run window end), and the
-# truncation is stated in a README next to them rather than hidden.
 RAW_KEEP = ["report.md", "figures.json"]
-RAW_KEEP_REP = ["summary.json", "meta.json", "stats.csv", "k6.log", "gateway.log"]
+RAW_KEEP_REP = [
+    "summary.json", "meta.json", "stats.csv", "idle_stats.jsonl",
+    "fake-stats-before.json", "fake-stats-after.json",
+    "usage-before.json", "usage-after.json",
+    "k6.log", "gateway.log",
+]
 LOG_TAIL_LINES = 400
 
 
 def copy_raw(run_dir, raw_root):
     """Copy the curated raw artifacts of one run under raw_root/<run>."""
     dest = os.path.join(raw_root, os.path.basename(run_dir))
-    # Replace the destination rather than merging into it: an older export may
-    # contain r2 or a log that the retained source no longer has.
     if os.path.isdir(dest):
         shutil.rmtree(dest)
     os.makedirs(dest, exist_ok=True)
@@ -326,27 +381,30 @@ def main(argv):
     if argv and argv[0] == "--raw":
         raw_root = argv[1]
         runs = argv[2:]
-        out_dir = os.path.join(raw_root, "..", "data")
-        out_dir = os.path.normpath(out_dir)
+        out_dir = os.path.normpath(os.path.join(raw_root, "..", "data"))
     else:
         out_dir, runs = argv[0], argv[1:]
     cells = {}
+    baselines = {}
     skipped = []
-    # Remember the exact source directory that supplied each retained record.
-    # Basenames are not identities: two inputs can share one, and only the
-    # selected source may write that run's public artifacts.
     retained_paths = {}
+
     for run in runs:
         reason = why_not_publishable(run)
         if reason:
             skipped.append({"run": run, "reason": reason})
             continue
         rec = run_record(run)
+        if rec["base_target"] == "baseline" or rec["scenario"].startswith("00-"):
+            bkey = rec["profile"]
+            prev_b = baselines.get(bkey)
+            if prev_b is None or rec["started_utc"] > prev_b["started_utc"]:
+                baselines[bkey] = rec
+                retained_paths[("baseline", bkey)] = run
+            continue
         key = (rec["scenario"], rec["profile"])
         by_target = cells.setdefault(key, {})
         previous = by_target.get(rec["target"])
-        # A leaderboard row is the latest measurement of one target, not an
-        # archive of every time it was ever run.
         if previous is not None:
             newer, older = ((rec, previous) if rec["started_utc"] > previous["started_utc"]
                             else (previous, rec))
@@ -359,8 +417,21 @@ def main(argv):
             by_target[rec["target"]] = rec
             retained_paths[(key, rec["target"])] = run
 
-    # A run basename is the public artifact id, so it must identify exactly one
-    # retained source directory.
+    # Backfill net_p50_ms / net_p99_ms from published baseline runs when not
+    # already recorded in figures.json.
+    for (scenario, profile), by_target in cells.items():
+        base_rec = baselines.get(profile)
+        if not base_rec:
+            continue
+        bp50 = base_rec["median"].get("p50_ms")
+        bp99 = base_rec["median"].get("p99_ms")
+        for rec in by_target.values():
+            ext = rec.setdefault("extended", {})
+            if ext.get("net_p50_ms") is None and bp50 is not None and rec["median"].get("p50_ms") is not None:
+                ext["net_p50_ms"] = max(0.0, rec["median"]["p50_ms"] - bp50)
+            if ext.get("net_p99_ms") is None and bp99 is not None and rec["median"].get("p99_ms") is not None:
+                ext["net_p99_ms"] = max(0.0, rec["median"]["p99_ms"] - bp99)
+
     by_id = {}
     for path in retained_paths.values():
         run_id = os.path.basename(path)
@@ -371,10 +442,23 @@ def main(argv):
         by_id[run_id] = real
 
     os.makedirs(out_dir, exist_ok=True)
-    index = {"generated_from": "tools/publish.py",
-             "metrics": [{"key": k, "label": l, "unit": u, "better": b} for k, l, u, b in METRICS],
-             "metrics_note": DATASET_NOTE,
-             "cells": [], "skipped": skipped}
+    index = {
+        "generated_from": "tools/publish.py",
+        "metrics": [{"key": k, "label": l, "unit": u, "better": b} for k, l, u, b in METRICS],
+        "metrics_note": DATASET_NOTE,
+        "cells": [],
+        "skipped": skipped,
+    }
+    if baselines:
+        index["baselines"] = {
+            prof: {
+                "run": r["run"],
+                "p50_ms": r["median"].get("p50_ms"),
+                "p99_ms": r["median"].get("p99_ms"),
+            }
+            for prof, r in sorted(baselines.items())
+        }
+
     for (scenario, profile), by_target in sorted(cells.items()):
         records = sorted(by_target.values(), key=lambda r: r["target"])
         doc = {"scenario": scenario, "profile": profile, "runs": records}
@@ -389,7 +473,6 @@ def main(argv):
         })
         print("wrote %s (%d target(s))" % (path, len(records)))
 
-    # A new dataset must not sit next to cell files from an older run set.
     current_cells = set(cells)
     for scenario_name in os.listdir(out_dir):
         scenario_dir = os.path.join(out_dir, scenario_name)
@@ -401,9 +484,6 @@ def main(argv):
             if (scenario_name, name[:-5]) not in current_cells:
                 os.remove(os.path.join(scenario_dir, name))
 
-    # One file the site imports at build time, so every page is statically
-    # rendered: a reader without JavaScript still sees the numbers, and a
-    # missing dataset fails the site build instead of rendering an empty page.
     combined = dict(index)
     combined["datasets"] = {}
     for (scenario, profile) in cells:
@@ -415,14 +495,10 @@ def main(argv):
         published = []
         for by_target in cells.values():
             published.extend(by_target.values())
-        # Copy only the exact sources that won selection, never another input
-        # that happens to share the run's basename.
+        published.extend(baselines.values())
         for run in retained_paths.values():
             copy_raw(run, raw_root)
         retained_ids = set(by_id)
-        # Republishing into an existing tree must withdraw evidence for runs
-        # that are no longer in the dataset, or the site can serve stale raw
-        # files that no published record points at.
         for name in os.listdir(raw_root):
             path = os.path.join(raw_root, name)
             if os.path.isdir(path) and name not in retained_ids:
