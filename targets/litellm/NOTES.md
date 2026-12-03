@@ -23,9 +23,9 @@ the limit.
 
 **Limits differ from the profile:** the proxy runs with 5 GiB
 (`LITELLM_MEM`), not the profile's 512 MiB gateway budget - a Python proxy does
-not fit the relay profile. `meta.json` records the limits Docker actually
-applied, and the profile's memory pre-check counts the smaller budget, so read
-the applied values rather than the requested ones.
+not fit the relay profile. `./run.sh check` validates that 5 GiB cap against
+host RAM (`TARGET_MEM_VAR`), and `meta.json` records the limits Docker actually
+applied; read the applied values rather than the profile default.
 
 **Overhead:** `x-litellm-overhead-duration-ms` measures all processing outside
 the provider call — a different metric from einfachllm's `Server-Timing`. The

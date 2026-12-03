@@ -43,6 +43,7 @@ export interface Run {
   spread: Record<string, { min: number; max: number; n: number }>
   per_repetition: Array<Record<string, number | null>>
   overhead_source: string
+  ingress_mode?: 'translated' | 'passthrough'
   methodology_note: string[]
 }
 

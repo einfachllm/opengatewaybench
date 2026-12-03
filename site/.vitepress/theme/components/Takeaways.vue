@@ -16,16 +16,18 @@ import {
 const props = defineProps<{ runs: Run[]; metrics: MetricDef[] }>()
 
 const TILES = [
-  { key: 'p99_ms', title: 'Lowest latency' },
-  { key: 'gw_cpu_avg_pct', title: 'Lowest CPU' },
-  { key: 'gw_mem_max_mib', title: 'Lowest memory' },
+  { key: 'p99_ms', fallbackKey: 'p99_ms', title: 'Lowest latency' },
+  { key: 'stack_cpu_avg_pct', fallbackKey: 'gw_cpu_avg_pct', title: 'Lowest stack CPU' },
+  { key: 'stack_mem_max_mib', fallbackKey: 'gw_mem_max_mib', title: 'Lowest stack memory' },
 ]
 
 const rate = computed(() => offeredRate(props.runs))
 
 const tiles = computed(() =>
   TILES.flatMap((t) => {
-    const m = props.metrics.find((x) => x.key === t.key)
+    const m =
+      props.metrics.find((x) => x.key === t.key && props.runs.some((r) => typeof r.median?.[x.key] === 'number')) ||
+      props.metrics.find((x) => x.key === t.fallbackKey)
     if (!m) return []
     let best: Run | null = null
     for (const r of props.runs) {

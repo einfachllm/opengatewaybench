@@ -24,6 +24,14 @@ const notes = computed(() => {
   if (sat.length) out.push({ severity: 'bad', title: 'Saturated', body: `${names(sat)} could not handle ${rate} req/s. Requests queued and timed out.` })
   const src = runs.filter(builtFromSource)
   if (src.length) out.push({ severity: 'warn', title: 'Source build', body: `${names(src)} was built from source, not from a published image. Reference only.` })
+  const translated = runs.filter((r) => r.ingress_mode === 'translated')
+  const passthrough = runs.filter((r) => r.ingress_mode === 'passthrough')
+  if (translated.length && passthrough.length)
+    out.push({
+      severity: 'info',
+      title: 'Translation vs passthrough',
+      body: `${names(translated)} translate Anthropic Messages to OpenAI chat completions; ${names(passthrough)} relay the Anthropic body unchanged.`,
+    })
   if (new Set(runs.map((r) => r.limits?.gateway_mem_mib)).size > 1)
     out.push({ severity: 'info', title: 'Memory limits', body: 'Some gateways needed a higher memory limit to start. See the run details.' })
   out.push({ severity: 'info', title: 'Fake upstream', body: 'The model answers instantly, so these numbers show gateway overhead only.' })

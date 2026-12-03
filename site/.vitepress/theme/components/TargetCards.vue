@@ -33,6 +33,8 @@ function host(run: Run): string {
       <header class="ogb-tcard-title">
         <span class="ogb-dot" :style="{ background: targetColor(run.target) }" />
         <h3>{{ targetName(run.target) }}</h3>
+        <span v-if="run.ingress_mode === 'translated'" class="ogb-pill" title="Translates Anthropic Messages to the OpenAI upstream">translated</span>
+        <span v-else-if="run.ingress_mode === 'passthrough'" class="ogb-pill is-muted" title="Relays the Anthropic Messages body unchanged">passthrough</span>
         <span v-if="isSaturated(run, rate)" class="ogb-pill is-bad">saturated</span>
         <span v-if="builtFromSource(run)" class="ogb-pill is-warn">source build</span>
       </header>

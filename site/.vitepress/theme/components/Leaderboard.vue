@@ -78,6 +78,16 @@ const sorted = computed(() => {
             <td class="ogb-td-target">
               <span class="ogb-dot" :style="{ background: targetColor(run.target) }" />
               <span class="ogb-target-name">{{ targetName(run.target) }}</span>
+              <span
+                v-if="run.ingress_mode === 'translated'"
+                class="ogb-pill"
+                title="Translates Anthropic Messages to the OpenAI chat completions upstream"
+              >translated</span>
+              <span
+                v-else-if="run.ingress_mode === 'passthrough'"
+                class="ogb-pill is-muted"
+                title="Relays the Anthropic Messages body unchanged to the upstream"
+              >passthrough</span>
               <span v-if="isSaturated(run, rate)" class="ogb-pill is-bad" title="Could not hold the offered rate">saturated</span>
               <span v-if="builtFromSource(run)" class="ogb-pill is-warn" title="Measured from a source build, not a pinned image">source</span>
             </td>
