@@ -33,6 +33,8 @@ function host(run: Run): string {
       <header class="ogb-tcard-title">
         <span class="ogb-dot" :style="{ background: targetColor(run.target) }" />
         <h3>{{ targetName(run.target) }}</h3>
+        <span v-if="run.tier === 'governance'" class="ogb-pill" title="Stateful governance tier: virtual-key auth + per-request usage/spend persistence">governance</span>
+        <span v-else-if="run.tier === 'relay'" class="ogb-pill is-muted" title="Stateless relay tier: no per-request database writes">relay</span>
         <span v-if="run.ingress_mode === 'translated'" class="ogb-pill" title="Translates Anthropic Messages to the OpenAI upstream">translated</span>
         <span v-else-if="run.ingress_mode === 'passthrough'" class="ogb-pill is-muted" title="Relays the Anthropic Messages body unchanged">passthrough</span>
         <span v-if="isSaturated(run, rate)" class="ogb-pill is-bad">saturated</span>
@@ -44,6 +46,14 @@ function host(run: Run): string {
         <div v-for="m in spreadMetrics" :key="m.key">
           <dt>{{ m.label }} range</dt>
           <dd class="ogb-mono">{{ spread(run, m) }}</dd>
+        </div>
+        <div v-if="run.extended?.net_p99_ms != null">
+          <dt>Net Δp99 (vs baseline)</dt>
+          <dd class="ogb-mono">{{ fmtMetric(run.extended.net_p99_ms, 'ms') }}</dd>
+        </div>
+        <div v-if="run.extended?.cold_start_ms != null">
+          <dt>Cold start</dt>
+          <dd class="ogb-mono">{{ fmtMetric(run.extended.cold_start_ms, 'ms') }}</dd>
         </div>
         <div>
           <dt>Limits</dt>

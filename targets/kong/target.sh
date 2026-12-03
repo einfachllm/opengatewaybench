@@ -15,6 +15,7 @@
 TARGET_HEALTH_PATH=/health
 TARGET_START_TIMEOUT=120
 TARGET_METRICS_PATH=""
+TARGET_TIER=relay
 TARGET_STAT_SERVICES="gateway fake-llm"
 TARGET_MEM_VAR=KONG_MEM
 TARGET_MEM_DEFAULT=1g
@@ -42,6 +43,34 @@ payload = b64(json.dumps({
 signing_input = f"{header}.{payload}".encode()
 signature = b64(hmac.new(b"loadtest-jwt-secret-for-kong-loadtest", signing_input, hashlib.sha256).digest())
 print(f"{header}.{payload}.{signature}")
+PY
+}
+
+target_mint_keys() {
+  local count="${1:-100}"
+  python3 - "$count" <<'PY'
+import base64, hashlib, hmac, json, sys, time
+
+count = int(sys.argv[1])
+secret = b"loadtest-jwt-secret-for-kong-loadtest"
+
+def b64(raw):
+    return base64.urlsafe_b64encode(raw).rstrip(b"=").decode()
+
+header = b64(json.dumps({"alg": "HS256", "typ": "JWT"}, separators=(",", ":")).encode())
+exp = int(time.time()) + 86400
+tokens = []
+for i in range(count):
+    payload = b64(json.dumps({
+        "iss": "loadtest-issuer",
+        "sub": f"loadtest-{i:04d}",
+        "jti": f"tok-{i:04d}",
+        "exp": exp,
+    }, separators=(",", ":")).encode())
+    signing_input = f"{header}.{payload}".encode()
+    sig = b64(hmac.new(secret, signing_input, hashlib.sha256).digest())
+    tokens.append(f"{header}.{payload}.{sig}")
+print(json.dumps(tokens))
 PY
 }
 

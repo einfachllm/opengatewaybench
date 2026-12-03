@@ -1,17 +1,21 @@
 #!/usr/bin/env bash
 # Open Gateway Bench driver. See README.md.
 #
-#   ./run.sh check  [-p PROFILE] [-t TARGET]     verify host, cores, limits
+#   ./run.sh check  [-p PROFILE] [-t TARGET] [-m relay|governance]
+#                                                verify host, cores, limits
 #   ./run.sh build  [-t TARGET]                  build/pull gateway, fake, k6
-#   ./run.sh up     [-p PROFILE] [-t TARGET] [--monitoring] [--replicas N]
+#   ./run.sh up     [-p PROFILE] [-t TARGET] [-m relay|governance] [--monitoring] [--replicas N]
 #                                                start the stack (fresh DB)
 #   ./run.sh logs   [-t TARGET]                  the gateway's recent log
 #   ./run.sh down                                stop everything, drop volumes
-#   ./run.sh run SCENARIO [-p PROFILE] [-t TARGET] [--repeat N] [--monitoring]
-#                [--replicas N] [--no-fresh] [-g k6|native] [-e KEY=VALUE ...]
+#   ./run.sh run SCENARIO [-p PROFILE] [-t TARGET] [-m relay|governance] [--repeat N]
+#                [--monitoring] [--replicas N] [--no-fresh] [-g k6|native] [-e KEY=VALUE ...]
 #                                                one scenario, N repetitions
-#   ./run.sh suite [-p PROFILE] [-t TARGET] [--repeat N] [--monitoring]
-#                [--replicas N] [--with-soak]
+#   ./run.sh suite [-p PROFILE] [-t TARGET] [-m relay|governance] [--repeat N]
+#                [--monitoring] [--replicas N] [--with-soak] [--with-baseline]
+#   ./run.sh campaign [SCENARIO ...] [-p PROFILE] [-t "t1 t2 ..."] [-m relay|governance]
+#                [--repeat N] [--with-baseline] [-g k6|native] [-e KEY=VALUE ...]
+#                                                interleaved randomized multi-target trials
 #   ./run.sh report  RESULT_DIR                  re-render a run's report
 #   ./run.sh compare RESULT_DIR_A RESULT_DIR_B   A (baseline) vs B (candidate)
 #   ./run.sh index                               rewrite results/README.md
@@ -21,8 +25,8 @@
 #                                                (results/ when no dir is given)
 #
 # A run lands in results/<PROFILE>/<TARGET>/<UTC time>_<scenario>_<target>_<profile>/.
-# SCENARIO is a file name prefix under scenarios/ ("01", "03-ramp", …).
-# PROFILE is a name under profiles/ (small, medium, large) or a path to an
+# SCENARIO is a file name prefix under scenarios/ ("00", "01", "03-ramp", …).
+# PROFILE is a name under profiles/ (small, medium, large, x3-2c-big, …) or a path to an
 # .env file; default "small".
 # TARGET is the system under test, a directory under targets/ (einfachllm);
 # default "einfachllm".
@@ -45,13 +49,19 @@ export EINFACHLLM_MASTER_KEY="$MASTER_KEY" GATEWAY_PORT FAKE_PORT
 PROFILE="small"
 PROFILE_FILE=""
 TARGET="einfachllm"
+TARGET_SET=0
+GATEWAY_MODE="${GATEWAY_MODE:-}"
+MODE_EXPLICIT=0
+[[ -n "$GATEWAY_MODE" ]] && MODE_EXPLICIT=1
 PROFILE_OVERRIDES=""
 GENERATOR=k6
 REPEAT=1
 MONITORING=0
 FRESH=1
 WITH_SOAK=0
+WITH_BASELINE=0
 REPLICAS="${GATEWAY_REPLICAS:-1}"
+LAST_COLD_START_MS="null"
 K6_ENV=()
 # The environment actually passed to the current run: the CLI -e values plus
 # the target's hooks. Kept separate so a suite's second scenario does not
@@ -62,6 +72,10 @@ die() { echo "error: $*" >&2; exit 1; }
 log() { echo "==> $*" >&2; }
 
 need() { command -v "$1" >/dev/null 2>&1 || die "'$1' is required but not installed"; }
+
+now_ms() {
+  python3 -c 'import time; print(int(time.time() * 1000))'
+}
 
 resolve_profile() {
   if [[ -f "$PROFILE" ]]; then
@@ -92,12 +106,33 @@ resolve_profile() {
   fi
 }
 
+reset_target_hooks() {
+  unset TARGET_HEALTH_PATH TARGET_START_TIMEOUT TARGET_METRICS_PATH TARGET_LB_SERVICE
+  unset TARGET_STAT_SERVICES TARGET_MEM_VAR TARGET_MEM_DEFAULT TARGET_TIER
+  unset TARGET_K6_ENV TARGET_MESSAGES_K6_ENV TARGET_RESPONSES_K6_ENV TARGET_SMOKE_HEADERS
+  unset -f target_build target_pre_up target_mint_key target_mint_keys target_query_usage target_version 2>/dev/null || true
+}
+
 # The target's hooks (targets/<name>/target.sh): health path, start timeout,
 # build, key minting, version line. Sourced after the profile, so a target
 # can derive settings from it (e.g. a worker count from GATEWAY_CPUS).
 resolve_target() {
+  reset_target_hooks
+  if [[ "$TARGET" == "baseline" ]]; then
+    TARGET_HEALTH_PATH=/health
+    TARGET_START_TIMEOUT=60
+    TARGET_METRICS_PATH=""
+    TARGET_TIER=baseline
+    TARGET_STAT_SERVICES="fake-llm k6"
+    target_build() { compose build fake-llm; }
+    target_mint_key() { echo "baseline-no-gateway"; }
+    target_mint_keys() { echo '["baseline-no-gateway"]'; }
+    target_version() { echo "fake-llm direct baseline (no gateway)"; }
+    return 0
+  fi
   [[ -f "$HERE/targets/$TARGET/target.sh" && -f "$HERE/targets/$TARGET/compose.yaml" ]] \
     || die "unknown target '$TARGET' (targets/: $(cd "$HERE/targets" && ls -d ./*/ | sed 's|^\./||; s|/$||' | tr '\n' ' '))"
+  export GATEWAY_MODE
   # shellcheck disable=SC1090
   source "$HERE/targets/$TARGET/target.sh"
 }
@@ -105,14 +140,24 @@ resolve_target() {
 compose() {
   local profiles=()
   [[ "$MONITORING" == 1 ]] && profiles+=(--profile monitoring)
-  docker compose -f "$HERE/compose.yaml" -f "$HERE/targets/$TARGET/compose.yaml" \
-    --project-directory "$HERE" --env-file "$PROFILE_FILE" "${profiles[@]}" "$@"
+  if [[ "$TARGET" == "baseline" ]]; then
+    docker compose -f "$HERE/compose.yaml" \
+      --project-directory "$HERE" --env-file "$PROFILE_FILE" "${profiles[@]}" "$@"
+  else
+    docker compose -f "$HERE/compose.yaml" -f "$HERE/targets/$TARGET/compose.yaml" \
+      --project-directory "$HERE" --env-file "$PROFILE_FILE" "${profiles[@]}" "$@"
+  fi
 }
 
 # The same invocation as a string, for tools/python drivers that shell out.
 compose_string() {
-  printf 'docker compose -f %q -f %q --project-directory %q --env-file %q --profile tools' \
-    "$HERE/compose.yaml" "$HERE/targets/$TARGET/compose.yaml" "$HERE" "$PROFILE_FILE"
+  if [[ "$TARGET" == "baseline" ]]; then
+    printf 'docker compose -f %q --project-directory %q --env-file %q --profile tools' \
+      "$HERE/compose.yaml" "$HERE" "$PROFILE_FILE"
+  else
+    printf 'docker compose -f %q -f %q --project-directory %q --env-file %q --profile tools' \
+      "$HERE/compose.yaml" "$HERE/targets/$TARGET/compose.yaml" "$HERE" "$PROFILE_FILE"
+  fi
 }
 
 # --- cpusets -------------------------------------------------------------
@@ -250,13 +295,15 @@ build() {
 }
 
 wait_gateway() {
-  local i
-  for ((i = 0; i < TARGET_START_TIMEOUT; i++)); do
-    if curl -fsS "http://127.0.0.1:$GATEWAY_PORT$TARGET_HEALTH_PATH" >/dev/null 2>&1; then return 0; fi
-    sleep 1
+  local i max_polls=$((TARGET_START_TIMEOUT * 10))
+  local url="http://127.0.0.1:$GATEWAY_PORT$TARGET_HEALTH_PATH"
+  [[ "$TARGET" == "baseline" ]] && url="http://127.0.0.1:$FAKE_PORT/health"
+  for ((i = 0; i < max_polls; i++)); do
+    if curl -fsS "$url" >/dev/null 2>&1; then return 0; fi
+    sleep 0.1
   done
-  compose logs --tail 50 gateway >&2 || true
-  die "the gateway did not become healthy within $TARGET_START_TIMEOUT s"
+  [[ "$TARGET" != "baseline" ]] && { compose logs --tail 50 gateway >&2 || true; }
+  die "the target ($TARGET) did not become healthy within $TARGET_START_TIMEOUT s"
 }
 
 # A fresh database and fresh fake counters for every repetition: usage rows
@@ -268,23 +315,53 @@ fresh_stack() {
 }
 
 up_stack() {
-  log "starting the stack (profile $PROFILE, target $TARGET, $REPLICAS gateway replica(s))"
+  local t0 t1
+  if [[ "$TARGET" == "baseline" ]]; then
+    log "starting baseline stack (profile $PROFILE, fake-llm only)"
+    t0="$(now_ms)"
+    compose up -d --wait fake-llm >/dev/null
+    wait_gateway
+    t1="$(now_ms)"
+    LAST_COLD_START_MS=$((t1 - t0))
+    return 0
+  fi
+
+  log "starting the stack (profile $PROFILE, target $TARGET, tier ${TARGET_TIER:-default}, $REPLICAS gateway replica(s))"
+  # Bring up sidecar dependencies first so cold_start_ms measures the gateway
+  # itself rather than Postgres initdb or fake-llm startup.
+  local -a deps=()
+  local s
+  for s in ${TARGET_STAT_SERVICES:-gateway postgres fake-llm}; do
+    case "$s" in
+      postgres | fake-llm | redis) deps+=("$s") ;;
+    esac
+  done
+  if ((${#deps[@]})); then
+    compose up -d --wait "${deps[@]}" >/dev/null
+  fi
   # Some targets need a one-shot step against the database before the gateway
-  # starts (e.g. a schema step before the gateway is ready).
+  # starts (e.g. Prisma migrations or single-replica schema seeding).
   if declare -F target_pre_up >/dev/null; then
-    compose up -d --wait postgres >/dev/null
     target_pre_up
   fi
-  compose up -d --wait --scale "gateway=$REPLICAS"
+
+  t0="$(now_ms)"
   if [[ -n "${TARGET_LB_SERVICE:-}" ]]; then
+    compose up -d --wait --scale "gateway=$REPLICAS"
     # nginx resolves the replica set once at startup. Restart it after the
     # replicas are healthy so every replica ends up in the upstream pool.
     compose restart "$TARGET_LB_SERVICE" >/dev/null
-  fi
-  if [[ "$MONITORING" == 1 ]]; then
-    log "monitoring: Grafana http://127.0.0.1:3000 (dashboard 'einfachllm load test'), Prometheus http://127.0.0.1:9090"
+  else
+    compose up -d --scale "gateway=$REPLICAS" gateway
   fi
   wait_gateway
+  t1="$(now_ms)"
+  LAST_COLD_START_MS=$((t1 - t0))
+
+  if [[ "$MONITORING" == 1 ]]; then
+    compose up -d prometheus grafana stats-exporter >/dev/null
+    log "monitoring: Grafana http://127.0.0.1:3000 (dashboard 'einfachllm load test'), Prometheus http://127.0.0.1:9090"
+  fi
 }
 
 mint_key() {
@@ -298,13 +375,31 @@ mint_key() {
   echo "$key"
 }
 
+mint_key_pool() {
+  local count="${1:-200}" json_keys
+  mkdir -p "$STATE"
+  if declare -F target_mint_keys >/dev/null; then
+    json_keys="$(target_mint_keys "$count")"
+  else
+    local single
+    single="$(target_mint_key)"
+    json_keys="$(python3 -c 'import json,sys; print(json.dumps([sys.argv[1]]))' "$single")"
+  fi
+  printf '%s\n' "$json_keys" >"$STATE/api_keys.json"
+  chmod 644 "$STATE/api_keys.json"
+  local actual
+  actual="$(python3 -c 'import json,sys; print(len(json.load(open(sys.argv[1]))))' "$STATE/api_keys.json")"
+  log "multi-tenant pool: minted $actual key(s) -> .state/api_keys.json"
+}
+
 smoke() {
+  [[ "$TARGET" == "baseline" ]] && return 0
   local key="$1" model code
   local -a hdr_args=()
   if declare -p TARGET_SMOKE_HEADERS >/dev/null 2>&1; then
     hdr_args=("${TARGET_SMOKE_HEADERS[@]}")
   fi
-  # Not fake-flaky itself: it fails every fifth request by design.
+  # Not fake-flaky itself: it injects HTTP 503 errors by design.
   for model in fake-fast fake-realistic fake-slow fake-limited fake-failover; do
     local -a args=(-s -o /dev/null -w '%{http_code}' -X POST
       "http://127.0.0.1:$GATEWAY_PORT/v1/chat/completions")
@@ -317,7 +412,7 @@ smoke() {
     code="$(curl "${args[@]}")"
     [[ "$code" == 200 ]] || die "smoke request to model '$model' answered $code"
   done
-  log "smoke: every load-test model answers 200"
+  log "smoke: every load-test model answers 200 (cold start ${LAST_COLD_START_MS} ms)"
 }
 
 # --- one run -------------------------------------------------------------
@@ -335,18 +430,30 @@ resolve_scenario() {
   echo "${matches[0]}"
 }
 
-# The scenario prefixes that exist, in file-name order: the suite runs exactly
-# these. The lib/ subdirectory and the soak (05-*) are excluded - the soak is
-# long by design and has to be asked for.
+# The scenario prefixes that exist, in file-name order: the suite runs these.
+# Baseline (00-*) only runs with --with-baseline, and soak (05-*) only runs
+# with --with-soak.
 suite_scenarios() {
   local f name
   for f in "$HERE"/scenarios/[0-9]*.js; do
     [[ -f "$f" ]] || continue
     name="$(basename "$f" .js)"
-    if [[ "$WITH_SOAK" == 1 || "$name" != 05-* ]]; then
-      echo "${name:0:2}"
-    fi
+    [[ "$WITH_BASELINE" != 1 && "$name" == 00-* ]] && continue
+    [[ "$WITH_SOAK" != 1 && "$name" == 05-* ]] && continue
+    echo "${name:0:2}"
   done
+}
+
+capture_idle_stats() {
+  local out="$1" ids ts
+  local -a svcs
+  read -ra svcs <<<"${TARGET_STAT_SERVICES:-gateway postgres fake-llm}"
+  ids="$(compose ps -q "${svcs[@]}" 2>/dev/null | tr '\n' ' ')"
+  [[ -n "${ids// /}" ]] || return 0
+  ts="$(date -u +%s.%N)"
+  # shellcheck disable=SC2086
+  docker stats --no-stream --format '{{json .}}' $ids 2>/dev/null \
+    | sed "s/^{/{\"ts\":$ts,/" >"$out" || true
 }
 
 sample_stats() {
@@ -373,13 +480,18 @@ sample_stats() {
 }
 
 container_limits() {
-  local svc id
+  local svc cid img_id img_size
   local -a svcs ids
   read -ra svcs <<<"${TARGET_STAT_SERVICES:-gateway postgres fake-llm}"
   for svc in "${svcs[@]}"; do
     mapfile -t ids < <(compose ps -q "$svc")
     ((${#ids[@]})) || continue
-    docker inspect --format "{\"service\":\"$svc\",\"image\":\"{{.Config.Image}}\",\"image_id\":\"{{.Image}}\",\"cpuset\":\"{{.HostConfig.CpusetCpus}}\",\"nano_cpus\":{{.HostConfig.NanoCpus}},\"memory\":{{.HostConfig.Memory}},\"memory_swap\":{{.HostConfig.MemorySwap}}}" "${ids[@]}"
+    for cid in "${ids[@]}"; do
+      img_id="$(docker inspect --format '{{.Image}}' "$cid" 2>/dev/null || true)"
+      img_size="$(docker image inspect --format '{{.Size}}' "$img_id" 2>/dev/null || echo null)"
+      [[ "$img_size" =~ ^[0-9]+$ ]] || img_size="null"
+      docker inspect --format "{\"service\":\"$svc\",\"image\":\"{{.Config.Image}}\",\"image_id\":\"{{.Image}}\",\"image_size_bytes\":$img_size,\"cpuset\":\"{{.HostConfig.CpusetCpus}}\",\"nano_cpus\":{{.HostConfig.NanoCpus}},\"memory\":{{.HostConfig.Memory}},\"memory_swap\":{{.HostConfig.MemorySwap}}}" "$cid"
+    done
   done
 }
 
@@ -474,6 +586,8 @@ for kv in open("$dir/.params").read().splitlines():
         k, _, v = kv.partition("=")
         params[k] = v
 
+cold_start_ms = $LAST_COLD_START_MS
+
 meta = {
     "scenario": "$scenario",
     "repetition": $rep,
@@ -481,8 +595,11 @@ meta = {
     "profile_values": profile,
     "profile_overrides": overridden,
     "target": "$TARGET",
+    "tier": "${TARGET_TIER:-unknown}",
+    "mode_requested": "${GATEWAY_MODE:-default}",
     "target_version": """$(target_version)""",
     "replicas": $REPLICAS,
+    "cold_start_ms": cold_start_ms,
     "params": params,
     "k6_exit_code": $exit_code,
     "thresholds_passed": $exit_code == 0,
@@ -513,16 +630,17 @@ PY
 
 run_once() {
   local scenario_file="$1" run_dir="$2" rep="$3"
-  local dir="$run_dir/r$rep" rel key
+  local dir="$run_dir/r$rep" rel key kv
   local -a run_env=("${K6_ENV[@]}")
   local scenario_name
   scenario_name="$(basename "$scenario_file")"
   [[ -n "${TARGET_K6_ENV+x}" ]] && run_env+=("${TARGET_K6_ENV[@]}")
-  # Scenarios that exercise the Anthropic Messages path may need a different
-  # ingress path or provider headers than the OpenAI chat scenario. The hook is
-  # only applied to those runs and is recorded in meta.json like any other -e.
+  # Scenarios that exercise Anthropic Messages or OpenAI Responses may need a
+  # different ingress path or provider headers than OpenAI chat completions.
   [[ "$scenario_name" == *messages* && -n "${TARGET_MESSAGES_K6_ENV+x}" ]] \
     && run_env+=("${TARGET_MESSAGES_K6_ENV[@]}")
+  [[ "$scenario_name" == *responses* && -n "${TARGET_RESPONSES_K6_ENV+x}" ]] \
+    && run_env+=("${TARGET_RESPONSES_K6_ENV[@]}")
   mkdir -p "$dir"
   rel="${dir#"$RESULTS"/}"
 
@@ -530,14 +648,28 @@ run_once() {
   key="$(mint_key)"
   smoke "$key"
 
+  local keys_count=0
+  [[ "$scenario_name" == 06-* ]] && keys_count=200
+  for kv in "${K6_ENV[@]}"; do
+    [[ "$kv" == KEYS_COUNT=* ]] && keys_count="${kv#KEYS_COUNT=}"
+  done
+  if ((keys_count > 0)) && [[ "$TARGET" != "baseline" ]]; then
+    mint_key_pool "$keys_count"
+    run_env+=("API_KEYS_FILE=/state/api_keys.json")
+  fi
+
+  capture_idle_stats "$dir/idle_stats.jsonl"
   curl -fsS "http://127.0.0.1:$FAKE_PORT/stats" >"$dir/fake-stats-before.json"
   snapshot_metrics "$dir/metrics-before.prom"
+  if declare -F target_query_usage >/dev/null; then
+    target_query_usage >"$dir/usage-before.json" || true
+  fi
 
   sample_stats "$dir/stats.jsonl" &
   local sampler=$!
-  local started finished code=0 kv
+  local started finished code=0
   started="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  log "running $scenario_file (repetition $rep, profile $PROFILE, target $TARGET, generator $GENERATOR) -> results/$rel"
+  log "running $scenario_file (repetition $rep, profile $PROFILE, target $TARGET, tier ${TARGET_TIER:-default}, generator $GENERATOR) -> results/$rel"
   if [[ "$GENERATOR" == native ]]; then
     local -a native_args=(--scenario "$(basename "$scenario_file")" --dir "$dir" --compose "$(compose_string)" --key "$key")
     for kv in "${run_env[@]}"; do native_args+=(-e "$kv"); done
@@ -567,7 +699,17 @@ run_once() {
 
   curl -fsS "http://127.0.0.1:$FAKE_PORT/stats" >"$dir/fake-stats-after.json" || true
   snapshot_metrics "$dir/metrics-after.prom"
-  compose logs --no-color --since "$started" gateway >"$dir/gateway.log" 2>&1 || true
+  if declare -F target_query_usage >/dev/null; then
+    # Let async spend-log batch writers drain before reconciling token totals
+    # (sampler and k6 are already stopped, so latency & CPU stats are untouched).
+    sleep "${USAGE_FLUSH_SECONDS:-2}"
+    target_query_usage >"$dir/usage-after.json" || true
+  fi
+  if [[ "$TARGET" != "baseline" ]]; then
+    compose logs --no-color --since "$started" gateway >"$dir/gateway.log" 2>&1 || true
+  else
+    : >"$dir/gateway.log"
+  fi
   RUN_K6_ENV=("${run_env[@]}")
   write_meta "$dir" "$scenario_file" "$rep" "$code" "$started" "$finished"
 
@@ -579,18 +721,152 @@ run_once() {
   python3 "$HERE/tools/report.py" rep "$dir" >/dev/null
 }
 
+make_run_id() {
+  local ts="$1" scenario_file="$2" target="$3" tier="$4"
+  local id="${ts}_${scenario_file%.js}_${target}_${PROFILE}"
+  if [[ "$MODE_EXPLICIT" == 1 && "$target" != "baseline" && -n "$tier" ]]; then
+    id+="_${tier}"
+  fi
+  ((REPLICAS > 1)) && id+="_x${REPLICAS}"
+  echo "$id"
+}
+
 run_scenario() {
-  local name="$1" scenario_file run_id run_dir rep
+  local name="$1" scenario_file
   scenario_file="$(resolve_scenario "$name")"
-  run_id="$(date -u +%Y%m%dT%H%M%SZ)_${scenario_file%.js}_${TARGET}_${PROFILE}"
-  ((REPLICAS > 1)) && run_id+="_x${REPLICAS}"
-  run_dir="$RESULTS/$PROFILE/$TARGET/$run_id"
-  mkdir -p "$run_dir"
-  for ((rep = 1; rep <= REPEAT; rep++)); do
-    run_once "$scenario_file" "$run_dir" "$rep"
+  (
+    if [[ "$scenario_file" == 00-* && "$TARGET_SET" == 0 ]]; then
+      TARGET="baseline"
+      resolve_target
+    fi
+    local ts run_id run_dir rep
+    ts="$(date -u +%Y%m%dT%H%M%SZ)"
+    run_id="$(make_run_id "$ts" "$scenario_file" "$TARGET" "${TARGET_TIER:-}")"
+    run_dir="$RESULTS/$PROFILE/$TARGET/$run_id"
+    mkdir -p "$run_dir"
+    for ((rep = 1; rep <= REPEAT; rep++)); do
+      run_once "$scenario_file" "$run_dir" "$rep"
+    done
+    python3 "$HERE/tools/report.py" run "$run_dir"
+    log "report: $run_dir/report.md"
+  )
+}
+
+discover_all_targets() {
+  (cd "$HERE/targets" && ls -d ./*/ | sed 's|^\./||; s|/$||' | sort)
+}
+
+run_campaign() {
+  local -a pos_scenarios=() rest_opts=()
+  while (($#)); do
+    case "$1" in
+      -*) break ;;
+      *) pos_scenarios+=("$1"); shift ;;
+    esac
   done
-  python3 "$HERE/tools/report.py" run "$run_dir"
-  log "report: $run_dir/report.md"
+  parse_opts "$@"
+  resolve_profile
+  [[ "$GENERATOR" == native && "$MONITORING" == 1 ]] && die "the native generator has no Prometheus remote write; drop --monitoring"
+
+  ((${#pos_scenarios[@]} == 0)) && pos_scenarios=("01")
+  local -a targets=()
+  if [[ "$TARGET_SET" == 0 || "$TARGET" == "all" ]]; then
+    mapfile -t targets < <(discover_all_targets)
+  else
+    IFS=', ' read -ra targets <<<"$TARGET"
+  fi
+  ((${#targets[@]})) || die "no targets selected for campaign"
+
+  local t s sfile
+  for t in "${targets[@]}"; do
+    ( TARGET="$t"; resolve_target; check )
+  done
+
+  local -a sfiles=()
+  local has_baseline=0
+  for s in "${pos_scenarios[@]}"; do
+    sfile="$(resolve_scenario "$s")"
+    [[ "$sfile" == 00-* ]] && has_baseline=1
+    sfiles+=("$sfile")
+  done
+  if [[ "$WITH_BASELINE" == 1 && "$has_baseline" == 0 ]]; then
+    sfiles=("$(resolve_scenario "00")" "${sfiles[@]}")
+  fi
+
+  local campaign_ts
+  campaign_ts="$(date -u +%Y%m%dT%H%M%SZ)"
+  declare -A run_dirs=()
+  local -a pairs=() all_dirs=()
+  for sfile in "${sfiles[@]}"; do
+    if [[ "$sfile" == 00-* ]]; then
+      local b_id b_dir
+      b_id="$(make_run_id "$campaign_ts" "$sfile" "baseline" "baseline")"
+      b_dir="$RESULTS/$PROFILE/baseline/$b_id"
+      mkdir -p "$b_dir"
+      run_dirs["$sfile|baseline"]="$b_dir"
+      pairs+=("$sfile|baseline")
+      all_dirs+=("$b_dir")
+    else
+      for t in "${targets[@]}"; do
+        local tier r_id r_dir
+        tier="$(TARGET="$t"; resolve_target; printf '%s' "${TARGET_TIER:-}")"
+        r_id="$(make_run_id "$campaign_ts" "$sfile" "$t" "$tier")"
+        r_dir="$RESULTS/$PROFILE/$t/$r_id"
+        mkdir -p "$r_dir"
+        run_dirs["$sfile|$t"]="$r_dir"
+        pairs+=("$sfile|$t")
+        all_dirs+=("$r_dir")
+      done
+    fi
+  done
+
+  log "campaign: ${#pairs[@]} (scenario, target) cell(s) x $REPEAT interleaved round(s) on profile '$PROFILE'"
+  local schedule_log="$RESULTS/$PROFILE/campaign_${campaign_ts}.jsonl"
+  mkdir -p "$(dirname "$schedule_log")"
+
+  local rep pair cur_sfile cur_target cur_dir
+  for ((rep = 1; rep <= REPEAT; rep++)); do
+    local -a shuffled=()
+    mapfile -t shuffled < <(python3 - "$rep" "${pairs[@]}" <<'PY'
+import random, sys
+rng = random.Random()
+items = list(sys.argv[2:])
+rng.shuffle(items)
+for it in items:
+    print(it)
+PY
+    )
+    log "campaign round $rep/$REPEAT order: ${shuffled[*]}"
+    python3 -c 'import json,sys; print(json.dumps({"round": int(sys.argv[1]), "order": sys.argv[2:]}))' \
+      "$rep" "${shuffled[@]}" >>"$schedule_log"
+    for pair in "${shuffled[@]}"; do
+      cur_sfile="${pair%%|*}"
+      cur_target="${pair#*|}"
+      cur_dir="${run_dirs[$pair]}"
+      (
+        TARGET="$cur_target"
+        resolve_target
+        FRESH=1
+        run_once "$cur_sfile" "$cur_dir" "$rep"
+      )
+    done
+  done
+
+  # Tear down the last target stack so no container lingers after the campaign.
+  ( TARGET="${targets[0]}"; resolve_target; MONITORING=1; compose --profile tools down -v --remove-orphans >/dev/null 2>&1 || true )
+
+  # Render baseline reports first so gateway reports pick up net_p50_ms / net_p99_ms!
+  for cur_dir in "${all_dirs[@]}"; do
+    [[ "$cur_dir" == */baseline/* ]] || continue
+    python3 "$HERE/tools/report.py" run "$cur_dir"
+    log "baseline report: $cur_dir/report.md"
+  done
+  for cur_dir in "${all_dirs[@]}"; do
+    [[ "$cur_dir" == */baseline/* ]] && continue
+    python3 "$HERE/tools/report.py" run "$cur_dir"
+    log "report: $cur_dir/report.md"
+  done
+  log "campaign complete; interleaved schedule recorded in $schedule_log"
 }
 
 # --- argument parsing ----------------------------------------------------
@@ -599,7 +875,12 @@ parse_opts() {
   while (($#)); do
     case "$1" in
       -p | --profile) PROFILE="${2:?}"; shift 2 ;;
-      -t | --target) TARGET="${2:?}"; shift 2 ;;
+      -t | --target) TARGET="${2:?}"; TARGET_SET=1; shift 2 ;;
+      -m | --mode)
+        GATEWAY_MODE="${2:?}"; MODE_EXPLICIT=1; shift 2
+        [[ "$GATEWAY_MODE" == relay || "$GATEWAY_MODE" == governance ]] \
+          || die "--mode must be 'relay' or 'governance'"
+        export GATEWAY_MODE ;;
       --repeat) REPEAT="${2:?}"; shift 2; [[ "$REPEAT" =~ ^[1-9][0-9]*$ ]] || die "--repeat needs a positive integer" ;;
       --replicas) REPLICAS="${2:?}"; shift 2; [[ "$REPLICAS" =~ ^[1-9][0-9]*$ ]] || die "--replicas needs a positive integer" ;;
       --monitoring) MONITORING=1; shift ;;
@@ -607,13 +888,14 @@ parse_opts() {
         [[ "$GENERATOR" == k6 || "$GENERATOR" == native ]] || die "--generator must be k6 or native" ;;
       --no-fresh) FRESH=0; shift ;;
       --with-soak) WITH_SOAK=1; shift ;;
+      --with-baseline) WITH_BASELINE=1; shift ;;
       -e) [[ "${2:-}" == *=* ]] || die "-e needs KEY=VALUE"; K6_ENV+=("$2"); shift 2 ;;
       *) die "unknown option '$1'" ;;
     esac
   done
 }
 
-usage() { sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,25p' "$0" | sed 's/^# \{0,1\}//'; }
 
 cmd="${1:-}"
 [[ -n "$cmd" ]] || { usage; exit 1; }
@@ -637,19 +919,25 @@ case "$cmd" in
     compose --profile tools down -v --remove-orphans ;;
   run)
     scenario="${1:-}"; [[ -n "$scenario" ]] || die "run needs a scenario (e.g. 01)"; shift
-    parse_opts "$@"; resolve_profile; resolve_target; check
+    parse_opts "$@"; resolve_profile
+    if [[ "$scenario" == 00* && "$TARGET_SET" == 0 ]]; then
+      TARGET="baseline"
+    fi
+    resolve_target
+    [[ "$TARGET" == "baseline" ]] || check
     [[ "$GENERATOR" == native && "$MONITORING" == 1 ]] && die "the native generator has no Prometheus remote write; drop --monitoring"
     run_scenario "$scenario" ;;
   suite)
     parse_opts "$@"; resolve_profile; resolve_target; check
     ((${#K6_ENV[@]} == 0)) || die "suite runs every scenario with its defaults; use 'run' for -e overrides"
     # Derived from scenarios/*.js, never a fixed list: a scenario that exists
-    # runs, and one that does not is not silently skipped. The soak (05) is
-    # long by design, so it only runs on request.
+    # runs, and one that does not is not silently skipped.
     mapfile -t list < <(suite_scenarios)
     ((${#list[@]})) || die "no scenarios found in $HERE/scenarios"
     log "suite: ${#list[@]} scenario(s): ${list[*]}"
     for s in "${list[@]}"; do run_scenario "$s"; done ;;
+  campaign)
+    run_campaign "$@" ;;
   report)
     [[ -n "${1:-}" ]] || die "report needs a result directory"
     python3 "$HERE/tools/report.py" run "$1" ;;

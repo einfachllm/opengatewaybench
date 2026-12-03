@@ -1,9 +1,13 @@
 {
   "default": "fake-fast",
   "profiles": {
-    "fake-fast":      {"ttft_ms": 0,   "inter_token_ms": 0,  "tokens": 16},
-    "fake-realistic": {"ttft_ms": 300, "inter_token_ms": 20, "tokens": 100},
-    "fake-slow":      {"ttft_ms": 500, "inter_token_ms": 50, "tokens": 200},
-    "fake-flaky":     {"ttft_ms": 20,  "inter_token_ms": 0,  "tokens": 16, "error_rate": 0.2, "error_status": 500}
+    "fake-fast":                 {"ttft_ms": 0,   "inter_token_ms": 0,  "tokens": 16},
+    "fake-realistic":            {"ttft_ms": 300, "inter_token_ms": 20, "tokens": 100},
+    "fake-slow":                 {"ttft_ms": 500, "inter_token_ms": 50, "tokens": 200},
+    "fake-flaky":                {"ttft_ms": 20,  "inter_token_ms": 0,  "tokens": 16, "error_rate": 0.2,  "error_status": 500, "error_mode": "prng"},
+    "fake-ratelimited-upstream": {"ttft_ms": 5,   "inter_token_ms": 0,  "tokens": 16, "error_rate": 0.25, "error_status": 429, "error_mode": "prng"},
+    "fake-brownout":             {"ttft_ms": 15,  "inter_token_ms": 0,  "tokens": 16, "brownout_rate": 0.1, "brownout_ttft_ms": 3000},
+    "fake-stream-drop":          {"ttft_ms": 50,  "inter_token_ms": 10, "tokens": 40, "mid_stream_error_rate": 0.2, "mid_stream_error_tokens": 8},
+    "fake-tools":                {"ttft_ms": 10,  "inter_token_ms": 5,  "tokens": 24, "emit_tool_calls": true}
   }
 }

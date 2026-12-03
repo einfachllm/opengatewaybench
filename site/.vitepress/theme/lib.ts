@@ -7,6 +7,9 @@ export interface Run {
   scenario: string
   profile: string
   target: string
+  base_target?: string
+  tier?: 'governance' | 'relay' | string
+  extended?: Record<string, number | null>
   target_provenance: {
     image: string
     digest: string
@@ -68,13 +71,27 @@ const TARGET_NAMES: Record<string, string> = {
 }
 
 export function targetName(target: string): string {
-  return TARGET_NAMES[target] || target
+  if (TARGET_NAMES[target]) return TARGET_NAMES[target]
+  const m = target.match(/^(.+) \((relay|governance)\)$/)
+  if (m && TARGET_NAMES[m[1]]) return `${TARGET_NAMES[m[1]]} (${m[2]})`
+  return target
 }
 
 // Plain names for the test scenarios. Unknown scenarios fall back to their id.
 const SCENARIO_NAMES: Record<string, string> = {
+  '00-baseline-fake': 'Rig floor baseline (direct fake-llm)',
   '01-chat-nonstream': 'Chat completions, no streaming',
+  '02-chat-stream': 'Chat completions, SSE streaming',
+  '03-ramp-to-break': 'Capacity ramp (knee of curve)',
+  '04-agentic-payloads': 'Agentic 64 KiB + 24 tool schemas',
+  '05-soak': 'Endurance soak (1h drift)',
+  '06-multi-tenant': 'Multi-tenant virtual keys & DB audit',
+  '07-rate-limits': 'Governance rate-limit accuracy',
   '08-messages-nonstream': 'Anthropic Messages, no streaming',
+  '09-messages-stream': 'Anthropic Messages, SSE streaming',
+  '10-responses-nonstream': 'OpenAI Responses API, no streaming',
+  '11-responses-stream': 'OpenAI Responses API, SSE streaming',
+  '12-failover-chaos': 'Upstream chaos & automatic failover',
 }
 
 export function scenarioName(scenario: string): string {
@@ -116,6 +133,7 @@ export function fmtMetric(v: number | null | undefined, unit: string, digits = 2
   if (unit === '%') return `${((v <= 1 ? v * 100 : v)).toFixed(2)}%`
   if (unit === 'ms') return `${fmtNum(v, v < 10 ? 2 : 1)} ms`
   if (unit === 'req/s') return `${fmtNum(v, 1)}`
+  if (unit === 'req/s/%') return `${fmtNum(v, 1)}`
   if (unit === 'MiB') return `${fmtNum(v, 1)} MiB`
   return fmtNum(v, digits)
 }

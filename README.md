@@ -9,31 +9,35 @@ applied, and every report is generated from raw k6 output that is stored next
 to it. The rules that keep a comparison honest are in
 [`METHODOLOGY.md`](METHODOLOGY.md).
 
-**Status: v0.1.** Two cross-target scenarios, both on the `small` profile: `01-chat-nonstream` (OpenAI chat completions, a constant arrival rate of 200 req/s) and `08-messages-nonstream` (the same client load speaking the Anthropic Messages API). Six configured targets (`einfachllm`, `litellm`, `bifrost`, `kong`, `new-api`, `portkey`). Anything not listed in the target table below is simply not measured yet, which is different from being slow.
+**Status:** Six configured targets (`einfachllm`, `litellm`, `bifrost`, `kong`, `new-api`, `portkey`) and 13 scenarios (`00` rig baseline through `12` chaos/failover) covering OpenAI Chat Completions, Anthropic Messages, and OpenAI Responses APIs (both non-streaming and SSE streaming), stepped capacity sweeps (`03`), 64 KiB + 24-tool agentic payloads (`04`), 1h endurance soak (`05`), 200-key Zipf multi-tenancy with DB token reconciliation (`06`), and rate-limit accuracy (`07`). Published cross-target datasets currently cover `01-chat-nonstream` and `08-messages-nonstream` on `small`.
 
 ## Quick start
 
 Requirements: Docker Engine with the compose v2 plugin, `bash`, `curl`,
-`python3` (3.8+). k6 runs as a container; nothing is installed on the host.
+`python3` (3.8+). k6 and `oha` run as containers; nothing is installed on the host.
 
 ```bash
 git clone https://github.com/einfachllm/opengatewaybench
 cd opengatewaybench
 
-./run.sh check  -p small -t einfachllm    # host, cores, limits
-./run.sh build  -t einfachllm             # pull the image, build the fake
-./run.sh run 01 -p small -t einfachllm --repeat 3
-./run.sh run 08 -p small -t einfachllm --repeat 3
-./run.sh run 01 -p small -t litellm    --repeat 3
-./run.sh run 08 -p small -t litellm    --repeat 3
+./run.sh check  -p small -t einfachllm     # verify host, cores, and memory caps
+./run.sh build  -t einfachllm              # pull pinned target image, build fake-llm
 
-./run.sh publish                          # regenerate the website's dataset
+# Run an interleaved, randomized 3-round multi-target campaign with Scenario 00 floor:
+./run.sh campaign 01 02 08 -p small --repeat 3 --with-baseline
+
+# Or run individual scenarios / capability tiers (--mode relay vs --mode governance):
+./run.sh run 01 -p small -t litellm --mode relay --repeat 3
+./run.sh run 03 -p small -t einfachllm -g native
+./run.sh run 06 -p small -t einfachllm --repeat 3
+
+./run.sh publish                           # regenerate site/public/data and raw tree
 ```
 
-Each run leaves `results/small/<target>/<UTC time>_01-chat-nonstream_<target>_small/`
-with `report.md`, `figures.json`, and one directory per repetition holding the
-raw k6 summary, `meta.json`, container stats and the gateway log. Use
-`./run.sh compare A B` for a baseline/candidate diff.
+Each run leaves `results/<profile>/<target>/<UTC time>_<scenario>_<target>_<profile>/`
+with `report.md`, `figures.json` (including net gateway latency `Δp50`/`Δp99`,
+CPU efficiency `req/s/%`, cold-start ms, idle/peak memory, and DB token loss),
+and one directory per repetition. Use `./run.sh compare A B` for an A/B diff.
 
 ## Targets
 

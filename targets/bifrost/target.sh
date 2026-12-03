@@ -22,13 +22,20 @@ TARGET_METRICS_PATH=""
 TARGET_STAT_SERVICES="gateway fake-llm"
 TARGET_MEM_VAR=BIFROST_MEM
 TARGET_MEM_DEFAULT=512m
-# Bifrost exposes Anthropic's native Messages API under /anthropic, not
-# /v1/messages (which is 405 for POST). The gateway converts it to the OpenAI
-# provider configured for the rig.
+# Bifrost exposes Anthropic's native Messages API under /anthropic_passthrough,
+# not /v1/messages (which is 405 for POST).
 TARGET_MESSAGES_K6_ENV=(
   'MESSAGES_PATH=/anthropic_passthrough/v1/messages'
   'MESSAGES_EXTRA_HEADERS={"Authorization":"Bearer sk-bf-anthropic-0123456789","x-bf-vk":"sk-bf-anthropic-0123456789","x-api-key":"sk-bf-anthropic-0123456789"}'
 )
+
+if [[ "${GATEWAY_MODE:-}" == "governance" ]]; then
+  export BIFROST_CONFIG_FILE=config-governance.json
+  TARGET_TIER=governance
+else
+  export BIFROST_CONFIG_FILE=config.json
+  TARGET_TIER=relay
+fi
 
 target_build() {
   # Pinned by digest in compose.yaml; nothing to compile locally.
@@ -36,13 +43,23 @@ target_build() {
 }
 
 target_mint_key() {
-  python3 - "$HERE/targets/bifrost/config.json" <<'PY'
+  python3 - "$HERE/targets/bifrost/$BIFROST_CONFIG_FILE" <<'PY'
 import json, sys
 config = json.load(open(sys.argv[1]))
 print(config["governance"]["virtual_keys"][0]["value"])
 PY
 }
 
+target_mint_keys() {
+  python3 - "$HERE/targets/bifrost/$BIFROST_CONFIG_FILE" <<'PY'
+import json, sys
+config = json.load(open(sys.argv[1]))
+print(json.dumps([config["governance"]["virtual_keys"][0]["value"]]))
+PY
+}
+
 target_version() {
-  echo "bifrost v2.7.0 OSS (maximhq/bifrost@sha256:5d36913f…), single process, SQLite config store, virtual-key auth, request logging off"
+  local log_desc="request logging off"
+  [[ "$TARGET_TIER" == "governance" ]] && log_desc="SQLite request logging on"
+  echo "bifrost v2.7.0 OSS (maximhq/bifrost@sha256:5d36913f…), single process, SQLite config store, virtual-key auth, ${log_desc}"
 }

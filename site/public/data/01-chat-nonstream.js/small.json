@@ -2,6 +2,7 @@
   "profile": "small",
   "runs": [
     {
+      "base_target": "bifrost",
       "finished_utc": "2026-12-03T09:03:27Z",
       "harness": {
         "branch": "feat/messages-scenario",
@@ -37,6 +38,7 @@
         "p50_ms": 0.972492,
         "p95_ms": 1.56553,
         "p99_ms": 2.791236,
+        "rps_per_stack_cpu_pct": 13.007045189261296,
         "stack_cpu_avg_pct": 15.376923076923077,
         "stack_mem_max_mib": 267.2
       },
@@ -55,6 +57,7 @@
           "p50_ms": 0.972492,
           "p95_ms": 1.56553,
           "p99_ms": 2.791236,
+          "rps_per_stack_cpu_pct": 13.007045189261296,
           "stack_cpu_avg_pct": 15.376923076923077,
           "stack_mem_max_mib": 271.2
         },
@@ -67,6 +70,7 @@
           "p50_ms": 0.967004,
           "p95_ms": 1.55689,
           "p99_ms": 2.787236,
+          "rps_per_stack_cpu_pct": 13.008883613283684,
           "stack_cpu_avg_pct": 15.37475,
           "stack_mem_max_mib": 247.0
         },
@@ -79,6 +83,7 @@
           "p50_ms": 0.974508,
           "p95_ms": 1.584537,
           "p99_ms": 2.802004,
+          "rps_per_stack_cpu_pct": 12.27740265054931,
           "stack_cpu_avg_pct": 16.290769230769232,
           "stack_mem_max_mib": 267.2
         }
@@ -147,6 +152,11 @@
           "min": 2.787236,
           "n": 3
         },
+        "rps_per_stack_cpu_pct": {
+          "max": 13.008883613283684,
+          "min": 12.27740265054931,
+          "n": 3
+        },
         "stack_cpu_avg_pct": {
           "max": 16.290769230769232,
           "min": 15.37475,
@@ -166,9 +176,11 @@
         "image": "maximhq/bifrost@sha256:5d36913face05d0c55119846fd4bba12f1f7f973b8db40a9df8ff606aad01bfc",
         "pinned": true,
         "version": "bifrost v2.7.0 OSS (maximhq/bifrost@sha256:5d36913f\u2026), single process, SQLite config store, virtual-key auth, request logging off"
-      }
+      },
+      "tier": "relay"
     },
     {
+      "base_target": "einfachllm",
       "finished_utc": "2026-12-03T08:39:52Z",
       "harness": {
         "branch": "feat/messages-scenario",
@@ -204,6 +216,7 @@
         "p50_ms": 0.601966,
         "p95_ms": 0.866108,
         "p99_ms": 1.863031,
+        "rps_per_stack_cpu_pct": 19.64520475494887,
         "stack_cpu_avg_pct": 10.181025641025641,
         "stack_mem_max_mib": 83.859
       },
@@ -222,6 +235,7 @@
           "p50_ms": 0.610781,
           "p95_ms": 0.866108,
           "p99_ms": 1.863031,
+          "rps_per_stack_cpu_pct": 19.64520475494887,
           "stack_cpu_avg_pct": 10.181025641025641,
           "stack_mem_max_mib": 83.859
         },
@@ -234,6 +248,7 @@
           "p50_ms": 0.601966,
           "p95_ms": 0.862892,
           "p99_ms": 1.982935,
+          "rps_per_stack_cpu_pct": 18.881042286931475,
           "stack_cpu_avg_pct": 10.593076923076923,
           "stack_mem_max_mib": 84.213
         },
@@ -246,6 +261,7 @@
           "p50_ms": 0.582717,
           "p95_ms": 0.89502,
           "p99_ms": 1.835944,
+          "rps_per_stack_cpu_pct": 20.037826243321003,
           "stack_cpu_avg_pct": 9.981538461538461,
           "stack_mem_max_mib": 83.63
         }
@@ -314,6 +330,11 @@
           "min": 1.835944,
           "n": 3
         },
+        "rps_per_stack_cpu_pct": {
+          "max": 20.037826243321003,
+          "min": 18.881042286931475,
+          "n": 3
+        },
         "stack_cpu_avg_pct": {
           "max": 10.593076923076923,
           "min": 9.981538461538461,
@@ -333,9 +354,11 @@
         "image": "ghcr.io/einfachllm/einfachllm@sha256:e09480c3427b5a511451e1a532efbba86dfc8baf2476917a58d9629e044206de",
         "pinned": true,
         "version": "einfachllm v0.3.0 (ghcr.io/einfachllm/einfachllm@sha256:e09480c3\u2026)"
-      }
+      },
+      "tier": "governance"
     },
     {
+      "base_target": "kong",
       "finished_utc": "2026-12-03T09:12:21Z",
       "harness": {
         "branch": "feat/messages-scenario",
@@ -371,6 +394,7 @@
         "p50_ms": 0.737693,
         "p95_ms": 1.103932,
         "p99_ms": 2.083943,
+        "rps_per_stack_cpu_pct": 20.520690834473324,
         "stack_cpu_avg_pct": 9.746666666666666,
         "stack_mem_max_mib": 178.6
       },
@@ -389,6 +413,7 @@
           "p50_ms": 0.737693,
           "p95_ms": 1.103932,
           "p99_ms": 2.001911,
+          "rps_per_stack_cpu_pct": 20.88314626294266,
           "stack_cpu_avg_pct": 9.5775,
           "stack_mem_max_mib": 178.6
         },
@@ -401,6 +426,7 @@
           "p50_ms": 0.745532,
           "p95_ms": 1.222234,
           "p99_ms": 2.128263,
+          "rps_per_stack_cpu_pct": 20.294848445427345,
           "stack_cpu_avg_pct": 9.855128205128205,
           "stack_mem_max_mib": 179.1
         },
@@ -413,6 +439,7 @@
           "p50_ms": 0.733101,
           "p95_ms": 1.101579,
           "p99_ms": 2.083943,
+          "rps_per_stack_cpu_pct": 20.520690834473324,
           "stack_cpu_avg_pct": 9.746666666666666,
           "stack_mem_max_mib": 178.2
         }
@@ -481,6 +508,11 @@
           "min": 2.001911,
           "n": 3
         },
+        "rps_per_stack_cpu_pct": {
+          "max": 20.88314626294266,
+          "min": 20.294848445427345,
+          "n": 3
+        },
         "stack_cpu_avg_pct": {
           "max": 9.855128205128205,
           "min": 9.5775,
@@ -500,9 +532,11 @@
         "image": "kong@sha256:e9b87ddd0e6087792586e2cbba5ce91eadcbdd3d3673249aa4606f7207408c0d",
         "pinned": true,
         "version": "kong 3.9.5 OSS (kong@sha256:e9b87ddd0e60\u2026), DB-less, ai-proxy preserve"
-      }
+      },
+      "tier": "relay"
     },
     {
+      "base_target": "litellm",
       "finished_utc": "2026-12-03T08:53:08Z",
       "harness": {
         "branch": "feat/messages-scenario",
@@ -538,6 +572,7 @@
         "p50_ms": 5940.978114,
         "p95_ms": 120000.26438235,
         "p99_ms": 120000.78879864,
+        "rps_per_stack_cpu_pct": 0.4653395960590416,
         "stack_cpu_avg_pct": 103.09675,
         "stack_mem_max_mib": 1271.344
       },
@@ -558,6 +593,7 @@
           "p50_ms": 5972.27465,
           "p95_ms": 120000.18877975001,
           "p99_ms": 120000.73511793,
+          "rps_per_stack_cpu_pct": 0.4533496609921624,
           "stack_cpu_avg_pct": 103.7095,
           "stack_mem_max_mib": 1268.312
         },
@@ -570,6 +606,7 @@
           "p50_ms": 5792.207258,
           "p95_ms": 120000.26438235,
           "p99_ms": 120000.81107989,
+          "rps_per_stack_cpu_pct": 0.4655820867292131,
           "stack_cpu_avg_pct": 103.09675,
           "stack_mem_max_mib": 1293.648
         },
@@ -582,6 +619,7 @@
           "p50_ms": 5940.978114,
           "p95_ms": 120000.2946014,
           "p99_ms": 120000.78879864,
+          "rps_per_stack_cpu_pct": 0.4664718779929312,
           "stack_cpu_avg_pct": 102.8465,
           "stack_mem_max_mib": 1271.344
         }
@@ -650,6 +688,11 @@
           "min": 120000.73511793,
           "n": 3
         },
+        "rps_per_stack_cpu_pct": {
+          "max": 0.4664718779929312,
+          "min": 0.4533496609921624,
+          "n": 3
+        },
         "stack_cpu_avg_pct": {
           "max": 103.7095,
           "min": 102.8465,
@@ -669,9 +712,11 @@
         "image": "litellm/litellm@sha256:7e26f198655a9c3f5e920a3de3f99cb6a12d8e9ace2fa6259a95909f1f208dcd",
         "pinned": true,
         "version": "litellm v1.112.0 (litellm/litellm@sha256:7e26f198655a\u2026)"
-      }
+      },
+      "tier": "governance"
     },
     {
+      "base_target": "new-api",
       "finished_utc": "2026-12-03T09:20:57Z",
       "harness": {
         "branch": "feat/messages-scenario",
@@ -707,6 +752,7 @@
         "p50_ms": 1.909064,
         "p95_ms": 2.812323,
         "p99_ms": 4.839563,
+        "rps_per_stack_cpu_pct": 3.6430539663265065,
         "stack_cpu_avg_pct": 54.90128205128205,
         "stack_mem_max_mib": 154.95
       },
@@ -725,6 +771,7 @@
           "p50_ms": 1.904135,
           "p95_ms": 2.79106,
           "p99_ms": 4.886394,
+          "rps_per_stack_cpu_pct": 3.7776266790063993,
           "stack_cpu_avg_pct": 52.9455,
           "stack_mem_max_mib": 154.95
         },
@@ -737,6 +784,7 @@
           "p50_ms": 1.909064,
           "p95_ms": 2.865316,
           "p99_ms": 4.839563,
+          "rps_per_stack_cpu_pct": 3.6343294708543574,
           "stack_cpu_avg_pct": 55.033076923076926,
           "stack_mem_max_mib": 153.28
         },
@@ -749,6 +797,7 @@
           "p50_ms": 1.911016,
           "p95_ms": 2.812323,
           "p99_ms": 4.773947,
+          "rps_per_stack_cpu_pct": 3.6430539663265065,
           "stack_cpu_avg_pct": 54.90128205128205,
           "stack_mem_max_mib": 161.75
         }
@@ -817,6 +866,11 @@
           "min": 4.773947,
           "n": 3
         },
+        "rps_per_stack_cpu_pct": {
+          "max": 3.7776266790063993,
+          "min": 3.6343294708543574,
+          "n": 3
+        },
         "stack_cpu_avg_pct": {
           "max": 55.033076923076926,
           "min": 52.9455,
@@ -836,9 +890,11 @@
         "image": "calciumion/new-api@sha256:3015ce453f9a0cc1b4f332e145b5006a813f0b9a03e7c7573fde9a6ae528f015",
         "pinned": true,
         "version": "new-api v1.0.0-rc.52 (calciumion/new-api@sha256:3015ce453f9a\u2026)"
-      }
+      },
+      "tier": "governance"
     },
     {
+      "base_target": "portkey",
       "finished_utc": "2026-12-03T09:29:41Z",
       "harness": {
         "branch": "feat/messages-scenario",
@@ -874,6 +930,7 @@
         "p50_ms": 1.409499,
         "p95_ms": 3.716421,
         "p99_ms": 11.508473,
+        "rps_per_stack_cpu_pct": 6.683739482117457,
         "stack_cpu_avg_pct": 29.924615384615386,
         "stack_mem_max_mib": 39.35
       },
@@ -893,6 +950,7 @@
           "p50_ms": 1.425581,
           "p95_ms": 4.09283,
           "p99_ms": 11.852539,
+          "rps_per_stack_cpu_pct": 6.6626692316874445,
           "stack_cpu_avg_pct": 30.01925,
           "stack_mem_max_mib": 38.66
         },
@@ -905,6 +963,7 @@
           "p50_ms": 1.409131,
           "p95_ms": 3.716421,
           "p99_ms": 11.441501,
+          "rps_per_stack_cpu_pct": 6.81082308205281,
           "stack_cpu_avg_pct": 29.36625,
           "stack_mem_max_mib": 39.62
         },
@@ -917,6 +976,7 @@
           "p50_ms": 1.409499,
           "p95_ms": 3.684404,
           "p99_ms": 11.508473,
+          "rps_per_stack_cpu_pct": 6.683739482117457,
           "stack_cpu_avg_pct": 29.924615384615386,
           "stack_mem_max_mib": 39.35
         }
@@ -985,6 +1045,11 @@
           "min": 11.441501,
           "n": 3
         },
+        "rps_per_stack_cpu_pct": {
+          "max": 6.81082308205281,
+          "min": 6.6626692316874445,
+          "n": 3
+        },
         "stack_cpu_avg_pct": {
           "max": 30.01925,
           "min": 29.36625,
@@ -1004,7 +1069,8 @@
         "image": "portkeyai/gateway@sha256:97f094d9c8a764cbfaa2a7138c0017b247ca923bb06db1b4c13b7f8a33b5200d",
         "pinned": true,
         "version": "portkey v1.15.2 (portkeyai/gateway@sha256:97f094d9\u2026), OSS, no inbound auth"
-      }
+      },
+      "tier": "relay"
     }
   ],
   "scenario": "01-chat-nonstream.js"

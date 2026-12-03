@@ -10,7 +10,8 @@
 
 Inputs per repetition (written by run.sh): summary.json (k6 handleSummary
 data plus the scenario's resolved `loadtest_plan`), meta.json, stats.jsonl
-(docker stats samples), fake-stats-{before,after}.json.
+(docker stats samples), optional idle_stats.jsonl, fake-stats-{before,after}.json,
+and optional usage-{before,after}.json.
 """
 
 import json
@@ -67,12 +68,19 @@ def window_stats(summary, seconds, **tags):
         "p50_ms": val(summary, "http_req_duration", "med", **tags),
         "p95_ms": val(summary, "http_req_duration", "p(95)", **tags),
         "p99_ms": val(summary, "http_req_duration", "p(99)", **tags),
+        "p999_ms": val(summary, "http_req_duration", "p(99.9)", **tags),
         "max_ms": val(summary, "http_req_duration", "max", **tags),
         "ttfb_p50_ms": val(summary, "http_req_waiting", "med", **tags),
         "ttfb_p99_ms": val(summary, "http_req_waiting", "p(99)", **tags),
         "gw_overhead_p50_ms": val(summary, "gateway_overhead_ms", "med", **tags),
         "gw_overhead_p99_ms": val(summary, "gateway_overhead_ms", "p(99)", **tags),
         "upstream_ttfb_p50_ms": val(summary, "upstream_ttfb_ms", "med", **tags),
+        "stream_ttft_p50_ms": val(summary, "stream_ttft_ms", "med", **tags),
+        "stream_ttft_p99_ms": val(summary, "stream_ttft_ms", "p(99)", **tags),
+        "stream_tpot_p50_ms": val(summary, "stream_tpot_ms", "med", **tags),
+        "stream_tpot_p99_ms": val(summary, "stream_tpot_ms", "p(99)", **tags),
+        "stream_delivery_p50_ms": val(summary, "stream_delivery_ms", "med", **tags),
+        "stream_clumped_responses": val(summary, "stream_clumped_responses", "count", **tags),
         "status_2xx": ok,
         "status_429": val(summary, "status_429", "count", **tags) or 0,
         "status_4xx_other": val(summary, "status_4xx_other", "count", **tags) or 0,
@@ -104,8 +112,7 @@ def _service(name):
     return m.group(1) if m else name
 
 
-def load_stats(d):
-    path = os.path.join(d, "stats.jsonl")
+def load_stats_file(path):
     rows = []
     if not os.path.exists(path):
         return rows
@@ -130,6 +137,10 @@ def load_stats(d):
     return rows
 
 
+def load_stats(d):
+    return load_stats_file(os.path.join(d, "stats.jsonl"))
+
+
 def write_stats_csv(d, rows):
     with open(os.path.join(d, "stats.csv"), "w") as f:
         f.write("ts,name,service,cpu_pct,mem_mib,mem_limit_mib,pids\n")
@@ -139,12 +150,7 @@ def write_stats_csv(d, rows):
 
 
 def _aggregate_stats(rows):
-    """CPU/memory of one group of containers, aggregated per timestamp.
-
-    A scaled service has one row per replica per sample. CPU and memory are
-    summed over the replicas, so "gateway CPU" is the total, not one
-    instance's share.
-    """
+    """CPU/memory of one group of containers, aggregated per timestamp."""
     per_ts = {}
     for r in rows:
         per_ts.setdefault(r["ts"], []).append(r)
@@ -167,26 +173,35 @@ def stats_summary(rows):
     out = {}
     for svc in sorted({r["service"] for r in rows}):
         out[svc] = _aggregate_stats([r for r in rows if r["service"] == svc])
-    # The gateway is not the whole bill: Postgres, Redis and the load balancer
-    # run on their own budgets too. Keep their total visible, next to the
-    # per-service rows, so a database doing the work cannot disappear. The
-    # generator and the fake upstream are excluded: they are the rig, not the
-    # target.
     stack_rows = [r for r in rows if r["service"] not in ("k6", "gen", "fake-llm")]
     if stack_rows:
         out["_stack"] = _aggregate_stats(stack_rows)
     return out
 
 
-def measured_bounds(meta, plan):
-    """Epoch bounds of the measured phase, or None when not recorded.
+def image_footprint(meta):
+    """Uncompressed Docker image sizes (MiB) deduplicated by image_id."""
+    gw_bytes = None
+    seen = {}
+    for c in meta.get("containers") or []:
+        svc = c.get("service")
+        if svc in ("k6", "gen", "fake-llm"):
+            continue
+        sz = c.get("image_size_bytes")
+        if not isinstance(sz, (int, float)) or sz <= 0:
+            continue
+        if svc == "gateway" and gw_bytes is None:
+            gw_bytes = sz
+        img_key = c.get("image_id") or c.get("image") or svc
+        seen[img_key] = sz
+    return {
+        "gw_image_mib": gw_bytes / (1024 ** 2) if gw_bytes is not None else None,
+        "stack_image_mib": sum(seen.values()) / (1024 ** 2) if seen else None,
+    }
 
-    Use the generator's own start timestamp: the driver's `started_utc` is
-    taken before the k6 container starts, so deriving the window from it would
-    include container initialisation and cut the end short. Results recorded
-    before the generator stamped that timestamp are handled by the caller: they
-    have no trustworthy window and keep their whole-run samples.
-    """
+
+def measured_bounds(meta, plan):
+    """Epoch bounds of the measured phase, or None when not recorded."""
     try:
         started = float(plan["started_epoch_ms"]) / 1000.0
         warmup = float(plan["warmup_seconds"])
@@ -197,23 +212,13 @@ def measured_bounds(meta, plan):
 
 
 def stats_in_window(rows, meta, plan):
-    """Keep docker stats sampled during the measured window only.
-
-    The sampler also runs during k6 startup and teardown; including those idle
-    samples makes an average CPU number that no request ever produced.
-    """
+    """Keep docker stats sampled during the measured window only."""
     bounds = measured_bounds(meta, plan)
     if bounds is None:
-        # Without a recorded load start, every sample is startup/warm-up/
-        # teardown. Do not present that as a measured-phase figure.
         return []
     start, end = bounds
-    kept = [r for r in rows if isinstance(r.get("ts"), (int, float))
+    return [r for r in rows if isinstance(r.get("ts"), (int, float))
             and start <= r["ts"] <= end + 1.0]
-    # When bounds are known, an empty selection means the sampler produced no
-    # samples in the measured window. Do not silently substitute warm-up or
-    # teardown samples and then label them as measured-phase figures.
-    return kept
 
 
 # --- one repetition -------------------------------------------------------------
@@ -234,9 +239,121 @@ def fake_delta(d):
         b = (before.get("profiles") or {}).get(name, {})
         req = a.get("requests", 0) - b.get("requests", 0)
         err = a.get("errors", 0) - b.get("errors", 0)
+        succ = a.get("succeeded", 0) - b.get("succeeded", 0)
+        ptok = a.get("prompt_tokens", 0) - b.get("prompt_tokens", 0)
+        ctok = a.get("completion_tokens", 0) - b.get("completion_tokens", 0)
+        ttok = a.get("total_tokens", 0) - b.get("total_tokens", 0)
+        brec = a.get("bytes_received", 0) - b.get("bytes_received", 0)
         if req or err:
-            out[name] = {"requests": req, "errors": err}
+            out[name] = {
+                "requests": req,
+                "errors": err,
+                "succeeded": succ,
+                "prompt_tokens": ptok,
+                "completion_tokens": ctok,
+                "total_tokens": ttok,
+                "bytes_received": brec,
+            }
     return out
+
+
+_DROP_RE = re.compile(
+    r"(queue is full|dropping.*log|failed to log spend|spend_logs.*error|deadlock detected|SQLITE_BUSY)",
+    re.IGNORECASE,
+)
+
+
+def usage_audit(d, fake):
+    before = _load_json(os.path.join(d, "usage-before.json"), {}) or {}
+    after = _load_json(os.path.join(d, "usage-after.json"), {}) or {}
+    drop_warnings = 0
+    log_path = os.path.join(d, "gateway.log")
+    if os.path.exists(log_path):
+        try:
+            with open(log_path, errors="replace") as fh:
+                for line in fh:
+                    if _DROP_RE.search(line):
+                        drop_warnings += 1
+        except OSError:
+            pass
+    if not after.get("supported"):
+        return {"supported": False, "log_drop_warnings": drop_warnings}
+
+    rows = max(0, int(after.get("rows", 0)) - int(before.get("rows", 0)))
+    ptok = max(0, int(after.get("prompt_tokens", 0)) - int(before.get("prompt_tokens", 0)))
+    ctok = max(0, int(after.get("completion_tokens", 0)) - int(before.get("completion_tokens", 0)))
+    ttok = max(0, int(after.get("total_tokens", 0)) - int(before.get("total_tokens", 0)))
+
+    exp_rows = sum(v.get("succeeded", 0) for v in fake.values())
+    exp_ttok = sum(v.get("total_tokens", 0) for v in fake.values())
+    loss_rate = None
+    row_loss_rate = None
+    if exp_ttok > 0:
+        loss_rate = max(0.0, (exp_ttok - ttok) / exp_ttok)
+    if exp_rows > 0:
+        row_loss_rate = max(0.0, (exp_rows - rows) / exp_rows)
+    return {
+        "supported": True,
+        "table": after.get("table", "?"),
+        "logged_rows": rows,
+        "expected_rows": exp_rows,
+        "logged_prompt_tokens": ptok,
+        "logged_completion_tokens": ctok,
+        "logged_total_tokens": ttok,
+        "expected_total_tokens": exp_ttok,
+        "accounting_loss_rate": loss_rate,
+        "row_loss_rate": row_loss_rate,
+        "log_drop_warnings": drop_warnings,
+    }
+
+
+def find_baseline_median(run_or_rep_dir, meta, plan):
+    """Locate a matching 00-baseline-fake run under results/<profile>/baseline/."""
+    target = meta.get("target")
+    profile = meta.get("profile")
+    if not profile or target == "baseline" or plan.get("baseline"):
+        return None
+    # Walk up up to 4 parent levels to find `<results>/<profile>/baseline`.
+    cur = os.path.abspath(run_or_rep_dir)
+    baseline_root = None
+    for _ in range(5):
+        cand = os.path.join(cur, profile, "baseline")
+        if os.path.isdir(cand):
+            baseline_root = cand
+            break
+        if os.path.basename(cur) == profile and os.path.isdir(os.path.join(cur, "baseline")):
+            baseline_root = os.path.join(cur, "baseline")
+            break
+        parent = os.path.dirname(cur)
+        if parent == cur:
+            break
+        cur = parent
+    if not baseline_root:
+        return None
+
+    want_dialect = plan.get("dialect") or ("messages" if "messages" in (meta.get("scenario") or "") else "chat")
+    want_stream = bool(plan.get("stream", False))
+    want_model = plan.get("model") or "fake-fast"
+
+    best_match = None
+    fallback_match = None
+    for name in sorted(os.listdir(baseline_root), reverse=True):
+        bdir = os.path.join(baseline_root, name)
+        figs = _load_json(os.path.join(bdir, "figures.json"))
+        if not figs or "median" not in figs:
+            continue
+        bmed = figs["median"]
+        # Check r1/summary.json plan if present to match dialect/stream/model.
+        bplan = (_load_json(os.path.join(bdir, "r1", "summary.json"), {}) or {}).get("loadtest_plan") or {}
+        bdialect = bplan.get("dialect") or "chat"
+        bstream = bool(bplan.get("stream", False))
+        bmodel = bplan.get("model") or "fake-fast"
+        if bdialect == want_dialect and bstream == want_stream and bmodel == want_model:
+            best_match = bmed
+            break
+        if bstream == want_stream and bmodel == want_model and fallback_match is None:
+            fallback_match = bmed
+    return best_match or fallback_match
 
 
 def meets_slo(s, slo, target, unit):
@@ -268,6 +385,7 @@ def analyse(d):
         "checks": summary.get("root_group", {}).get("checks", []),
         "steps": [],
         "best_step": None,
+        "all_http_reqs": val(summary, "http_reqs", "count") or 0,
     }
     for st in plan.get("steps") or []:
         s = window_stats(summary, st["hold_seconds"], step=str(st["step"]), stage="hold")
@@ -275,7 +393,6 @@ def analyse(d):
         s["meets_slo"] = meets_slo(s, slo, st["target"], plan.get("unit"))
         res["steps"].append(s)
     if plan.get("find_max") and res["steps"]:
-        # The highest level whose step and every step before it met the SLO.
         best = None
         for s in res["steps"]:
             if not s["meets_slo"]:
@@ -286,18 +403,15 @@ def analyse(d):
         rows = stats_in_window(load_stats(d), meta, plan)
         res["containers_window"] = "measured phase"
     else:
-        # Recorded before the generator stamped its start time (and without a
-        # warm-up length), so no measured window can be reconstructed. Keep the
-        # whole-run samples rather than emptying a report that was published
-        # with them, and label the section as the whole run so the figures are
-        # not passed off as measured-phase numbers.
         rows = load_stats(d)
         res["containers_window"] = "whole run"
-    # Always replace the CSV: a re-render must not leave a stale stats.csv from
-    # an earlier window (or whole run) behind.
     write_stats_csv(d, rows)
     res["containers"] = stats_summary(rows)
+    res["idle_containers"] = stats_summary(load_stats_file(os.path.join(d, "idle_stats.jsonl")))
+    res["footprint"] = image_footprint(meta)
     res["fake"] = fake_delta(d)
+    res["usage"] = usage_audit(d, res["fake"])
+    res["baseline"] = find_baseline_median(d, meta, plan)
     return res
 
 
@@ -329,6 +443,8 @@ def overhead_source(meta):
         return "no overhead header exposed by Bifrost OSS (columns stay empty)"
     if target == "portkey":
         return "no overhead header exposed by Portkey OSS (columns stay empty)"
+    if target == "baseline":
+        return "direct fake-llm baseline (no gateway)"
     return "Server-Timing: arrival until the upstream request is sent"
 
 
@@ -337,10 +453,15 @@ def render_rep(res):
     slo = plan.get("slo", {})
     git = meta.get("git", {})
     host = meta.get("host", {})
+    fp = res.get("footprint") or {}
+    idle_gw = (res.get("idle_containers") or {}).get("gateway", {})
+    idle_stack = (res.get("idle_containers") or {}).get("_stack", {})
+    base = res.get("baseline") or {}
     L = []
     L.append(f"# {meta.get('scenario', '?')} – {meta.get('target', 'einfachllm')} – repetition {meta.get('repetition', '?')}")
     L.append("")
-    L.append(f"- target **{meta.get('target', 'einfachllm')}**: {meta.get('target_version', '?')}")
+    tier_str = f" (tier: `{meta['tier']}`)" if meta.get("tier") and meta.get("tier") != "unknown" else ""
+    L.append(f"- target **{meta.get('target', 'einfachllm')}**{tier_str}: {meta.get('target_version', '?')}")
     replicas = meta.get("replicas", 1)
     if replicas and replicas > 1:
         L.append(f"- **{replicas} gateway replicas**; container CPU below is summed across them")
@@ -351,6 +472,15 @@ def render_rep(res):
     L.append(f"- model `{plan.get('model')}`, stream {fmt(plan.get('stream'))}, "
              f"SLO p99 ≤ {slo.get('p99_ms')} ms, errors ≤ {pct(slo.get('error_rate'))}; "
              f"k6 thresholds {'passed' if meta.get('thresholds_passed') else 'FAILED (exit %s)' % meta.get('k6_exit_code')}")
+    fp_parts = []
+    if meta.get("cold_start_ms") is not None:
+        fp_parts.append(f"cold start {fmt(meta['cold_start_ms'], 0)} ms")
+    if idle_gw.get("mem_max_mib") is not None:
+        fp_parts.append(f"idle mem {fmt(idle_gw['mem_max_mib'])} MiB (stack {fmt(idle_stack.get('mem_max_mib'))} MiB)")
+    if fp.get("gw_image_mib") is not None:
+        fp_parts.append(f"image {fmt(fp['gw_image_mib'], 0)} MiB (stack {fmt(fp.get('stack_image_mib'), 0)} MiB)")
+    if fp_parts:
+        L.append(f"- operational footprint: {', '.join(fp_parts)}")
     if meta.get("params"):
         L.append(f"- overrides: {', '.join(f'{k}={v}' for k, v in sorted(meta['params'].items()))}")
     if meta.get("profile_overrides"):
@@ -378,16 +508,32 @@ def render_rep(res):
     L.append(f"| successful (2xx) rate | {fmt(m['ok_rps'])} req/s |")
     L.append(f"| error rate | {pct(m['error_rate'])} |")
     L.append(f"| latency p50 / p95 / p99 / max | {fmt(m['p50_ms'])} / {fmt(m['p95_ms'])} / {fmt(m['p99_ms'])} / {fmt(m['max_ms'])} ms |")
+    if base.get("p50_ms") is not None and m.get("p50_ms") is not None:
+        net50 = max(0.0, m["p50_ms"] - base["p50_ms"])
+        net99 = max(0.0, m["p99_ms"] - base["p99_ms"]) if base.get("p99_ms") is not None and m.get("p99_ms") is not None else None
+        L.append(f"| net gateway latency Δp50 / Δp99 (vs scenario 00 baseline) | {fmt(net50, 2)} / {fmt(net99, 2)} ms |")
     L.append(f"| time to first byte p50 / p99 | {fmt(m['ttfb_p50_ms'])} / {fmt(m['ttfb_p99_ms'])} ms |")
+    if plan.get("stream") and m.get("stream_ttft_p50_ms") is not None:
+        L.append(f"| SSE stream TTFT p50 / p99 | {fmt(m['stream_ttft_p50_ms'])} / {fmt(m['stream_ttft_p99_ms'])} ms |")
+        L.append(f"| SSE inter-chunk TPOT p50 / p99 | {fmt(m['stream_tpot_p50_ms'], 2)} / {fmt(m['stream_tpot_p99_ms'], 2)} ms |")
+        L.append(f"| SSE clumped/buffered responses | {fmt(m['stream_clumped_responses'] or 0)} |")
     L.append(f"| gateway overhead p50 / p99 ({overhead_source(meta)}) | {fmt(m['gw_overhead_p50_ms'], 2)} / {fmt(m['gw_overhead_p99_ms'], 2)} ms |")
     L.append(f"| upstream TTFB p50 (Server-Timing) | {fmt(m['upstream_ttfb_p50_ms'], 2)} ms |")
+    stack_cpu = (res["containers"].get("_stack") or {}).get("cpu_avg_pct")
+    if stack_cpu and stack_cpu > 0 and m.get("achieved_rps"):
+        L.append(f"| CPU efficiency (achieved req/s per 1% stack CPU) | {fmt(m['achieved_rps'] / stack_cpu, 2)} req/s/% |")
     L.append(f"| status 2xx / 429 / other 4xx / 5xx / network | {fmt(m['status_2xx'])} / {fmt(m['status_429'])} / "
              f"{fmt(m['status_4xx_other'])} / {fmt(m['status_5xx'])} / {fmt(m['status_network_error'])} |")
     L.append(f"| max VUs | {fmt(res['vus_max'])} |")
     if plan.get("limit_per_min"):
         minutes = (plan.get("main_seconds") or 0) / 60
-        L.append(f"| expected 2xx under the limit | ≈ {fmt(plan['limit_per_min'] * minutes, 0)} "
-                 f"(+ up to one full bucket at start) for {plan['limit_per_min']}/min |")
+        exp_allowed = plan["limit_per_min"] * minutes
+        overshoot = ((m["status_2xx"] - exp_allowed) / exp_allowed) if exp_allowed > 0 else None
+        L.append(f"| expected 2xx under the limit | ≈ {fmt(exp_allowed, 0)} "
+                 f"(actual {fmt(m['status_2xx'])}, overshoot {pct(overshoot)}) for {plan['limit_per_min']}/min |")
+    if plan.get("failover_test") and res["fake"] and res.get("all_http_reqs"):
+        up_total = sum(v["requests"] for v in res["fake"].values())
+        L.append(f"| upstream failover amplification | {fmt(up_total / res['all_http_reqs'], 2)}x ({fmt(up_total)} upstream / {fmt(res['all_http_reqs'])} client) |")
     L.append("")
 
     if res["steps"]:
@@ -432,12 +578,32 @@ def render_rep(res):
             L.append("")
 
     if res["fake"]:
+        has_tokens = any(v.get("total_tokens", 0) > 0 for v in res["fake"].values())
         L.append("## Requests that reached the fake LLM (whole run, warm-up included)")
         L.append("")
-        L.append("| profile | requests | injected errors |")
-        L.append("|---|---|---|")
-        for name, f in sorted(res["fake"].items()):
-            L.append(f"| {name} | {fmt(f['requests'])} | {fmt(f['errors'])} |")
+        if has_tokens:
+            L.append("| profile | requests | succeeded | injected errors | total tokens |")
+            L.append("|---|---|---|---|---|")
+            for name, f in sorted(res["fake"].items()):
+                L.append(f"| {name} | {fmt(f['requests'])} | {fmt(f['succeeded'])} | {fmt(f['errors'])} | {fmt(f['total_tokens'])} |")
+        else:
+            L.append("| profile | requests | injected errors |")
+            L.append("|---|---|---|")
+            for name, f in sorted(res["fake"].items()):
+                L.append(f"| {name} | {fmt(f['requests'])} | {fmt(f['errors'])} |")
+        L.append("")
+
+    usage = res.get("usage") or {}
+    if usage.get("supported"):
+        L.append("## Governance usage-accounting reconciliation (DB vs fake-llm ground truth)")
+        L.append("")
+        L.append("| table | logged rows | expected rows | logged tokens | expected tokens | token loss | log drop warnings |")
+        L.append("|---|---|---|---|---|---|---|")
+        L.append(
+            f"| `{usage['table']}` | {fmt(usage['logged_rows'])} | {fmt(usage['expected_rows'])} | "
+            f"{fmt(usage['logged_total_tokens'])} | {fmt(usage['expected_total_tokens'])} | "
+            f"{pct(usage['accounting_loss_rate'])} | {fmt(usage['log_drop_warnings'])} |"
+        )
         L.append("")
 
     if res["checks"]:
@@ -484,14 +650,60 @@ def med(values):
 
 def figures(res):
     """The flat key figures of one repetition, for medians and comparison."""
-    f = {k: res["main"][k] for k, _ in KEYS}
+    m = res["main"]
+    plan = res["plan"]
+    meta = res["meta"]
+    f = {k: m[k] for k, _ in KEYS}
+    if m.get("p999_ms") is not None:
+        f["p999_ms"] = m["p999_ms"]
     gw = res["containers"].get("gateway", {})
     f["gw_cpu_avg_pct"] = gw.get("cpu_avg_pct")
     f["gw_mem_max_mib"] = gw.get("mem_max_mib")
     stack = res["containers"].get("_stack", {})
     f["stack_cpu_avg_pct"] = stack.get("cpu_avg_pct")
     f["stack_mem_max_mib"] = stack.get("mem_max_mib")
+    if f["achieved_rps"] and f["stack_cpu_avg_pct"] and f["stack_cpu_avg_pct"] > 0:
+        f["rps_per_stack_cpu_pct"] = f["achieved_rps"] / f["stack_cpu_avg_pct"]
+    if f["achieved_rps"] and f["gw_cpu_avg_pct"] and f["gw_cpu_avg_pct"] > 0:
+        f["rps_per_gw_cpu_pct"] = f["achieved_rps"] / f["gw_cpu_avg_pct"]
     f["dropped_iterations"] = res["dropped_iterations"]
+
+    idle_gw = (res.get("idle_containers") or {}).get("gateway", {})
+    idle_stack = (res.get("idle_containers") or {}).get("_stack", {})
+    if idle_gw.get("mem_max_mib") is not None:
+        f["gw_idle_mem_mib"] = idle_gw["mem_max_mib"]
+    if idle_stack.get("mem_max_mib") is not None:
+        f["stack_idle_mem_mib"] = idle_stack["mem_max_mib"]
+    if meta.get("cold_start_ms") is not None:
+        f["cold_start_ms"] = meta["cold_start_ms"]
+    fp = res.get("footprint") or {}
+    if fp.get("gw_image_mib") is not None:
+        f["gw_image_mib"] = fp["gw_image_mib"]
+    if fp.get("stack_image_mib") is not None:
+        f["stack_image_mib"] = fp["stack_image_mib"]
+
+    base = res.get("baseline") or {}
+    if base.get("p50_ms") is not None and f.get("p50_ms") is not None:
+        f["net_p50_ms"] = max(0.0, f["p50_ms"] - base["p50_ms"])
+    if base.get("p99_ms") is not None and f.get("p99_ms") is not None:
+        f["net_p99_ms"] = max(0.0, f["p99_ms"] - base["p99_ms"])
+
+    if plan.get("stream"):
+        for sk in ("stream_ttft_p50_ms", "stream_ttft_p99_ms", "stream_tpot_p50_ms",
+                   "stream_tpot_p99_ms", "stream_delivery_p50_ms", "stream_clumped_responses"):
+            if m.get(sk) is not None:
+                f[sk] = m[sk]
+
+    usage = res.get("usage") or {}
+    if usage.get("supported") and usage.get("accounting_loss_rate") is not None:
+        f["accounting_loss_rate"] = usage["accounting_loss_rate"]
+    if plan.get("limit_per_min"):
+        exp_allowed = plan["limit_per_min"] * ((plan.get("main_seconds") or 60) / 60.0)
+        if exp_allowed > 0:
+            f["quota_overshoot_pct"] = (m["status_2xx"] - exp_allowed) / exp_allowed
+    if plan.get("failover_test") and res["fake"] and res.get("all_http_reqs"):
+        f["upstream_amplification"] = sum(v["requests"] for v in res["fake"].values()) / res["all_http_reqs"]
+
     if res["best_step"]:
         f["best_step_target"] = res["best_step"]["target"]
     for s in res["steps"]:
@@ -513,19 +725,49 @@ def cmd_run(run_dir):
     L.append("Median over repetitions; each repetition ran on a fresh stack. Details per repetition: "
              + ", ".join(f"[{os.path.basename(r['dir'])}]({os.path.basename(r['dir'])}/report.md)" for r in results))
     L.append("")
-    L.append("| rep | " + " | ".join(label for _, label in KEYS) + " | gw CPU avg | gw mem max | dropped | SLO |")
-    L.append("|---" * (len(KEYS) + 5) + "|")
+    L.append("| rep | " + " | ".join(label for _, label in KEYS) + " | gw CPU avg | stack CPU | eff (rps/%) | gw mem max | dropped | SLO |")
+    L.append("|---" * (len(KEYS) + 7) + "|")
     figs = [figures(r) for r in results]
     for r, f in zip(results, figs):
         cells = [pct(f[k]) if k == "error_rate" else fmt(f[k], 2 if "gw_" in k else 1) for k, _ in KEYS]
         L.append(f"| {os.path.basename(r['dir'])} | " + " | ".join(cells)
-                 + f" | {fmt(f['gw_cpu_avg_pct'])}% | {fmt(f['gw_mem_max_mib'])} MiB | {fmt(f['dropped_iterations'])}"
+                 + f" | {fmt(f.get('gw_cpu_avg_pct'))}% | {fmt(f.get('stack_cpu_avg_pct'))}%"
+                 + f" | {fmt(f.get('rps_per_stack_cpu_pct'), 2)} | {fmt(f.get('gw_mem_max_mib'))} MiB | {fmt(f['dropped_iterations'])}"
                  + f" | {'pass' if r['meta'].get('thresholds_passed') else 'miss'} |")
-    medians = {k: med([f.get(k) for f in figs]) for f in figs for k in f}
+    all_keys = sorted({k for f in figs for k in f})
+    medians = {k: med([f.get(k) for f in figs]) for k in all_keys}
     cells = [pct(medians[k]) if k == "error_rate" else fmt(medians[k], 2 if "gw_" in k else 1) for k, _ in KEYS]
     L.append("| **median** | " + " | ".join(f"**{c}**" for c in cells)
-             + f" | **{fmt(medians['gw_cpu_avg_pct'])}%** | **{fmt(medians['gw_mem_max_mib'])} MiB** | {fmt(medians['dropped_iterations'])} | |")
+             + f" | **{fmt(medians.get('gw_cpu_avg_pct'))}%** | **{fmt(medians.get('stack_cpu_avg_pct'))}%**"
+             + f" | **{fmt(medians.get('rps_per_stack_cpu_pct'), 2)}** | **{fmt(medians.get('gw_mem_max_mib'))} MiB** | {fmt(medians['dropped_iterations'])} | |")
     L.append("")
+
+    extra_bullets = []
+    if medians.get("net_p50_ms") is not None:
+        extra_bullets.append(f"Net gateway latency (subtracting scenario 00 rig floor): **Δp50 {fmt(medians['net_p50_ms'], 2)} ms**, **Δp99 {fmt(medians.get('net_p99_ms'), 2)} ms**")
+    if medians.get("stream_ttft_p99_ms") is not None:
+        extra_bullets.append(
+            f"SSE streaming: **TTFT p50 {fmt(medians.get('stream_ttft_p50_ms'))} ms / p99 {fmt(medians['stream_ttft_p99_ms'])} ms**, "
+            f"**TPOT p50 {fmt(medians.get('stream_tpot_p50_ms'), 2)} ms / p99 {fmt(medians.get('stream_tpot_p99_ms'), 2)} ms**, "
+            f"clumped responses **{fmt(medians.get('stream_clumped_responses') or 0)}**"
+        )
+    if medians.get("cold_start_ms") is not None:
+        extra_bullets.append(
+            f"Footprint: cold start **{fmt(medians['cold_start_ms'], 0)} ms**, "
+            f"idle gateway memory **{fmt(medians.get('gw_idle_mem_mib'))} MiB**, "
+            f"stack image **{fmt(medians.get('stack_image_mib'), 0)} MiB**"
+        )
+    if medians.get("accounting_loss_rate") is not None:
+        extra_bullets.append(f"Usage accounting token loss vs fake-llm ground truth: **{pct(medians['accounting_loss_rate'])}**")
+    if medians.get("quota_overshoot_pct") is not None:
+        extra_bullets.append(f"Rate-limit quota overshoot vs configured RPM ceiling: **{pct(medians['quota_overshoot_pct'])}**")
+    if medians.get("upstream_amplification") is not None:
+        extra_bullets.append(f"Failover upstream amplification: **{fmt(medians['upstream_amplification'], 2)}x**")
+    if extra_bullets:
+        for b in extra_bullets:
+            L.append(f"- {b}")
+        L.append("")
+
     if first["steps"]:
         unit = first["plan"].get("unit")
         L.append(f"## Steps (median over repetitions; target in {unit})")
@@ -541,7 +783,7 @@ def cmd_run(run_dir):
         bests = [f.get("best_step_target") for f in figs]
         if first["plan"].get("find_max"):
             L.append(f"Highest level meeting the SLO per repetition: {', '.join(fmt(b) for b in bests)}; "
-                 f"median **{fmt(med(bests))} {unit}**.")
+                     f"median **{fmt(med(bests))} {unit}**.")
         L.append("")
     text = "\n".join(L)
     open(os.path.join(run_dir, "report.md"), "w").write(text + "\n")
@@ -554,7 +796,7 @@ def cmd_run(run_dir):
 # --- compare ------------------------------------------------------------------
 
 # Higher is better for these; lower is better for everything else.
-HIGHER_BETTER = {"achieved_rps", "ok_rps", "best_step_target"}
+HIGHER_BETTER = {"achieved_rps", "ok_rps", "best_step_target", "rps_per_stack_cpu_pct", "rps_per_gw_cpu_pct"}
 
 
 def cmd_compare(a, b):
