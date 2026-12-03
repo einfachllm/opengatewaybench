@@ -42,6 +42,33 @@ services:
           status_code: 200
           message: ok
 
+  # Anthropic Messages clients send /v1/messages. ai-proxy's preserve mode
+  # forwards the body unchanged, so Kong OSS relays the Anthropic shape to an
+  # Anthropic-shaped upstream rather than translating it (Kong AI Gateway 2.x,
+  # which can translate, is Konnect-only).
+  - name: fake-llm-messages
+    host: fake-llm
+    port: 9000
+    protocol: http
+    routes:
+      - name: messages
+        paths:
+          - /v1/messages
+        strip_path: false
+    plugins:
+      - name: jwt
+        config:
+          key_claim_name: iss
+          claims_to_verify:
+            - exp
+      - name: ai-proxy
+        config:
+          route_type: "preserve"
+          model:
+            provider: openai
+            options:
+              upstream_url: http://fake-llm:9000/v1/messages
+
 consumers:
   - username: loadtest
     jwt_secrets:

@@ -25,5 +25,11 @@ scenario 01.**
 **Overhead:** Kong OSS exposes neither `Server-Timing` nor a timing header, so
 the overhead columns stay empty. Compare end-to-end rate and latency only.
 
+**Anthropic Messages:** Kong OSS 3.9 has no client-side Anthropic Messages
+route, so `08-messages-nonstream` goes through a dedicated `/v1/messages`
+route with `ai-proxy` in **preserve** mode. The Anthropic body is relayed
+unchanged to the fake upstream; Kong is not translating it to OpenAI. Kong AI
+Gateway 2.x, which can translate, is Konnect-only.
+
 **Deviations:** measured as plain OSS proxying with `ai-proxy` in preserve
 mode, not as Kong AI Gateway 2.x.

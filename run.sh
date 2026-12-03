@@ -53,6 +53,10 @@ FRESH=1
 WITH_SOAK=0
 REPLICAS="${GATEWAY_REPLICAS:-1}"
 K6_ENV=()
+# The environment actually passed to the current run: the CLI -e values plus
+# the target's hooks. Kept separate so a suite's second scenario does not
+# inherit the first scenario's target env twice.
+RUN_K6_ENV=()
 
 die() { echo "error: $*" >&2; exit 1; }
 log() { echo "==> $*" >&2; }
@@ -363,7 +367,7 @@ container_limits() {
 write_meta() {
   local dir="$1" scenario="$2" rep="$3" exit_code="$4" started="$5" finished="$6"
   container_limits >"$dir/limits.jsonl"
-  { printf '%s\n' "${K6_ENV[@]}"; printf 'GENERATOR=%s\n' "$GENERATOR"; } >"$dir/.params"
+  { printf '%s\n' "${RUN_K6_ENV[@]}"; printf 'GENERATOR=%s\n' "$GENERATOR"; } >"$dir/.params"
   python3 - "$dir/meta.json" <<PY
 import json, os, platform, subprocess, sys
 
@@ -491,6 +495,15 @@ PY
 run_once() {
   local scenario_file="$1" run_dir="$2" rep="$3"
   local dir="$run_dir/r$rep" rel key
+  local -a run_env=("${K6_ENV[@]}")
+  local scenario_name
+  scenario_name="$(basename "$scenario_file")"
+  [[ -n "${TARGET_K6_ENV+x}" ]] && run_env+=("${TARGET_K6_ENV[@]}")
+  # Scenarios that exercise the Anthropic Messages path may need a different
+  # ingress path or provider headers than the OpenAI chat scenario. The hook is
+  # only applied to those runs and is recorded in meta.json like any other -e.
+  [[ "$scenario_name" == *messages* && -n "${TARGET_MESSAGES_K6_ENV+x}" ]] \
+    && run_env+=("${TARGET_MESSAGES_K6_ENV[@]}")
   mkdir -p "$dir"
   rel="${dir#"$RESULTS"/}"
 
@@ -508,7 +521,7 @@ run_once() {
   log "running $scenario_file (repetition $rep, profile $PROFILE, target $TARGET, generator $GENERATOR) -> results/$rel"
   if [[ "$GENERATOR" == native ]]; then
     local -a native_args=(--scenario "$(basename "$scenario_file")" --dir "$dir" --compose "$(compose_string)" --key "$key")
-    for kv in "${K6_ENV[@]}"; do native_args+=(-e "$kv"); done
+    for kv in "${run_env[@]}"; do native_args+=(-e "$kv"); done
     [[ -n "${TARGET_LB_SERVICE:-}" && "$REPLICAS" -gt 1 ]] \
       && native_args+=(-e "GATEWAY_URL=http://${TARGET_LB_SERVICE}:8000")
     set +e
@@ -521,7 +534,7 @@ run_once() {
     # deployment.
     [[ -n "${TARGET_LB_SERVICE:-}" && "$REPLICAS" -gt 1 ]] \
       && k6_args+=(-e "GATEWAY_URL=http://${TARGET_LB_SERVICE}:8000")
-    for kv in "${K6_ENV[@]}"; do k6_args+=(-e "$kv"); done
+    for kv in "${run_env[@]}"; do k6_args+=(-e "$kv"); done
     [[ "$MONITORING" == 1 ]] && k6_args+=(-o experimental-prometheus-rw)
     k6_args+=("/scenarios/$scenario_file")
     set +e
@@ -536,6 +549,7 @@ run_once() {
   curl -fsS "http://127.0.0.1:$FAKE_PORT/stats" >"$dir/fake-stats-after.json" || true
   snapshot_metrics "$dir/metrics-after.prom"
   compose logs --no-color --since "$started" gateway >"$dir/gateway.log" 2>&1 || true
+  RUN_K6_ENV=("${run_env[@]}")
   write_meta "$dir" "$scenario_file" "$rep" "$code" "$started" "$finished"
 
   # 99 = thresholds crossed (an SLO miss: a result, not a failure of the rig).
@@ -549,7 +563,6 @@ run_once() {
 run_scenario() {
   local name="$1" scenario_file run_id run_dir rep
   scenario_file="$(resolve_scenario "$name")"
-  if [[ -n "${TARGET_K6_ENV:-}" ]]; then K6_ENV+=("$TARGET_K6_ENV"); fi
   run_id="$(date -u +%Y%m%dT%H%M%SZ)_${scenario_file%.js}_${TARGET}_${PROFILE}"
   ((REPLICAS > 1)) && run_id+="_x${REPLICAS}"
   run_dir="$RESULTS/$PROFILE/$TARGET/$run_id"

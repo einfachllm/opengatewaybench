@@ -27,4 +27,11 @@ relay, not a policy.
 `setup_token` and an admin account exist), and there is no overhead header, so
 no timing column is recorded. Compare end-to-end rate and latency only.
 
+**Anthropic Messages:** Bifrost v2.7.0 exposes Anthropic passthrough at
+`/anthropic_passthrough/v1/messages` (the newer `/anthropic/v1/messages` path
+is not in this image). The config declares a second provider, `anthropic`,
+pointing at the same fake upstream, and a second virtual key pinned to it;
+`08-messages-nonstream` uses that key and path. Bifrost relays the Anthropic
+body unchanged, so this is pass-through rather than translation.
+
 **Deviations:** request logging disabled for the throughput run.

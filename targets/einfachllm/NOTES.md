@@ -19,3 +19,7 @@ a relay run must measure the relay, not a limit.
 **Overhead:** `Server-Timing: gateway` (arrival until the upstream request is
 sent) and `upstream` (time to first byte) are exposed; only this target's
 reports carry those columns.
+
+**Anthropic Messages:** the gateway serves `/v1/messages` natively and
+translates it to the configured OpenAI upstream; `08-messages-nonstream`
+measures that path separately from OpenAI chat.

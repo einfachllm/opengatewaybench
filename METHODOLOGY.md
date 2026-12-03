@@ -7,10 +7,13 @@ switched off, a retry hidden in a timeout, one lucky repetition.
 ## What is measured
 
 `01-chat-nonstream` sends non-streamed chat completions at a constant arrival
-rate (default 200 req/s, 30 s warm-up excluded, 120 s measured). The client is
-k6, the upstream is `fake-llm` — a deterministic, OpenAI-compatible server whose
-model names select a timing profile (`fake-fast` answers in ~0 ms, so the
-number is the gateway, not the provider).
+rate (default 200 req/s, 30 s warm-up excluded, 120 s measured). `08-messages-nonstream`
+sends the same load in the Anthropic Messages format to each gateway's Anthropic
+ingress, so the two scenarios are separate measurements: a gateway's Anthropic
+path may translate to an OpenAI upstream or pass the request through. The client
+is k6, the upstream is `fake-llm` — a deterministic server that speaks both
+shapes and whose model names select a timing profile (`fake-fast` answers in
+~0 ms, so the number is the gateway, not the provider).
 
 Constant arrival rate, not constant VUs: if the gateway slows down, that shows
 up as latency and dropped iterations instead of quietly lowering the load.
@@ -78,6 +81,8 @@ Create `targets/<name>/` with:
   the functions `target_build` (pull the image), `target_mint_key` (create a
   key and print its secret), `target_version` (one line for `meta.json`), and
   `target_pre_up` if the database needs a step before the gateway starts;
+  optional `TARGET_K6_ENV` for provider headers the client must send, and
+  `TARGET_MESSAGES_K6_ENV` for an Anthropic ingress on a different path;
 - the config that maps the rig's model names (`fake-fast`, `fake-realistic`,
   `fake-slow`, `fake-limited`, `fake-failover`) onto `fake-llm`;
 - `NOTES.md`: what the target is, which controls it enforces, what is not
@@ -87,8 +92,12 @@ Then `./run.sh build -t <name>` and `./run.sh run 01 -p small -t <name>`.
 
 ## Known limits of v0.1
 
-- One scenario, non-streamed only; streaming, capacity (ramp), concurrency,
-  spike and failover scenarios follow.
+- Two scenarios, non-streamed only: OpenAI chat completions and Anthropic
+  Messages. Streaming, capacity (ramp), concurrency, spike and failover
+  scenarios follow.
+- Anthropic Messages uses each target's own ingress (some translate to the
+  OpenAI upstream, some pass the Anthropic body through); the target's
+  `NOTES.md` says which, so the two scenarios are not interchangeable.
 - One fixed upstream and prompt size; no real provider latency, tokenizer or
   rate limits.
 - One host; no TLS, ingress or multi-node network path.

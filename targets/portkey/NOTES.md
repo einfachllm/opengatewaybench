@@ -25,5 +25,10 @@ they are recorded as not available or not verified in an OSS self-host.
 **Overhead:** no timing header is exposed, so the overhead columns stay empty.
 Compare end-to-end rate and latency only.
 
+**Anthropic Messages:** Portkey serves `/v1/messages` with the `anthropic`
+provider and forwards the Anthropic body to the client-supplied custom host;
+`08-messages-nonstream` sends those provider headers, while the chat scenario
+keeps `openai`. The OSS build is a pass-through here, not a format translator.
+
 **Deviations:** measured as a pure OSS self-hosted instance without inbound
 auth, with provider and upstream supplied by client headers.

@@ -22,6 +22,13 @@ TARGET_METRICS_PATH=""
 TARGET_STAT_SERVICES="gateway fake-llm"
 TARGET_MEM_VAR=BIFROST_MEM
 TARGET_MEM_DEFAULT=512m
+# Bifrost exposes Anthropic's native Messages API under /anthropic, not
+# /v1/messages (which is 405 for POST). The gateway converts it to the OpenAI
+# provider configured for the rig.
+TARGET_MESSAGES_K6_ENV=(
+  'MESSAGES_PATH=/anthropic_passthrough/v1/messages'
+  'MESSAGES_EXTRA_HEADERS={"Authorization":"Bearer sk-bf-anthropic-0123456789","x-bf-vk":"sk-bf-anthropic-0123456789","x-api-key":"sk-bf-anthropic-0123456789"}'
+)
 
 target_build() {
   # Pinned by digest in compose.yaml; nothing to compile locally.
