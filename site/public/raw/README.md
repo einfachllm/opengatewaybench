@@ -20,9 +20,15 @@ Each run directory is exactly the layout the harness produces:
 
 ## Published runs
 
-- `20261201T163553Z_01-chat-nonstream_bifrost_small` — bifrost, small profile, 3 repetitions, 2026-12-01
-- `20261201T161408Z_01-chat-nonstream_einfachllm_small` — einfachllm, small profile, 3 repetitions, 2026-12-01
-- `20261201T162658Z_01-chat-nonstream_kong_small` — kong, small profile, 3 repetitions, 2026-12-01
-- `20261201T170439Z_01-chat-nonstream_litellm_small` — litellm, small profile, 3 repetitions, 2026-12-01
-- `20261201T164602Z_01-chat-nonstream_new-api_small` — new-api, small profile, 3 repetitions, 2026-12-01
-- `20261201T165437Z_01-chat-nonstream_portkey_small` — portkey, small profile, 3 repetitions, 2026-12-01
+- `20261203T083021Z_01-chat-nonstream_einfachllm_small` — einfachllm, small profile, 3 repetitions, 2026-12-03
+- `20261203T083953Z_01-chat-nonstream_litellm_small` — litellm, small profile, 3 repetitions, 2026-12-03
+- `20261203T085308Z_01-chat-nonstream_bifrost_small` — bifrost, small profile, 3 repetitions, 2026-12-03
+- `20261203T090327Z_01-chat-nonstream_kong_small` — kong, small profile, 3 repetitions, 2026-12-03
+- `20261203T091222Z_01-chat-nonstream_new-api_small` — new-api, small profile, 3 repetitions, 2026-12-03
+- `20261203T092058Z_01-chat-nonstream_portkey_small` — portkey, small profile, 3 repetitions, 2026-12-03
+- `20261203T092942Z_08-messages-nonstream_einfachllm_small` — einfachllm, small profile, 3 repetitions, 2026-12-03
+- `20261203T093924Z_08-messages-nonstream_litellm_small` — litellm, small profile, 3 repetitions, 2026-12-03
+- `20261203T095246Z_08-messages-nonstream_bifrost_small` — bifrost, small profile, 3 repetitions, 2026-12-03
+- `20261203T100306Z_08-messages-nonstream_kong_small` — kong, small profile, 3 repetitions, 2026-12-03
+- `20261203T101200Z_08-messages-nonstream_new-api_small` — new-api, small profile, 3 repetitions, 2026-12-03
+- `20261203T102036Z_08-messages-nonstream_portkey_small` — portkey, small profile, 3 repetitions, 2026-12-03
