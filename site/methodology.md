@@ -13,6 +13,10 @@ published cross-target runs today (`measured`); the remaining scenarios are
 implemented in the harness and marked `ready` until cross-target runs are
 published.
 
+`13` is closed loop: the load is a number of streams held open, not a request
+rate, so its figures use streams as the unit and are not plotted against the
+`req/s` scenarios.
+
 | id | test | what the client sends | load | streaming | status |
 |---|---|---|---|---|---|
 | `00` | Rig baseline | Direct to `fake-llm` (no gateway) | constant 200 req/s, 30 s warm-up + 120 s measured | configurable | floor |
@@ -28,6 +32,7 @@ published.
 | `10` | OpenAI Responses | OpenAI `POST /v1/responses` | same load shape as `01` | no | ready |
 | `11` | Responses SSE stream | OpenAI `POST /v1/responses` | same load shape as `02` | yes (SSE) | ready |
 | `12` | Chaos & failover | `fake-failover` (seeded 10% HTTP 503 → `fake-fast`), brownout & stream drops | constant 100 req/s, 20 s warm-up + 120 s measured | configurable | ready |
+| `13` | Streamed concurrency | OpenAI `POST /v1/chat/completions` | closed loop: 10 → 100 open streams, 10 s ramp + 30 s hold/step (`fake-realistic`) | yes (SSE) | ready |
 
 ## Capability tiers (`governance` vs `relay`)
 

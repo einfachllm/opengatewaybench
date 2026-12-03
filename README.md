@@ -9,7 +9,7 @@ applied, and every report is generated from raw k6 output that is stored next
 to it. The rules that keep a comparison honest are in
 [`METHODOLOGY.md`](METHODOLOGY.md).
 
-**Status:** Six configured targets (`einfachllm`, `litellm`, `bifrost`, `kong`, `new-api`, `portkey`) and 13 scenarios (`00` rig baseline through `12` chaos/failover) covering OpenAI Chat Completions, Anthropic Messages, and OpenAI Responses APIs (both non-streaming and SSE streaming), stepped capacity sweeps (`03`), 64 KiB + 24-tool agentic payloads (`04`), 1h endurance soak (`05`), 200-key Zipf multi-tenancy with DB token reconciliation (`06`), and rate-limit accuracy (`07`). Published cross-target datasets currently cover `01-chat-nonstream` and `08-messages-nonstream` on `small`.
+**Status:** Seven configured targets (`einfachllm`, `litellm`, `bifrost`, `kong`, `new-api`, `portkey`, `gomodel`) and 14 scenarios (`00` rig baseline through `13` streamed concurrency) covering OpenAI Chat Completions, Anthropic Messages, and OpenAI Responses APIs (both non-streaming and SSE streaming), stepped capacity sweeps (`03`), 64 KiB + 24-tool agentic payloads (`04`), 1h endurance soak (`05`), 200-key Zipf multi-tenancy with DB token reconciliation (`06`), rate-limit accuracy (`07`), and a closed-loop streamed-concurrency sweep (`13`, 10 → 100 open streams). Published cross-target datasets currently cover `01-chat-nonstream` and `08-messages-nonstream` on `small`.
 
 ## Quick start
 
@@ -49,6 +49,7 @@ and one directory per repetition. Use `./run.sh compare A B` for an A/B diff.
 | `kong` | `kong@sha256:e9b87ddd0e60…` (3.9.5 OSS) | static HS256 JWT | `KONG_MEM` (`1g`) |
 | `new-api` | `calciumion/new-api@sha256:3015ce453f9a…` (v1.0.0-rc.52) | Admin API seed | `NEWAPI_MEM` (`1g`) |
 | `portkey` | `portkeyai/gateway@sha256:97f094d9…` (v1.15.2 OSS) | none (no inbound auth in OSS) | `PORTKEY_MEM` (`512m`) |
+| `gomodel` | `enterpilot/gomodel@sha256:4ba44c41…` (v0.2.9) | `POST /admin/auth-keys` | profile (`512m`) |
 
 Every target carries its own memory default because a runtime that does not fit
 the `small` profile's 512 MiB relay budget would be measured as an OOM kill

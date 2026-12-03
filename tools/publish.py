@@ -63,6 +63,7 @@ DEFAULT_TIER = {
     "bifrost": "relay",
     "kong": "relay",
     "portkey": "relay",
+    "gomodel": "relay",
 }
 
 DATASET_NOTE = (
@@ -167,6 +168,17 @@ def run_record(run_dir):
     profile_values = first.get("profile_values") or {}
     gw = gateway_container(first)
 
+    # The offered load is a request rate for the constant/stepped rate
+    # scenarios and a stream count for the closed-loop concurrency scenario.
+    # The site must not read "achieved req/s" against a VU target, so the unit
+    # travels with the record.
+    plan = (load_json(os.path.join(reps[0], "summary.json"), {}) or {}).get("loadtest_plan") or {}
+    steps = plan.get("steps") or []
+    load_unit = plan.get("unit") or "req/s"
+    load_target = plan.get("target") if plan.get("kind") == "constant" else None
+    if load_unit == "VUs" and steps:
+        load_target = (steps[-1] or {}).get("target")
+
     enriched_reps = [_with_derived(fig) for fig in (figures.get("repetitions") or [])]
     enriched_med = _with_derived(figures.get("median") or {})
     # Recompute median for backfilled derived keys (such as rps_per_stack_cpu_pct
@@ -232,6 +244,8 @@ def run_record(run_dir):
         },
         "profile_values": profile_values,
         "params": first.get("params") or {},
+        "load_unit": load_unit,
+        "load_target": load_target,
         "median": median,
         "spread": spread,
         "per_repetition": rep_values,
@@ -272,6 +286,8 @@ def overhead_source(target):
         return "not available (Portkey OSS exposes no timing header)"
     if target == "bifrost":
         return "not available (Bifrost OSS exposes no timing header)"
+    if target == "gomodel":
+        return "not available (GoModel exposes Prometheus metrics, no timing header)"
     return "Server-Timing: gateway (arrival until the upstream request is sent)"
 
 

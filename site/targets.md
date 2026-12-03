@@ -32,6 +32,12 @@ The gateways in this benchmark, as measured.
     </div>
     <p>{{ t.one_liner }}</p>
     <div class="ogb-gw-meta">{{ t.language }}<template v-if="t.license"> · {{ t.license }}</template></div>
+    <div class="ogb-gw-meta" v-if="t.capabilities?.prompt_retention">
+      Prompt retention:
+      <span :class="t.capabilities.prompt_retention === 'available' ? 'ogb-ret-on' : 'ogb-ret-off'">
+        {{ t.capabilities.prompt_retention === 'available' ? 'on (30 days)' : 'not available' }}
+      </span>
+    </div>
   </a>
 </div>
 
@@ -80,5 +86,12 @@ The gateways in this benchmark, as measured.
   margin-top: auto;
   font-size: 12px;
   color: var(--ogb-text-faint);
+}
+.ogb-ret-on {
+  color: var(--ogb-good);
+  font-weight: 600;
+}
+.ogb-ret-off {
+  color: var(--ogb-text-dim);
 }
 </style>

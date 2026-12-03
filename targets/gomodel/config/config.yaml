@@ -1,0 +1,33 @@
+# GoModel config for the load-test rig. One OpenAI-compatible provider points
+# at the deterministic fake LLM; the fake selects its timing profile by the
+# upstream model name, so each rig model is allowlisted with its own id.
+#
+# configured_provider_models_mode "allowlist" means only the models listed
+# here are routable, and no upstream /models call is needed to expose them.
+server:
+  port: "8000"
+
+models:
+  configured_provider_models_mode: "allowlist"
+
+providers:
+  fake:
+    type: openai
+    base_url: "http://fake-llm:9000/v1"
+    api_key: "sk-fake-upstream-not-secret"
+    models:
+      - id: fake-fast
+      - id: fake-realistic
+      - id: fake-slow
+      - id: fake-flaky
+      - id: fake-limited
+      - id: fake-failover
+
+# Request logging with prompt/response content, retained 30 days, matching the
+# window the other targets use. (GoModel defaults log_bodies on; set
+# explicitly so the retention window is recorded here.)
+logging:
+  enabled: true
+  log_bodies: true
+  log_headers: true
+  retention_days: 30

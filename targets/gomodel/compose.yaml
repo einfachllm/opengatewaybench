@@ -1,0 +1,54 @@
+# Target "gomodel": ENTERPILOT/GoModel, pinned by digest.
+#
+# A single Go binary (distroless, nonroot) with an embedded dashboard. The
+# image runs from /app as an unprivileged user, so its state (SQLite config,
+# auth keys, request logs) lives under /app/data, which must be writable: a
+# named volume is mounted there. config/config.yaml seeds one OpenAI-compatible
+# provider pointed at the rig's fake LLM; every rig model name is allowlisted so
+# the smoke check and the scenarios resolve it.
+#
+# Metrics need METRICS_ENABLED=true (off by default); the distroless image has
+# no shell, so the healthcheck calls the binary's own --health probe.
+services:
+  gateway:
+    image: enterpilot/gomodel@sha256:4ba44c41dc55d44afbae68cac1108e5217f011d0ac1bdcda28189346a7122541
+    environment:
+      PORT: "8000"
+      APP_HOST: 0.0.0.0
+      # The rig's master key; GoModel calls the same variable GOMODEL_MASTER_KEY.
+      GOMODEL_MASTER_KEY: ${EINFACHLLM_MASTER_KEY:-loadtest-master-key-0123456789abcdef}
+      # Hermetic: no update check, no remote model-catalog download.
+      GOMODEL_OFFLINE: "true"
+      # Prometheus text at /metrics, no auth (the port binds to loopback only).
+      METRICS_ENABLED: "true"
+      METRICS_REQUIRE_AUTH: "false"
+      # Request logging + prompt retention (GoModel defaults both on). Content
+      # is stored because the goal is parity with the other targets; retention
+      # is 30 days (config.yaml logging.retention_days).
+      LOG_LEVEL: warn
+      LOG_FORMAT: text
+    cpuset: "${GATEWAY_CPUSET:?}"
+    cpus: ${GATEWAY_CPUS:?}
+    mem_limit: ${GOMODEL_MEM:-512m}
+    memswap_limit: ${GOMODEL_MEM:-512m}
+    ulimits:
+      nofile:
+        soft: ${CONTAINER_NOFILE:-65536}
+        hard: ${CONTAINER_NOFILE:-65536}
+    depends_on:
+      fake-llm:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${GATEWAY_PORT:-8000}:8000"
+    volumes:
+      - ./targets/gomodel/config:/app/config:ro
+      - gomodel-data:/app/data
+    healthcheck:
+      test: ["CMD", "/gomodel", "--health"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+
+volumes:
+  gomodel-data:
