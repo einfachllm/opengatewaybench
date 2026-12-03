@@ -325,6 +325,10 @@ def overhead_source(meta):
         return "no overhead header exposed by Kong OSS (columns stay empty)"
     if target == "new-api":
         return "no overhead header exposed by New API (columns stay empty)"
+    if target == "bifrost":
+        return "no overhead header exposed by Bifrost OSS (columns stay empty)"
+    if target == "portkey":
+        return "no overhead header exposed by Portkey OSS (columns stay empty)"
     return "Server-Timing: arrival until the upstream request is sent"
 
 

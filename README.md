@@ -48,9 +48,9 @@ raw k6 summary, `meta.json`, container stats and the gateway log. Use
 
 Every target carries its own memory default because a runtime that does not fit
 the `small` profile's 512 MiB relay budget would be measured as an OOM kill
-rather than as a gateway. `meta.json` records the limits Docker actually
-applied, and the profile's memory pre-check counts the profile value; read the
-applied values when comparing.
+rather than as a gateway. `./run.sh check` validates the target's actual cap
+(`TARGET_MEM_VAR`) against host RAM, and `meta.json` records the limits Docker
+applied; read the applied values when comparing.
 
 Each target's directory also carries a `NOTES.md` describing what it is, which
 controls its build enforces, what is not available, and any deviation from its

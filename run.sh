@@ -177,6 +177,25 @@ check() {
   if awk -v r="$REPLICAS" -v c="$GATEWAY_CPUS" -v n="$gw_cores" 'BEGIN { exit !(r * c > n) }'; then
     log "warning: ${REPLICAS} replica(s) x ${GATEWAY_CPUS} CPU exceed the ${gw_cores} core(s) in GATEWAY_CPUSET; the replicas share cores and get throttled"
   fi
+  for svc in GATEWAY K6; do
+    var="${svc}_CPUSET"
+    local freqs=() cpu fpath fval
+    for cpu in $(expand_cpuset "${!var}"); do
+      fpath="/sys/devices/system/cpu/cpu${cpu}/cpufreq/cpuinfo_max_freq"
+      if [[ -r "$fpath" ]]; then
+        fval="$(<"$fpath")"
+        [[ "$fval" =~ ^[0-9]+$ ]] && freqs+=("$((fval / 1000))")
+      fi
+    done
+    if ((${#freqs[@]} > 1)); then
+      local fmin fmax
+      fmin="$(printf '%s\n' "${freqs[@]}" | sort -n | head -n 1)"
+      fmax="$(printf '%s\n' "${freqs[@]}" | sort -n | tail -n 1)"
+      if ((fmin != fmax)); then
+        log "warning: $var=${!var} mixes asymmetric CPU cores (${fmin} MHz .. ${fmax} MHz); use a *-big profile on big.LITTLE hosts to keep cores homogeneous"
+      fi
+    fi
+  done
 
   # Memory: the sum of all hard caps must fit, with headroom for the host.
   # Docker accepts decimal caps ("1.5g"), so the parse has to as well: bash

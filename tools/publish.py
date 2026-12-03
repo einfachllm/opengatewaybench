@@ -134,25 +134,29 @@ def run_record(run_dir):
             spread[key] = {"min": min(vals), "max": max(vals), "n": len(vals)}
 
     started = first.get("started_utc") or ""
+    finished = metas[-1].get("finished_utc") or first.get("finished_utc") or ""
     # An SLO claim belongs to the whole run, not its first repetition: one
     # passing repetition must not hide a miss in r2/r3.
     slo_passed = all(bool(m.get("thresholds_passed")) for m in metas)
     exit_codes = [m.get("k6_exit_code") for m in metas]
     k6_exit_code = next((c for c in exit_codes if c not in (0, None)), 0)
-    return {
+    scenario_name = first.get("scenario") or ""
+    target_name = first.get("target") or ""
+    mode = ingress_mode(target_name, scenario_name)
+    rec = {
         "run": os.path.basename(run_dir),
-        "scenario": first.get("scenario") or "",
+        "scenario": scenario_name,
         "profile": first.get("profile") or "",
-        "target": first.get("target") or "",
+        "target": target_name,
         "target_provenance": target_provenance(first),
         "repetitions": len(reps),
         "started_utc": started,
-        "finished_utc": first.get("finished_utc") or "",
+        "finished_utc": finished,
         "slo_passed": slo_passed,
         "k6_exit_code": k6_exit_code,
         "k6_exit_codes": exit_codes,
         "harness": {"commit": git.get("commit") or "", "branch": git.get("branch") or "",
-                    "dirty": bool(git.get("dirty"))},
+                    "dirty": any(bool((m.get("git") or {}).get("dirty")) for m in metas)},
         "host": {
             "hostname": host.get("hostname") or "",
             "cpu_model": host.get("cpu_model") or "",
@@ -172,9 +176,32 @@ def run_record(run_dir):
         "median": median,
         "spread": spread,
         "per_repetition": rep_values,
-        "overhead_source": overhead_source(first.get("target") or ""),
-        "methodology_note": methodology_note(first),
+        "overhead_source": overhead_source(target_name),
+        "methodology_note": methodology_note(metas),
     }
+    if mode is not None:
+        rec["ingress_mode"] = mode
+    return rec
+
+
+# On Anthropic Messages scenarios, some gateways translate `/v1/messages` to the
+# OpenAI `/chat/completions` upstream while others relay the Anthropic body
+# unchanged (see each target's NOTES.md). Record which path ran so the table can
+# label rows directly instead of leaving the distinction in prose alone.
+MESSAGES_MODE = {
+    "einfachllm": "translated",
+    "litellm": "translated",
+    "new-api": "translated",
+    "bifrost": "passthrough",
+    "kong": "passthrough",
+    "portkey": "passthrough",
+}
+
+
+def ingress_mode(target, scenario):
+    if "messages" not in (scenario or ""):
+        return None
+    return MESSAGES_MODE.get(target)
 
 
 def overhead_source(target):
@@ -186,22 +213,23 @@ def overhead_source(target):
         return "not available (New API exposes no timing header)"
     if target == "portkey":
         return "not available (Portkey OSS exposes no timing header)"
+    if target == "bifrost":
+        return "not available (Bifrost OSS exposes no timing header)"
     return "Server-Timing: gateway (arrival until the upstream request is sent)"
 
 
-def methodology_note(meta):
+def methodology_note(metas):
     notes = []
-    prov = target_provenance(meta)
-    if prov["built_from_source"]:
+    if any(target_provenance(m)["built_from_source"] for m in metas):
         notes.append(
             "This run measured a build from source, not a published image pinned "
             "by digest. Keep it as a reference, but it is not comparable across "
             "targets under METHODOLOGY.md."
         )
-    if (meta.get("git") or {}).get("dirty"):
+    if any((m.get("git") or {}).get("dirty") for m in metas):
         notes.append("The harness tree was dirty; the recorded commit does not "
                      "describe the exact code that ran.")
-    if (meta.get("repetitions") or meta.get("repetition")) and (meta.get("k6_exit_code") == 99):
+    if any(m.get("k6_exit_code") == 99 for m in metas):
         notes.append("k6 thresholds were crossed (exit 99): an SLO miss, which is "
                      "a result, not a failed run.")
     return notes

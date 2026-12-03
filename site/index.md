@@ -10,7 +10,7 @@ import { scenarioName } from './.vitepress/theme/lib'
 const cell = cells[0] || null
 const data = cell ? datasetFor(cell.scenario, cell.profile) : null
 // The home page shows the headline columns only; the full table is on /results.
-const HEADLINE = ['achieved_rps', 'p50_ms', 'p99_ms', 'error_rate', 'gw_mem_max_mib']
+const HEADLINE = ['achieved_rps', 'p50_ms', 'p99_ms', 'error_rate', 'stack_cpu_avg_pct', 'stack_mem_max_mib']
 const headline = metrics.filter((m) => HEADLINE.includes(m.key))
 </script>
 
