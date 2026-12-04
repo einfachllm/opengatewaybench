@@ -22,7 +22,7 @@
 TARGET_HEALTH_PATH=/health
 TARGET_START_TIMEOUT=180
 TARGET_METRICS_PATH=/metrics
-TARGET_TIER=relay
+TARGET_TIER=governance
 TARGET_STAT_SERVICES="gateway fake-llm"
 
 target_build() {
