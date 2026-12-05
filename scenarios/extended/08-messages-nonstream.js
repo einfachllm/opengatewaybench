@@ -23,7 +23,7 @@ import {
   mergeThresholds, reportThresholds, sloThresholds, summary, TREND_STATS,
   gatewayOverhead, upstreamTtfb, status2xx, status429, status4xx, status5xx,
   statusNet, headerValue,
-} from './lib/common.js';
+} from '../lib/common.js';
 
 const RATE = envInt('RATE', 200);
 const DURATION = envInt('DURATION', 120);

@@ -11,15 +11,24 @@ TARGET_HEALTH_PATH=/health
 TARGET_START_TIMEOUT=120
 TARGET_METRICS_PATH=/metrics
 TARGET_TIER=governance
-# Replica setup: nginx LB + Redis.
-TARGET_LB_SERVICE=gateway-lb
-# k6 is sampled too: if the generator cores saturate, the achieved rate
-# stops following the target and the gateway is no longer what is measured.
-TARGET_STAT_SERVICES="gateway postgres fake-llm redis gateway-lb k6"
+TARGET_SUPPORTED_MODES="governance"
+# Single-replica runs expose port 8000 directly (parity with every other
+# target: no extra nginx hop or extra core). Multi-replica runs add gateway-lb.
+if ((${REPLICAS:-1} > 1)); then
+  TARGET_LB_SERVICE=gateway-lb
+  TARGET_STAT_SERVICES="gateway postgres fake-llm redis gateway-lb k6"
+else
+  TARGET_LB_SERVICE=""
+  TARGET_STAT_SERVICES="gateway postgres fake-llm redis k6"
+fi
 
 target_build() {
   # Pinned by digest in compose.yaml; nothing to compile locally.
-  compose pull gateway redis gateway-lb
+  if ((${REPLICAS:-1} > 1)); then
+    compose pull gateway redis gateway-lb
+  else
+    compose pull gateway redis
+  fi
 }
 
 # Called by run.sh after Postgres is up and before the replicas start: seed the

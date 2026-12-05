@@ -9,7 +9,7 @@ applied, and every report is generated from raw k6 output that is stored next
 to it. The rules that keep a comparison honest are in
 [`METHODOLOGY.md`](METHODOLOGY.md).
 
-**Status:** Seven configured targets (`einfachllm`, `litellm`, `bifrost`, `kong`, `new-api`, `portkey`, `gomodel`) and 14 scenarios (`00` rig baseline through `13` streamed concurrency) covering OpenAI Chat Completions, Anthropic Messages, and OpenAI Responses APIs (both non-streaming and SSE streaming), stepped capacity sweeps (`03`), 64 KiB + 24-tool agentic payloads (`04`), 1h endurance soak (`05`), 200-key Zipf multi-tenancy with DB token reconciliation (`06`), rate-limit accuracy (`07`), and a closed-loop streamed-concurrency sweep (`13`, 10 → 100 open streams). Published cross-target datasets currently cover `01-chat-nonstream` and `08-messages-nonstream` on `small`.
+**Status:** Seven configured targets (`einfachllm`, `litellm`, `bifrost`, `kong`, `new-api`, `portkey`, `gomodel`), **5 core scenarios** (`00` rig baseline, `01` chat non-stream, `02` chat SSE stream, `03` capacity ramp, `04` 64 KiB + 24-tool agentic payloads), and **9 extended scenarios** (`scenarios/extended/05..13`: soak, multi-tenant DB audit, rate limits, Anthropic Messages, OpenAI Responses, chaos failover, and streamed concurrency). Campaigns enforce strict **`relay`** (zero per-request DB writes) or **`governance`** (Postgres usage metadata, no prompt-body logging) tiers.
 
 ## Quick start
 
@@ -23,10 +23,11 @@ cd opengatewaybench
 ./run.sh check  -p small -t einfachllm     # verify host, cores, and memory caps
 ./run.sh build  -t einfachllm              # pull pinned target image, build fake-llm
 
-# Run an interleaved, randomized 3-round multi-target campaign with Scenario 00 floor:
-./run.sh campaign 01 02 08 -p small --repeat 3 --with-baseline
+# Run strict interleaved, randomized 3-round campaigns with Scenario 00 floor:
+./run.sh campaign 01 02 03 -m relay      -p small --repeat 3 --with-baseline
+./run.sh campaign 01 02 03 -m governance -p small --repeat 3 --with-baseline
 
-# Or run individual scenarios / capability tiers (--mode relay vs --mode governance):
+# Or run individual core / extended scenarios:
 ./run.sh run 01 -p small -t litellm --mode relay --repeat 3
 ./run.sh run 03 -p small -t einfachllm -g native
 ./run.sh run 06 -p small -t einfachllm --repeat 3

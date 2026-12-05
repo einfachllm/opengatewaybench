@@ -12,10 +12,10 @@
 #                [--monitoring] [--replicas N] [--no-fresh] [-g k6|native] [-e KEY=VALUE ...]
 #                                                one scenario, N repetitions
 #   ./run.sh suite [-p PROFILE] [-t TARGET] [-m relay|governance] [--repeat N]
-#                [--monitoring] [--replicas N] [--with-soak] [--with-baseline]
-#   ./run.sh campaign [SCENARIO ...] [-p PROFILE] [-t "t1 t2 ..."] [-m relay|governance]
+#                [--monitoring] [--replicas N] [--with-extended] [--with-soak] [--with-baseline]
+#   ./run.sh campaign [SCENARIO ...] -m relay|governance [-p PROFILE] [-t "t1 t2 ..."]
 #                [--repeat N] [--with-baseline] [-g k6|native] [-e KEY=VALUE ...]
-#                                                interleaved randomized multi-target trials
+#                                                interleaved randomized multi-target trials (strict tier)
 #   ./run.sh report  RESULT_DIR                  re-render a run's report
 #   ./run.sh compare RESULT_DIR_A RESULT_DIR_B   A (baseline) vs B (candidate)
 #   ./run.sh index                               rewrite results/README.md
@@ -25,7 +25,7 @@
 #                                                (results/ when no dir is given)
 #
 # A run lands in results/<PROFILE>/<TARGET>/<UTC time>_<scenario>_<target>_<profile>/.
-# SCENARIO is a file name prefix under scenarios/ ("00", "01", "03-ramp", …).
+# SCENARIO is a file name prefix under scenarios/ or scenarios/extended/ ("00", "01", "08", …).
 # PROFILE is a name under profiles/ (small, medium, large, x3-2c-big, …) or a path to an
 # .env file; default "small".
 # TARGET is the system under test, a directory under targets/ (einfachllm);
@@ -59,6 +59,7 @@ REPEAT=1
 MONITORING=0
 FRESH=1
 WITH_SOAK=0
+WITH_EXTENDED=0
 WITH_BASELINE=0
 REPLICAS="${GATEWAY_REPLICAS:-1}"
 LAST_COLD_START_MS="null"
@@ -108,9 +109,17 @@ resolve_profile() {
 
 reset_target_hooks() {
   unset TARGET_HEALTH_PATH TARGET_START_TIMEOUT TARGET_METRICS_PATH TARGET_LB_SERVICE
-  unset TARGET_STAT_SERVICES TARGET_MEM_VAR TARGET_MEM_DEFAULT TARGET_TIER
+  unset TARGET_STAT_SERVICES TARGET_MEM_VAR TARGET_MEM_DEFAULT TARGET_TIER TARGET_SUPPORTED_MODES
   unset TARGET_K6_ENV TARGET_MESSAGES_K6_ENV TARGET_RESPONSES_K6_ENV TARGET_SMOKE_HEADERS
   unset -f target_build target_pre_up target_mint_key target_mint_keys target_query_usage target_version 2>/dev/null || true
+}
+
+target_supports_mode() {
+  local want="$1" supported="${TARGET_SUPPORTED_MODES:-${TARGET_TIER:-}}" m
+  for m in $supported; do
+    [[ "$m" == "$want" ]] && return 0
+  done
+  return 1
 }
 
 # The target's hooks (targets/<name>/target.sh): health path, start timeout,
@@ -123,6 +132,7 @@ resolve_target() {
     TARGET_START_TIMEOUT=60
     TARGET_METRICS_PATH=""
     TARGET_TIER=baseline
+    TARGET_SUPPORTED_MODES="baseline"
     TARGET_STAT_SERVICES="fake-llm k6"
     target_build() { compose build fake-llm; }
     target_mint_key() { echo "baseline-no-gateway"; }
@@ -135,29 +145,41 @@ resolve_target() {
   export GATEWAY_MODE
   # shellcheck disable=SC1090
   source "$HERE/targets/$TARGET/target.sh"
+  if [[ -n "$GATEWAY_MODE" ]] && ! target_supports_mode "$GATEWAY_MODE"; then
+    die "target '$TARGET' does not support --mode $GATEWAY_MODE (supported: ${TARGET_SUPPORTED_MODES:-${TARGET_TIER:-none}})"
+  fi
+}
+
+target_compose_files() {
+  local -a files=(-f "$HERE/compose.yaml")
+  if [[ "$TARGET" != "baseline" ]]; then
+    files+=(-f "$HERE/targets/$TARGET/compose.yaml")
+    if ((REPLICAS > 1)) && [[ -f "$HERE/targets/$TARGET/compose-lb.yaml" ]]; then
+      files+=(-f "$HERE/targets/$TARGET/compose-lb.yaml")
+    elif ((REPLICAS <= 1)) && [[ -f "$HERE/targets/$TARGET/compose-single.yaml" ]]; then
+      files+=(-f "$HERE/targets/$TARGET/compose-single.yaml")
+    fi
+  fi
+  printf '%s\n' "${files[@]}"
 }
 
 compose() {
-  local profiles=()
+  local profiles=() files=()
   [[ "$MONITORING" == 1 ]] && profiles+=(--profile monitoring)
-  if [[ "$TARGET" == "baseline" ]]; then
-    docker compose -f "$HERE/compose.yaml" \
-      --project-directory "$HERE" --env-file "$PROFILE_FILE" "${profiles[@]}" "$@"
-  else
-    docker compose -f "$HERE/compose.yaml" -f "$HERE/targets/$TARGET/compose.yaml" \
-      --project-directory "$HERE" --env-file "$PROFILE_FILE" "${profiles[@]}" "$@"
-  fi
+  mapfile -t files < <(target_compose_files)
+  docker compose "${files[@]}" \
+    --project-directory "$HERE" --env-file "$PROFILE_FILE" "${profiles[@]}" "$@"
 }
 
 # The same invocation as a string, for tools/python drivers that shell out.
 compose_string() {
-  if [[ "$TARGET" == "baseline" ]]; then
-    printf 'docker compose -f %q --project-directory %q --env-file %q --profile tools' \
-      "$HERE/compose.yaml" "$HERE" "$PROFILE_FILE"
-  else
-    printf 'docker compose -f %q -f %q --project-directory %q --env-file %q --profile tools' \
-      "$HERE/compose.yaml" "$HERE/targets/$TARGET/compose.yaml" "$HERE" "$PROFILE_FILE"
-  fi
+  local files=() out="docker compose" f
+  mapfile -t files < <(target_compose_files)
+  for f in "${files[@]}"; do
+    out+=" $(printf '%q' "$f")"
+  done
+  printf '%s --project-directory %q --env-file %q --profile tools' \
+    "$out" "$HERE" "$PROFILE_FILE"
 }
 
 # --- cpusets -------------------------------------------------------------
@@ -424,24 +446,40 @@ snapshot_metrics() {
 }
 
 resolve_scenario() {
-  local matches=()
+  local matches=() ext_matches=()
   mapfile -t matches < <(cd "$HERE/scenarios" && ls -1 "$1"*.js 2>/dev/null || true)
-  ((${#matches[@]} == 1)) || die "scenario '$1' matches ${#matches[@]} files in scenarios/ (${matches[*]:-none})"
-  echo "${matches[0]}"
+  if ((${#matches[@]} == 1)); then
+    echo "${matches[0]}"
+    return 0
+  fi
+  if ((${#matches[@]} == 0)) && [[ -d "$HERE/scenarios/extended" ]]; then
+    mapfile -t ext_matches < <(cd "$HERE/scenarios/extended" && ls -1 "$1"*.js 2>/dev/null || true)
+    if ((${#ext_matches[@]} == 1)); then
+      echo "extended/${ext_matches[0]}"
+      return 0
+    fi
+    matches=("${ext_matches[@]}")
+  fi
+  die "scenario '$1' matches ${#matches[@]} files in scenarios/ or scenarios/extended/ (${matches[*]:-none})"
 }
 
-# The scenario prefixes that exist, in file-name order: the suite runs these.
-# Baseline (00-*) only runs with --with-baseline, and soak (05-*) only runs
-# with --with-soak.
+# The scenario prefixes that exist, in file-name order: the suite runs the
+# core scenarios (scenarios/[0-9]*.js) by default, and adds scenarios/extended/
+# only when --with-extended is passed. Baseline (00-*) needs --with-baseline,
+# and soak (05-*) needs --with-soak.
 suite_scenarios() {
   local f name
-  for f in "$HERE"/scenarios/[0-9]*.js; do
-    [[ -f "$f" ]] || continue
-    name="$(basename "$f" .js)"
-    [[ "$WITH_BASELINE" != 1 && "$name" == 00-* ]] && continue
-    [[ "$WITH_SOAK" != 1 && "$name" == 05-* ]] && continue
-    echo "${name:0:2}"
-  done
+  local -a dirs=("$HERE/scenarios")
+  [[ "$WITH_EXTENDED" == 1 ]] && dirs+=("$HERE/scenarios/extended")
+  for d in "${dirs[@]}"; do
+    for f in "$d"/[0-9]*.js; do
+      [[ -f "$f" ]] || continue
+      name="$(basename "$f" .js)"
+      [[ "$WITH_BASELINE" != 1 && "$name" == 00-* ]] && continue
+      [[ "$WITH_SOAK" != 1 && "$name" == 05-* ]] && continue
+      echo "${name:0:2}"
+    done
+  done | sort
 }
 
 capture_idle_stats() {
@@ -711,7 +749,7 @@ run_once() {
     : >"$dir/gateway.log"
   fi
   RUN_K6_ENV=("${run_env[@]}")
-  write_meta "$dir" "$scenario_file" "$rep" "$code" "$started" "$finished"
+  write_meta "$dir" "$scenario_name" "$rep" "$code" "$started" "$finished"
 
   # 99 = thresholds crossed (an SLO miss: a result, not a failure of the rig).
   if [[ "$code" != 0 && "$code" != 99 ]]; then
@@ -723,7 +761,9 @@ run_once() {
 
 make_run_id() {
   local ts="$1" scenario_file="$2" target="$3" tier="$4"
-  local id="${ts}_${scenario_file%.js}_${target}_${PROFILE}"
+  local sbase
+  sbase="$(basename "$scenario_file" .js)"
+  local id="${ts}_${sbase}_${target}_${PROFILE}"
   if [[ "$MODE_EXPLICIT" == 1 && "$target" != "baseline" && -n "$tier" ]]; then
     id+="_${tier}"
   fi
@@ -767,15 +807,22 @@ run_campaign() {
   parse_opts "$@"
   resolve_profile
   [[ "$GENERATOR" == native && "$MONITORING" == 1 ]] && die "the native generator has no Prometheus remote write; drop --monitoring"
+  [[ -n "$GATEWAY_MODE" ]] || die "campaign requires an explicit strict tier: pass -m relay or -m governance"
 
   ((${#pos_scenarios[@]} == 0)) && pos_scenarios=("01")
   local -a targets=()
   if [[ "$TARGET_SET" == 0 || "$TARGET" == "all" ]]; then
-    mapfile -t targets < <(discover_all_targets)
+    local cand
+    for cand in $(discover_all_targets); do
+      if ( TARGET="$cand"; resolve_target >/dev/null 2>&1 ); then
+        targets+=("$cand")
+      fi
+    done
+    log "campaign ($GATEWAY_MODE tier): auto-selected compatible targets: ${targets[*]}"
   else
     IFS=', ' read -ra targets <<<"$TARGET"
   fi
-  ((${#targets[@]})) || die "no targets selected for campaign"
+  ((${#targets[@]})) || die "no targets selected for campaign (mode=$GATEWAY_MODE)"
 
   local t s sfile
   for t in "${targets[@]}"; do
@@ -820,7 +867,7 @@ run_campaign() {
     fi
   done
 
-  log "campaign: ${#pairs[@]} (scenario, target) cell(s) x $REPEAT interleaved round(s) on profile '$PROFILE'"
+  log "campaign: ${#pairs[@]} (scenario, target) cell(s) x $REPEAT interleaved round(s) on profile '$PROFILE' (tier: $GATEWAY_MODE)"
   local schedule_log="$RESULTS/$PROFILE/campaign_${campaign_ts}.jsonl"
   mkdir -p "$(dirname "$schedule_log")"
 
@@ -887,6 +934,7 @@ parse_opts() {
       -g | --generator) GENERATOR="${2:?}"; shift 2
         [[ "$GENERATOR" == k6 || "$GENERATOR" == native ]] || die "--generator must be k6 or native" ;;
       --no-fresh) FRESH=0; shift ;;
+      --with-extended) WITH_EXTENDED=1; shift ;;
       --with-soak) WITH_SOAK=1; shift ;;
       --with-baseline) WITH_BASELINE=1; shift ;;
       -e) [[ "${2:-}" == *=* ]] || die "-e needs KEY=VALUE"; K6_ENV+=("$2"); shift 2 ;;

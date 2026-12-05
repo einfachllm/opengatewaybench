@@ -22,8 +22,21 @@
 TARGET_HEALTH_PATH=/health
 TARGET_START_TIMEOUT=180
 TARGET_METRICS_PATH=/metrics
-TARGET_TIER=governance
-TARGET_STAT_SERVICES="gateway fake-llm"
+TARGET_SUPPORTED_MODES="relay governance"
+
+if [[ "${GATEWAY_MODE:-}" == "relay" ]]; then
+  export GOMODEL_STORAGE_TYPE=sqlite
+  export GOMODEL_LOGGING_ENABLED=false
+  export GOMODEL_USAGE_ENABLED=false
+  TARGET_TIER=relay
+  TARGET_STAT_SERVICES="gateway fake-llm"
+else
+  export GOMODEL_STORAGE_TYPE=postgresql
+  export GOMODEL_LOGGING_ENABLED=true
+  export GOMODEL_USAGE_ENABLED=true
+  TARGET_TIER=governance
+  TARGET_STAT_SERVICES="gateway postgres fake-llm"
+fi
 
 target_build() {
   # Pinned by digest in compose.yaml; nothing to compile locally.
@@ -63,5 +76,7 @@ PY
 }
 
 target_version() {
-  echo "GoModel v0.2.9 (enterpilot/gomodel@sha256:4ba44c41…), single Go binary"
+  local mode_desc="Postgres usage+metadata logs on, bodies off"
+  [[ "$TARGET_TIER" == "relay" ]] && mode_desc="SQLite auth only, logging+usage off"
+  echo "GoModel v0.2.9 (enterpilot/gomodel@sha256:4ba44c41…), single Go binary, ${mode_desc}"
 }

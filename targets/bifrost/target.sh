@@ -19,7 +19,7 @@ TARGET_HEALTH_PATH=/health
 # First boot runs the config-store migrations (~15 s); be generous.
 TARGET_START_TIMEOUT=180
 TARGET_METRICS_PATH=""
-TARGET_STAT_SERVICES="gateway fake-llm"
+TARGET_SUPPORTED_MODES="relay governance"
 TARGET_MEM_VAR=BIFROST_MEM
 TARGET_MEM_DEFAULT=512m
 # Bifrost exposes Anthropic's native Messages API under /anthropic_passthrough,
@@ -32,9 +32,11 @@ TARGET_MESSAGES_K6_ENV=(
 if [[ "${GATEWAY_MODE:-}" == "governance" ]]; then
   export BIFROST_CONFIG_FILE=config-governance.json
   TARGET_TIER=governance
+  TARGET_STAT_SERVICES="gateway postgres fake-llm"
 else
   export BIFROST_CONFIG_FILE=config.json
   TARGET_TIER=relay
+  TARGET_STAT_SERVICES="gateway fake-llm"
 fi
 
 target_build() {
@@ -59,7 +61,7 @@ PY
 }
 
 target_version() {
-  local log_desc="request logging off"
-  [[ "$TARGET_TIER" == "governance" ]] && log_desc="SQLite request logging on"
-  echo "bifrost v2.7.0 OSS (maximhq/bifrost@sha256:5d36913f…), single process, SQLite config store, virtual-key auth, ${log_desc}"
+  local log_desc="SQLite config store, request logging off"
+  [[ "$TARGET_TIER" == "governance" ]] && log_desc="Postgres config+logs store, content logging off"
+  echo "bifrost v2.7.0 OSS (maximhq/bifrost@sha256:5d36913f…), single process, virtual-key auth, ${log_desc}"
 }

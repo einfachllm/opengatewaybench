@@ -22,9 +22,16 @@ services:
       # Prometheus text at /metrics, no auth (the port binds to loopback only).
       METRICS_ENABLED: "true"
       METRICS_REQUIRE_AUTH: "false"
-      # Request logging + prompt retention (GoModel defaults both on). Content
-      # is stored because the goal is parity with the other targets; retention
-      # is 30 days (config.yaml logging.retention_days).
+      # Strict relay vs governance parity:
+      # - governance: Postgres on PG_CPUSET, usage + request metadata on, bodies off
+      # - relay: SQLite (auth keys only), request logging + usage tracking off
+      STORAGE_TYPE: ${GOMODEL_STORAGE_TYPE:-postgresql}
+      POSTGRES_URL: postgresql://einfachllm:einfachllm@postgres:5432/einfachllm?sslmode=disable
+      POSTGRES_MAX_CONNS: ${GATEWAY_DB_MAX_CONNECTIONS:-10}
+      LOGGING_ENABLED: ${GOMODEL_LOGGING_ENABLED:-true}
+      USAGE_ENABLED: ${GOMODEL_USAGE_ENABLED:-true}
+      LOGGING_LOG_BODIES: "false"
+      LOGGING_LOG_HEADERS: "false"
       LOG_LEVEL: warn
       LOG_FORMAT: text
     cpuset: "${GATEWAY_CPUSET:?}"
@@ -36,6 +43,8 @@ services:
         soft: ${CONTAINER_NOFILE:-65536}
         hard: ${CONTAINER_NOFILE:-65536}
     depends_on:
+      postgres:
+        condition: service_healthy
       fake-llm:
         condition: service_healthy
     ports:
