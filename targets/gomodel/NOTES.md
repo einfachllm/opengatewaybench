@@ -7,7 +7,7 @@ under `/app/data` (a named volume, recreated with the container on every fresh
 repetition).
 
 **Setup:** `config/config.yaml` points one OpenAI-compatible provider at the
-rig's fake LLM and allowlists the six rig model names, so a bare `model` in the
+rig's fake LLM and allowlists the nine rig model names, so a bare `model` in the
 request body resolves and is forwarded unchanged. `GOMODEL_OFFLINE=true` keeps
 startup hermetic (no update check, no remote model-catalog download). Managed
 keys are minted with `POST /admin/auth-keys` using `GOMODEL_MASTER_KEY`; the

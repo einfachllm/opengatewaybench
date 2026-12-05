@@ -63,7 +63,9 @@ or `relay`):
   default `litellm` runs in `governance` mode with `LiteLLM_SpendLogs` reconciled
   against `fake-llm`.
 - `./run.sh ... -t bifrost --mode governance` enables Bifrost's SQLite
-  `logs_store`, while default `bifrost` runs in `relay` mode (`enable_logging: false`).
+  `logs_store` with prompt/response content capture (`disable_content_logging:
+  false`, `log_retention_days: 30`), while default `bifrost` runs in `relay`
+  mode (`enable_logging: false`) and keeps content logging off.
 
 ## How a run is controlled
 

@@ -23,6 +23,13 @@ and a config store that governance features build on. **None of the optional
 governance controls is enabled for scenario 01** — a relay run measures the
 relay, not a policy.
 
+**Prompt retention:** in governance mode (`--mode governance`,
+`config-governance.json`) the SQLite `logs_store` is enabled and
+`client.disable_content_logging: false` with `client.log_retention_days: 30`, so
+each request/response body is written to `/tmp/logs.db` on the measured path.
+The default relay config keeps content logging off. Verified: a probe prompt
+appears in the stored request log.
+
 **Overhead:** `/metrics` is behind dashboard auth (it answers 403 until a
 `setup_token` and an admin account exist), and there is no overhead header, so
 no timing column is recorded. Compare end-to-end rate and latency only.

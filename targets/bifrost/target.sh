@@ -60,6 +60,6 @@ PY
 
 target_version() {
   local log_desc="request logging off"
-  [[ "$TARGET_TIER" == "governance" ]] && log_desc="SQLite request logging on"
+  [[ "$TARGET_TIER" == "governance" ]] && log_desc="SQLite request logging on, prompt/response content captured (30-day retention)"
   echo "bifrost v2.7.0 OSS (maximhq/bifrost@sha256:5d36913f…), single process, SQLite config store, virtual-key auth, ${log_desc}"
 }

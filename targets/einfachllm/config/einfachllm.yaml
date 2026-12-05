@@ -107,6 +107,11 @@ observability:
   # Every successful /v1 answer carries `Server-Timing: gateway;dur=…,
   # upstream;dur=…`; the k6 scenarios read the gateway's own share from it.
   server_timing: true
+  audit:
+    # Prompt/response capture is opt-in per team (audit_content below). Keep it
+    # for 30 days, matching the window the other targets use, so the stored
+    # content and its write cost are part of the measured relay.
+    inference_retention_days: 30
   exporters:
     prometheus:
       enabled: true
@@ -123,6 +128,10 @@ tenancy:
     - id: loadtest
       org: loadtest
       name: Load Test Team
+      # Store each request/response body in inference_audit for this team's
+      # keys, matching the prompt retention the other governance targets
+      # expose. The DB write is on the measured path.
+      audit_content: true
   users:
     - id: loadtest-svc
       org: loadtest

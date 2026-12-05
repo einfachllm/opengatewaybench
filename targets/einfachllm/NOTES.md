@@ -16,6 +16,14 @@ across pods), money budgets on org/team/member/model/alias/provider, and input
 guardrails (regex, presidio or lakera). **None is enabled for scenario 01** —
 a relay run must measure the relay, not a limit.
 
+**Prompt retention:** enabled. The `loadtest` team sets `audit_content: true`,
+so each request/response body is stored in the Postgres `inference_audit` table
+(prompt, response, model/upstream/protocol, token counts), and
+`observability.audit.inference_retention_days: 30` bounds it, matching the
+window the other targets use. The DB-backed sink is on the measured relay, so
+its write cost is part of this target's numbers. Capture covers
+`/v1/chat/completions`, `/v1/messages` and `/v1/responses`, streaming and not.
+
 **Overhead:** `Server-Timing: gateway` (arrival until the upstream request is
 sent) and `upstream` (time to first byte) are exposed; only this target's
 reports carry those columns.

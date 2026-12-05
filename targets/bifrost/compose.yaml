@@ -12,10 +12,14 @@
 # A second key pinned to `anthropic` serves the Anthropic Messages scenario.
 # Without a key the gateway answers 401.
 #
-# Request logging is off (client.enable_logging: false, logs_store disabled),
-# so the request path writes no database row. Bifrost fetches its pricing
-# datasheet from getbifrost.ai at startup; nothing on the request path leaves
-# the host, and the background model/MCP refreshes are disabled in config.json.
+# Request logging is off in the default relay config (client.enable_logging:
+# false, logs_store disabled), so the request path writes no database row. In
+# governance mode (`--mode governance`, config-governance.json) the SQLite
+# logs_store is on and content logging is enabled with a 30-day retention, so
+# each request/response body is persisted on the measured path. Bifrost fetches
+# its pricing datasheet from getbifrost.ai at startup; nothing on the request
+# path leaves the host, and the background model/MCP refreshes are disabled in
+# config.json.
 services:
   gateway:
     image: maximhq/bifrost@sha256:5d36913face05d0c55119846fd4bba12f1f7f973b8db40a9df8ff606aad01bfc

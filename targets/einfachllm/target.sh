@@ -71,7 +71,8 @@ target_query_usage() {
       ON c1.table_schema = c2.table_schema AND c1.table_name = c2.table_name
     WHERE c1.table_schema = 'public'
       AND ((c1.column_name = 'prompt_tokens' AND c2.column_name = 'completion_tokens')
-        OR (c1.column_name = 'input_tokens' AND c2.column_name = 'output_tokens'))
+        OR (c1.column_name = 'input_tokens' AND c2.column_name = 'output_tokens')
+        OR (c1.column_name = 'tokens_in' AND c2.column_name = 'tokens_out'))
       AND c1.table_name NOT LIKE '%daily%'
       AND c1.table_name NOT LIKE '%hourly%'
       AND c1.table_name NOT LIKE '%monthly%'
