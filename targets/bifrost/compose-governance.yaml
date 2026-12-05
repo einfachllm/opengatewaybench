@@ -1,0 +1,7 @@
+# Governance-mode overlay for bifrost: start Postgres only when running in
+# governance tier (relay mode uses SQLite read-only config and zero DB writes).
+services:
+  gateway:
+    depends_on:
+      postgres:
+        condition: service_healthy

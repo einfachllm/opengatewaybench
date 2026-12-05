@@ -154,6 +154,9 @@ target_compose_files() {
   local -a files=(-f "$HERE/compose.yaml")
   if [[ "$TARGET" != "baseline" ]]; then
     files+=(-f "$HERE/targets/$TARGET/compose.yaml")
+    if [[ "${TARGET_TIER:-}" == "governance" && -f "$HERE/targets/$TARGET/compose-governance.yaml" ]]; then
+      files+=(-f "$HERE/targets/$TARGET/compose-governance.yaml")
+    fi
     if ((REPLICAS > 1)) && [[ -f "$HERE/targets/$TARGET/compose-lb.yaml" ]]; then
       files+=(-f "$HERE/targets/$TARGET/compose-lb.yaml")
     elif ((REPLICAS <= 1)) && [[ -f "$HERE/targets/$TARGET/compose-single.yaml" ]]; then
@@ -468,18 +471,27 @@ resolve_scenario() {
 # only when --with-extended is passed. Baseline (00-*) needs --with-baseline,
 # and soak (05-*) needs --with-soak.
 suite_scenarios() {
-  local f name
+  local f name d
   local -a dirs=("$HERE/scenarios")
   [[ "$WITH_EXTENDED" == 1 ]] && dirs+=("$HERE/scenarios/extended")
-  for d in "${dirs[@]}"; do
-    for f in "$d"/[0-9]*.js; do
-      [[ -f "$f" ]] || continue
-      name="$(basename "$f" .js)"
-      [[ "$WITH_BASELINE" != 1 && "$name" == 00-* ]] && continue
-      [[ "$WITH_SOAK" != 1 && "$name" == 05-* ]] && continue
-      echo "${name:0:2}"
+  {
+    for d in "${dirs[@]}"; do
+      for f in "$d"/[0-9]*.js; do
+        [[ -f "$f" ]] || continue
+        name="$(basename "$f" .js)"
+        [[ "$WITH_BASELINE" != 1 && "$name" == 00-* ]] && continue
+        [[ "$WITH_SOAK" != 1 && "$name" == 05-* ]] && continue
+        echo "${name:0:2}"
+      done
     done
-  done | sort
+    if [[ "$WITH_SOAK" == 1 && "$WITH_EXTENDED" != 1 ]]; then
+      for f in "$HERE"/scenarios/extended/05-*.js; do
+        [[ -f "$f" ]] || continue
+        name="$(basename "$f" .js)"
+        echo "${name:0:2}"
+      done
+    fi
+  } | sort -u
 }
 
 capture_idle_stats() {

@@ -1,0 +1,7 @@
+# Governance-mode overlay for gomodel: start Postgres only when running in
+# governance tier (relay mode uses SQLite auth-only and zero DB writes).
+services:
+  gateway:
+    depends_on:
+      postgres:
+        condition: service_healthy

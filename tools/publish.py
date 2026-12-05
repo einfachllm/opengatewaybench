@@ -63,7 +63,7 @@ DEFAULT_TIER = {
     "bifrost": "relay",
     "kong": "relay",
     "portkey": "relay",
-    "gomodel": "relay",
+    "gomodel": "governance",
 }
 
 DATASET_NOTE = (
