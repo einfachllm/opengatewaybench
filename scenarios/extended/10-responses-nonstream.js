@@ -13,7 +13,7 @@ import {
   dialectRequest, GATEWAY, envInt, envStr, constantRateScenarios,
   mergeThresholds, reportThresholds, sloThresholds, completeCheckThreshold,
   summary, TREND_STATS,
-} from './lib/common.js';
+} from '../lib/common.js';
 
 const RATE = envInt('RATE', 200);
 const DURATION = envInt('DURATION', 120);

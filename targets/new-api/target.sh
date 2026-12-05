@@ -16,6 +16,7 @@ TARGET_HEALTH_PATH=/api/status
 TARGET_START_TIMEOUT=120
 TARGET_METRICS_PATH=""
 TARGET_TIER=governance
+TARGET_SUPPORTED_MODES="governance"
 # Consume logs and the token cache live in Postgres; the gateway's own CPU is
 # only part of what this target costs.
 TARGET_STAT_SERVICES="gateway postgres fake-llm"

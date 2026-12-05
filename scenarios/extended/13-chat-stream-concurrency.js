@@ -25,7 +25,7 @@ import {
   chat, GATEWAY, envInt, envFloat, envStr,
   mergeThresholds, reportThresholds, sloThresholds, completeCheckThreshold,
   summary, TREND_STATS, steppedStages, tagStep, stepThresholds, stepPlan,
-} from './lib/common.js';
+} from '../lib/common.js';
 
 const START_VUS = envInt('START_VUS', 10);
 const STEP_VUS = envInt('STEP_VUS', 10);

@@ -21,6 +21,7 @@ TARGET_STAT_SERVICES="gateway postgres fake-llm"
 # the same value compose applies.
 TARGET_MEM_VAR=LITELLM_MEM
 TARGET_MEM_DEFAULT=5g
+TARGET_SUPPORTED_MODES="relay governance"
 
 if [[ "${GATEWAY_MODE:-}" == "relay" ]]; then
   export LITELLM_CONFIG_FILE=config-relay.yaml

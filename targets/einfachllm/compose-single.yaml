@@ -1,0 +1,6 @@
+# Single-replica overlay for einfachllm: publish port 8000 directly on gateway
+# (parity with every other target — no extra nginx hop or core on 1-replica runs).
+services:
+  gateway:
+    ports:
+      - "127.0.0.1:${GATEWAY_PORT:-8000}:8000"

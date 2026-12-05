@@ -6,16 +6,9 @@ title: Methodology
 
 The rules every number on this site follows.
 
-## Tests
+## Core tests (`scenarios/00..04`)
 
-A test is a scenario under `scenarios/` plus a load shape. Two scenarios have
-published cross-target runs today (`measured`); the remaining scenarios are
-implemented in the harness and marked `ready` until cross-target runs are
-published.
-
-`13` is closed loop: the load is a number of streams held open, not a request
-rate, so its figures use streams as the unit and are not plotted against the
-`req/s` scenarios.
+Five core scenarios define the cross-target benchmark:
 
 | id | test | what the client sends | load | streaming | status |
 |---|---|---|---|---|---|
@@ -24,6 +17,14 @@ rate, so its figures use streams as the unit and are not plotted against the
 | `02` | Chat SSE stream | OpenAI `POST /v1/chat/completions` | constant 200 req/s (`fake-fast`) or 100 req/s (`fake-realistic`) | yes (SSE) | ready |
 | `03` | Capacity ramp | OpenAI chat | stepped 100 → 1,000 req/s in 100 req/s steps, 60 s hold/step | no | ready |
 | `04` | Agentic payloads | 64 KiB multi-turn + 24 JSON Schema `tools` (`fake-tools`) | constant 50 req/s, 20 s warm-up + 120 s measured | no | ready |
+
+## Extended tests (`scenarios/extended/05..13`)
+
+Specialized scenarios are kept under `scenarios/extended/` and run on demand
+(`./run.sh run <id>` or `./run.sh suite --with-extended`):
+
+| id | test | what the client sends | load | streaming | status |
+|---|---|---|---|---|---|
 | `05` | Endurance soak | OpenAI chat | constant 100 req/s for 3,600 s across 6 drift slices | no | ready |
 | `06` | Multi-tenant & DB audit | 200 Zipf-skewed virtual keys + DB token reconciliation | constant 200 req/s, 30 s warm-up + 120 s measured | no | ready |
 | `07` | Rate-limit accuracy | OpenAI chat against 600 req/min `fake-limited` | constant 50 req/s (3,000 req/min) for 60 s | no | ready |
@@ -34,16 +35,20 @@ rate, so its figures use streams as the unit and are not plotted against the
 | `12` | Chaos & failover | `fake-failover` (seeded 10% HTTP 503 → `fake-fast`), brownout & stream drops | constant 100 req/s, 20 s warm-up + 120 s measured | configurable | ready |
 | `13` | Streamed concurrency | OpenAI `POST /v1/chat/completions` | closed loop: 10 → 100 open streams, 10 s ramp + 30 s hold/step (`fake-realistic`) | yes (SSE) | ready |
 
-## Capability tiers (`governance` vs `relay`)
+`13` is closed loop: its load unit is streams, not req/s, so its figures are
+never plotted against the arrival-rate scenarios.
 
-AI gateways differ fundamentally in what they do on the request path:
+## Strict capability tiers (`governance` vs `relay`)
 
-- **`governance` tier:** authenticates virtual keys and persists per-request usage/spend rows to a database (`einfachllm`, `litellm` default, `new-api`, or `bifrost --mode governance`).
-- **`relay` tier:** stateless forwarding (with or without in-memory token verification) writing zero database rows per request (`bifrost` default, `kong`, `portkey`, or `litellm --mode relay`).
+AI gateways differ fundamentally in what they do on the request path. Campaigns
+require an explicit `-m relay` or `-m governance` flag so tiers are never mixed:
+
+- **Strict `relay` tier:** stateless forwarding writing **zero database rows per request** (`bifrost`, `gomodel`, `kong`, `litellm`, `portkey`).
+- **Strict `governance` tier:** virtual-key auth plus per-request **token/usage metadata** persisted to the rig's **Postgres** (`PG_CPUSET`), with **full prompt/response body logging disabled everywhere** (`bifrost`, `einfachllm`, `gomodel`, `litellm`, `new-api`).
 
 Every row on the leaderboard carries a `governance` or `relay` badge, and
-`./run.sh ... --mode relay|governance` lets dual-mode targets run in either tier
-side by side.
+dual-mode targets (`bifrost`, `gomodel`, `litellm`) can be measured in either
+tier via `./run.sh ... --mode relay|governance`.
 
 ## Setup
 

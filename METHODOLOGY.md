@@ -6,16 +6,20 @@ logging silently disabled on one proxy while enabled on another, upstream
 response IDs colliding in audit tables, or back-to-back trials drifting with
 host thermals.
 
-## Scenarios (`scenarios/00..13`)
+## Core scenarios (`scenarios/00..04`)
+
+The core benchmark focuses on five high-signal scenarios that every target can
+run reproducibly on the same hardware profile:
 
 - **`00-baseline-fake`**: Direct load against `fake-llm` (bypassing the gateway)
   on the same profile and cores. Establishes the rig floor so `tools/report.py`
   and `tools/publish.py` compute **net gateway latency (`Δp50`, `Δp99`)** without
   relying on incompatible vendor timing headers.
-- **`01-chat-nonstream` / `02-chat-stream`**: OpenAI `POST /v1/chat/completions`
-  (non-streamed and SSE streamed with `include_usage: true`), measuring
-  end-to-end latency, `stream_ttft_ms`, `stream_tpot_ms`, and chunk-buffering
-  clumping (`stream_clumped_responses`).
+- **`01-chat-nonstream`**: OpenAI `POST /v1/chat/completions` (non-streamed),
+  measuring steady-state end-to-end latency and throughput.
+- **`02-chat-stream`**: OpenAI `POST /v1/chat/completions` (SSE streamed with
+  `include_usage: true`), measuring `stream_ttft_ms`, `stream_tpot_ms`, and
+  chunk-buffering clumping (`stream_clumped_responses`).
 - **`03-ramp-to-break`**: Stepped open-loop arrival-rate sweep reporting
   `best_step_target` — the highest rate where the hold window and every prior
   step meet the latency and error SLO.
@@ -23,6 +27,13 @@ host thermals.
   Schema `tools` definitions against `fake-tools` (returning structured
   `tool_calls`), exposing JSON serialization, schema validation, and GC tail
   latency.
+
+## Extended scenarios (`scenarios/extended/05..13`)
+
+Specialized scenarios live under `scenarios/extended/`. They remain runnable via
+`./run.sh run <id>` or `./run.sh suite --with-extended`, but are kept separate
+from the core cross-target matrix:
+
 - **`05-soak`**: 1-hour constant-rate endurance test split into `SLICES` hold
   windows to surface memory leaks, connection-pool exhaustion, and DB bloat.
 - **`06-multi-tenant`**: Zipf-skewed (`s=1.1`) virtual-key pool (200 distinct
@@ -39,31 +50,41 @@ host thermals.
 - **`12-failover-chaos`**: Upstream fault masking (`fake-failover`: seeded PRNG
   10% HTTP 503 on `fake-flaky` → `fake-fast`), tail-latency brownouts
   (`fake-brownout`), and mid-stream SSE disconnects (`fake-stream-drop`).
-- **`13-chat-stream-concurrency`**: Closed-loop streamed concurrency. Each VU
-  holds one SSE stream open, stepped 10 → 100 streams, and the report names the
-  highest level that still met the SLO. Unlike every scenario above, its load
-  unit is **streams, not req/s**: a slow gateway shows up as higher
-  time-to-completion, not dropped iterations, so its figures are not read
-  against an arrival rate.
+- **`13-chat-stream-concurrency`**: Closed-loop streamed concurrency (10 → 100
+  open SSE streams). Its load unit is **streams, not req/s**, so its figures
+  are never read against an arrival-rate run.
 
 Constant arrival rate, not constant VUs: if the gateway slows down, that shows
 up as latency and dropped iterations instead of quietly lowering the load —
-except in `13`, where fixed VUs *are* the load (closed loop) and the unit is
-carried separately so its numbers are never compared to a req/s run.
+except in `13`, where fixed VUs *are* the load (closed loop).
 
-## Capability tiers (`--mode relay|governance`)
+## Strict capability tiers (`--mode relay|governance`)
 
 Comparing a stateless proxy (`enable_logging: false` / DB-less) against a
-gateway writing per-request Postgres spend logs without labeling the difference
-conflates architecture with workload. Every run records `"tier"` (`governance`
-or `relay`):
+gateway writing per-request Postgres spend logs without separating them
+conflates architecture with workload. Every target declares
+`TARGET_SUPPORTED_MODES`, and `./run.sh campaign` **requires** `-m relay` or
+`-m governance` so a campaign never mixes tiers:
 
-- `./run.sh ... -t litellm --mode relay` switches LiteLLM to
-  `config-relay.yaml` (`disable_spend_logs: true`) for stateless parity, while
-  default `litellm` runs in `governance` mode with `LiteLLM_SpendLogs` reconciled
-  against `fake-llm`.
-- `./run.sh ... -t bifrost --mode governance` enables Bifrost's SQLite
-  `logs_store`, while default `bifrost` runs in `relay` mode (`enable_logging: false`).
+- **Strict `relay` tier** (stateless hot-path overhead — **zero per-request DB
+  writes**, request/usage/body logging OFF):
+  - `bifrost` (`enable_logging: false`, `logs_store.enabled: false`)
+  - `gomodel` (`LOGGING_ENABLED=false`, `USAGE_ENABLED=false`, SQLite auth only)
+  - `kong` (DB-less declarative config, HS256 JWT)
+  - `litellm` (`config-relay.yaml`: `disable_spend_logs: true`, `disable_error_logs: true`)
+  - `portkey` (OSS stateless proxy, no inbound auth)
+- **Strict `governance` tier** (DB-backed virtual keys + per-request
+  **token/usage metadata** persisted to the rig's **Postgres** on `PG_CPUSET`,
+  **full prompt/response body and header logging OFF** everywhere):
+  - `bifrost` (`config-governance.json`: Postgres `config_store` + `logs_store`, `disable_content_logging: true`)
+  - `einfachllm` (Postgres usage/cost rows; single-replica runs expose port 8000 directly without nginx)
+  - `gomodel` (`STORAGE_TYPE=postgresql`, `LOGGING_ENABLED=true`, `USAGE_ENABLED=true`, `LOGGING_LOG_BODIES=false`, `LOGGING_LOG_HEADERS=false`)
+  - `litellm` (`config.yaml`: Postgres `LiteLLM_SpendLogs`)
+  - `new-api` (Postgres `logs` + quota accounting)
+
+Targets that cannot satisfy a tier's contract fail fast if invoked with that
+`--mode` (e.g., `einfachllm`/`new-api` reject `--mode relay`; `kong`/`portkey`
+reject `--mode governance`).
 
 ## How a run is controlled
 

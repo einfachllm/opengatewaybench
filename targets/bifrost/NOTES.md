@@ -34,4 +34,11 @@ pointing at the same fake upstream, and a second virtual key pinned to it;
 `08-messages-nonstream` uses that key and path. Bifrost relays the Anthropic
 body unchanged, so this is pass-through rather than translation.
 
-**Deviations:** request logging disabled for the throughput run.
+**Tiers (`--mode relay|governance`):**
+- **`relay` (default):** `config.json` with SQLite config store (`/tmp/config.db`)
+  and `enable_logging: false` / `logs_store.enabled: false` (zero DB writes on
+  the request path).
+- **`governance`:** `config-governance.json` backed by the rig's Postgres for
+  both `config_store` and `logs_store`, with `enable_logging: true` and
+  `disable_content_logging: true` (metadata only, matching the other governance
+  targets).

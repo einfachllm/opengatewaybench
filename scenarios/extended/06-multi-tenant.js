@@ -14,7 +14,7 @@ import {
   chat, GATEWAY, keyPoolSize, envInt, envFloat, envStr, envBool,
   constantRateScenarios, mergeThresholds, reportThresholds, sloThresholds,
   completeCheckThreshold, summary, TREND_STATS,
-} from './lib/common.js';
+} from '../lib/common.js';
 
 const RATE = envInt('RATE', 200);
 const DURATION = envInt('DURATION', 120);

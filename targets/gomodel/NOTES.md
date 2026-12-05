@@ -26,16 +26,21 @@ gateway-overhead columns stay empty. Compare end-to-end rate and latency only.
 `TARGET_METRICS_PATH=/metrics` snapshots the gateway's own metrics before and
 after each repetition.
 
-**Prompt retention:** enabled. `logging.enabled: true`, `log_bodies: true` and
-`log_headers: true` store each request and response body in `request_logs.data`
-under `/app/data`, with `logging.retention_days: 30`. Verified: a probe prompt
-and its answer appear verbatim in the request log. The log store is inside the
-gateway container, so its write cost is part of the measured relay.
+**Tiers (`--mode relay|governance`):**
+- **`governance` (default):** backed by the rig's Postgres (`STORAGE_TYPE=postgresql`),
+  with request metadata logging and token usage tracking on (`LOGGING_ENABLED=true`,
+  `USAGE_ENABLED=true`) and **prompt/response body and header logging disabled**
+  (`LOGGING_LOG_BODIES=false`, `LOGGING_LOG_HEADERS=false`) for parity with the
+  other governance targets.
+- **`relay`:** SQLite auth keys only, with request logging and usage tracking
+  disabled (`LOGGING_ENABLED=false`, `USAGE_ENABLED=false`) so zero DB rows are
+  written on the request path.
 
 **Anthropic Messages:** GoModel serves `/v1/messages` natively and translates it
 to the configured OpenAI provider (the response is an Anthropic-shaped
-`message`). `08-messages-nonstream` measures that translation path, a separate
-result from the OpenAI chat scenario.
+`message`). `08-messages-nonstream` (extended) measures that translation path.
 
-**Deviations:** none beyond the logging/usage defaults above; the 512 MiB
-profile cap fit, so no `GOMODEL_MEM` override was needed.
+**Deviations:** `log_bodies` and `log_headers` are disabled (GoModel defaults
+them on) so GoModel is not penalized for storing full prompt payloads when no
+other target does. The 512 MiB profile cap fit, so no `GOMODEL_MEM` override
+was needed.

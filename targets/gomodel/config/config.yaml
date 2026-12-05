@@ -22,12 +22,14 @@ providers:
       - id: fake-flaky
       - id: fake-limited
       - id: fake-failover
+      - id: fake-tools
+      - id: fake-brownout
+      - id: fake-stream-drop
 
-# Request logging with prompt/response content, retained 30 days, matching the
-# window the other targets use. (GoModel defaults log_bodies on; set
-# explicitly so the retention window is recorded here.)
+# Strict governance parity: metadata/token logging only (never store full
+# prompt/response bodies or headers). `LOGGING_ENABLED` and `USAGE_ENABLED`
+# env vars toggle relay (both false) vs governance (both true).
 logging:
-  enabled: true
-  log_bodies: true
-  log_headers: true
+  log_bodies: false
+  log_headers: false
   retention_days: 30
