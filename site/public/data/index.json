@@ -1,15 +1,62 @@
 {
+  "baselines": {
+    "small": {
+      "p50_ms": 0.248431,
+      "p99_ms": 1.392365,
+      "run": "20261205T120513Z_00-baseline-fake_baseline_small"
+    }
+  },
   "cells": [
     {
       "path": "01-chat-nonstream.js/small.json",
       "profile": "small",
-      "runs": 6,
+      "runs": 10,
       "scenario": "01-chat-nonstream.js",
       "targets": [
         "bifrost",
+        "bifrost (governance)",
         "einfachllm",
+        "gomodel",
+        "gomodel (relay)",
         "kong",
         "litellm",
+        "litellm (relay)",
+        "new-api",
+        "portkey"
+      ]
+    },
+    {
+      "path": "02-chat-stream.js/small.json",
+      "profile": "small",
+      "runs": 10,
+      "scenario": "02-chat-stream.js",
+      "targets": [
+        "bifrost",
+        "bifrost (governance)",
+        "einfachllm",
+        "gomodel",
+        "gomodel (relay)",
+        "kong",
+        "litellm",
+        "litellm (relay)",
+        "new-api",
+        "portkey"
+      ]
+    },
+    {
+      "path": "04-agentic-payloads.js/small.json",
+      "profile": "small",
+      "runs": 10,
+      "scenario": "04-agentic-payloads.js",
+      "targets": [
+        "bifrost",
+        "bifrost (governance)",
+        "einfachllm",
+        "gomodel",
+        "gomodel (relay)",
+        "kong",
+        "litellm",
+        "litellm (relay)",
         "new-api",
         "portkey"
       ]
@@ -99,5 +146,10 @@
     }
   ],
   "metrics_note": "Performance figures for the measured build of each target. A metric the build does not expose is recorded as 'not available', never as zero.",
-  "skipped": []
+  "skipped": [
+    {
+      "reason": "superseded by newer run 20261205T093149Z_01-chat-nonstream_portkey_small_relay",
+      "run": "20261205T092736Z_01-chat-nonstream_portkey_small_relay"
+    }
+  ]
 }

@@ -1,0 +1,19 @@
+ Container einfachllm-loadtest-gateway-1 Running 
+ Container einfachllm-loadtest-postgres-1 Running 
+ Container einfachllm-loadtest-fake-llm-1 Running 
+ Container einfachllm-loadtest-k6-run-5d42b83f10ff Creating 
+ Container einfachllm-loadtest-k6-run-5d42b83f10ff Created 
+
+==== k6 summary (all phases; see report.md for the measured phase) ====
+http_reqs: count=6557 rate=42.89
+http_req_duration: avg=4840.64 p(90)=6731.94 p(99.9)=44977.58 min=159.61 med=4599.18 max=47676.95 p(95)=7444.32 p(99)=25962.22 count=6557
+http_req_failed: rate=0 passes=0 fails=6557
+dropped_iterations: count=445 rate=2.91
+gateway_overhead_ms: med=1924.13 p(90)=2984.25 p(99)=23126.89 p(99.9)=43722.99 count=6557 min=11.28 max=47195.61 p(95)=3182.89 avg=2315.5
+stream_ttft_ms: min=0 max=0 count=0 avg=0 med=0 p(90)=0 p(95)=0 p(99)=0 p(99.9)=0
+stream_tpot_ms: avg=0 min=0 med=0 p(90)=0 p(95)=0 max=0 p(99)=0 p(99.9)=0 count=0
+vus_max: value=514 min=70 max=514
+check "status is 2xx": 6557 passed, 0 failed
+check "complete answer": 6557 passed, 0 failed
+time="2026-12-05T14:28:14Z" level=error msg="thresholds on metrics 'http_req_duration{phase:main}' have been crossed"
+

@@ -10,9 +10,9 @@
 
 services:
   gateway:
-    # The release image, pinned by digest (tag 0.3.0). The benchmark never
+    # The release image, pinned by digest (tag 0.4.0). The benchmark never
     # builds a target from source: a result must describe a published artifact.
-    image: ghcr.io/einfachllm/einfachllm@sha256:e09480c3427b5a511451e1a532efbba86dfc8baf2476917a58d9629e044206de
+    image: ghcr.io/einfachllm/einfachllm@sha256:8cfb0bc3266178d7c7c4c07867413693f89c1133a68fda37dace6e6cd4306bde
     environment:
       DATABASE_URL: postgresql://einfachllm:einfachllm@postgres:5432/einfachllm
       # A fixed, non-secret master key: the stack is for an isolated test box
