@@ -20,13 +20,23 @@ Each run directory is exactly the layout the harness produces:
 
 ## Published runs
 
-- `20261205T145123Z_08-messages-nonstream_gomodel_small_governance` — gomodel, small profile, 3 repetitions, 2026-12-05
+- `20261205T200522Z_04-agentic-payloads_kong_small_relay` — kong, small profile, 3 repetitions, 2026-12-05
+- `20261205T093149Z_04-agentic-payloads_bifrost_small_relay` — bifrost, small profile, 3 repetitions, 2026-12-05
+- `20261205T093149Z_04-agentic-payloads_gomodel_small_relay` — gomodel (relay), small profile, 3 repetitions, 2026-12-05
+- `20261205T093149Z_04-agentic-payloads_litellm_small_relay` — litellm (relay), small profile, 3 repetitions, 2026-12-05
+- `20261205T093149Z_04-agentic-payloads_portkey_small_relay` — portkey, small profile, 3 repetitions, 2026-12-05
+- `20261205T120513Z_04-agentic-payloads_bifrost_small_governance` — bifrost (governance), small profile, 3 repetitions, 2026-12-05
+- `20261205T120513Z_04-agentic-payloads_einfachllm_small_governance` — einfachllm, small profile, 3 repetitions, 2026-12-05
+- `20261205T120513Z_04-agentic-payloads_gomodel_small_governance` — gomodel, small profile, 3 repetitions, 2026-12-05
+- `20261205T120513Z_04-agentic-payloads_litellm_small_governance` — litellm, small profile, 3 repetitions, 2026-12-05
+- `20261205T120513Z_04-agentic-payloads_new-api_small_governance` — new-api, small profile, 3 repetitions, 2026-12-05
 - `20261203T092942Z_08-messages-nonstream_einfachllm_small` — einfachllm, small profile, 3 repetitions, 2026-12-03
 - `20261203T093924Z_08-messages-nonstream_litellm_small` — litellm, small profile, 3 repetitions, 2026-12-03
 - `20261203T095246Z_08-messages-nonstream_bifrost_small` — bifrost, small profile, 3 repetitions, 2026-12-03
 - `20261203T100306Z_08-messages-nonstream_kong_small` — kong, small profile, 3 repetitions, 2026-12-03
 - `20261203T101200Z_08-messages-nonstream_new-api_small` — new-api, small profile, 3 repetitions, 2026-12-03
 - `20261203T102036Z_08-messages-nonstream_portkey_small` — portkey, small profile, 3 repetitions, 2026-12-03
+- `20261205T145123Z_08-messages-nonstream_gomodel_small_governance` — gomodel, small profile, 3 repetitions, 2026-12-05
 - `20261205T093149Z_01-chat-nonstream_bifrost_small_relay` — bifrost, small profile, 3 repetitions, 2026-12-05
 - `20261205T093149Z_01-chat-nonstream_gomodel_small_relay` — gomodel (relay), small profile, 3 repetitions, 2026-12-05
 - `20261205T093149Z_01-chat-nonstream_kong_small_relay` — kong, small profile, 3 repetitions, 2026-12-05
@@ -47,14 +57,4 @@ Each run directory is exactly the layout the harness produces:
 - `20261205T120513Z_02-chat-stream_gomodel_small_governance` — gomodel, small profile, 3 repetitions, 2026-12-05
 - `20261205T120513Z_02-chat-stream_litellm_small_governance` — litellm, small profile, 3 repetitions, 2026-12-05
 - `20261205T120513Z_02-chat-stream_new-api_small_governance` — new-api, small profile, 3 repetitions, 2026-12-05
-- `20261205T093149Z_04-agentic-payloads_bifrost_small_relay` — bifrost, small profile, 3 repetitions, 2026-12-05
-- `20261205T093149Z_04-agentic-payloads_gomodel_small_relay` — gomodel (relay), small profile, 3 repetitions, 2026-12-05
-- `20261205T093149Z_04-agentic-payloads_kong_small_relay` — kong, small profile, 3 repetitions, 2026-12-05
-- `20261205T093149Z_04-agentic-payloads_litellm_small_relay` — litellm (relay), small profile, 3 repetitions, 2026-12-05
-- `20261205T093149Z_04-agentic-payloads_portkey_small_relay` — portkey, small profile, 3 repetitions, 2026-12-05
-- `20261205T120513Z_04-agentic-payloads_bifrost_small_governance` — bifrost (governance), small profile, 3 repetitions, 2026-12-05
-- `20261205T120513Z_04-agentic-payloads_einfachllm_small_governance` — einfachllm, small profile, 3 repetitions, 2026-12-05
-- `20261205T120513Z_04-agentic-payloads_gomodel_small_governance` — gomodel, small profile, 3 repetitions, 2026-12-05
-- `20261205T120513Z_04-agentic-payloads_litellm_small_governance` — litellm, small profile, 3 repetitions, 2026-12-05
-- `20261205T120513Z_04-agentic-payloads_new-api_small_governance` — new-api, small profile, 3 repetitions, 2026-12-05
 - `20261205T120513Z_00-baseline-fake_baseline_small` — baseline, small profile, 3 repetitions, 2026-12-05
