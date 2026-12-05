@@ -26,6 +26,17 @@ const active = computed<MetricDef | undefined>(
 
 const rate = computed(() => offeredRate(props.runs))
 
+// Tier filter: compare relays with relays and governance gateways with each
+// other. Rank and "best" are worked out within the tier shown.
+type Tier = 'all' | 'governance' | 'relay'
+const tier = ref<Tier>('all')
+const tierCount = (t: Tier) => (t === 'all' ? props.runs.length : props.runs.filter((r) => r.tier === t).length)
+const tiers = computed(() =>
+  (['all', 'governance', 'relay'] as Tier[]).filter((t) => t === 'all' || tierCount(t) > 0),
+)
+const tierLabel: Record<Tier, string> = { all: 'All', governance: 'Governance', relay: 'Relay' }
+const shown = computed(() => (tier.value === 'all' ? props.runs : props.runs.filter((r) => r.tier === tier.value)))
+
 const value = (run: Run, m: MetricDef): number | null => {
   const v = run.median?.[m.key]
   return typeof v === 'number' && !Number.isNaN(v) ? v : null
@@ -35,16 +46,16 @@ const value = (run: Run, m: MetricDef): number | null => {
 const best = computed(() => {
   const out: Record<string, number | null> = {}
   for (const m of props.metrics) {
-    const vals = props.runs.map((r) => value(r, m)).filter((v): v is number => v !== null)
-    out[m.key] = new Set(vals).size > 1 ? bestBy(props.runs, m) : null
+    const vals = shown.value.map((r) => value(r, m)).filter((v): v is number => v !== null)
+    out[m.key] = new Set(vals).size > 1 ? bestBy(shown.value, m) : null
   }
   return out
 })
 
 const sorted = computed(() => {
   const m = active.value
-  if (!m) return props.runs
-  return [...props.runs].sort((a, b) => {
+  if (!m) return shown.value
+  return [...shown.value].sort((a, b) => {
     const av = value(a, m)
     const bv = value(b, m)
     if (av === null) return 1
@@ -58,8 +69,8 @@ const maxActive = computed(() => {
   const m = active.value
   if (!m) return 0
   // Saturated runs are off the scale; leaving them out keeps the other bars readable.
-  const ok = props.runs.filter((r) => !isSaturated(r, rate.value))
-  return Math.max(0, ...(ok.length ? ok : props.runs).map((r) => value(r, m) ?? 0))
+  const ok = shown.value.filter((r) => !isSaturated(r, rate.value))
+  return Math.max(0, ...(ok.length ? ok : shown.value).map((r) => value(r, m) ?? 0))
 })
 const barPct = (run: Run) => {
   const m = active.value
@@ -73,6 +84,18 @@ const isBest = (run: Run, m: MetricDef) =>
 
 <template>
   <div class="ogb-lb">
+    <div v-if="tiers.length > 2" class="ogb-tiers" role="radiogroup" aria-label="Tier">
+      <button
+        v-for="t in tiers"
+        :key="t"
+        type="button"
+        role="radio"
+        class="ogb-tier"
+        :class="{ 'is-on': tier === t }"
+        :aria-checked="tier === t"
+        @click="tier = t"
+      >{{ tierLabel[t] }} <span class="ogb-tier-n">{{ tierCount(t) }}</span></button>
+    </div>
     <div class="ogb-table-wrap">
       <table class="ogb-table">
         <thead>
@@ -299,6 +322,38 @@ const isBest = (run: Run, m: MetricDef) =>
 .ogb-best-key {
   color: var(--ogb-good);
   font-weight: 700;
+}
+
+/* ---- Tier filter ---- */
+.ogb-tiers {
+  display: inline-flex;
+  margin-bottom: 10px;
+  padding: 3px;
+  border: 1px solid var(--ogb-border);
+  border-radius: 10px;
+  background: var(--ogb-panel-2);
+}
+.ogb-tier {
+  all: unset;
+  padding: 5px 14px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ogb-text-dim);
+  cursor: pointer;
+}
+.ogb-tier:focus-visible {
+  outline: 2px solid var(--ogb-accent);
+}
+.ogb-tier.is-on {
+  background: var(--ogb-bg);
+  color: var(--ogb-text);
+  box-shadow: 0 0 0 1px var(--ogb-border);
+}
+.ogb-tier-n {
+  margin-left: 4px;
+  font-size: 11px;
+  color: var(--ogb-text-faint);
 }
 
 /* ---- Phone view ---- */
