@@ -52,6 +52,23 @@ const sorted = computed(() => {
     return m.better === 'higher' ? bv - av : av - bv
   })
 })
+
+// Phone view: one metric at a time, as a ranked bar list.
+const maxActive = computed(() => {
+  const m = active.value
+  if (!m) return 0
+  // Saturated runs are off the scale; leaving them out keeps the other bars readable.
+  const ok = props.runs.filter((r) => !isSaturated(r, rate.value))
+  return Math.max(0, ...(ok.length ? ok : props.runs).map((r) => value(r, m) ?? 0))
+})
+const barPct = (run: Run) => {
+  const m = active.value
+  const v = m ? value(run, m) : null
+  if (v === null || !maxActive.value) return 0
+  return Math.min(100, Math.max(2, (v / maxActive.value) * 100))
+}
+const isBest = (run: Run, m: MetricDef) =>
+  !builtFromSource(run) && value(run, m) !== null && value(run, m) === best.value[m.key]
 </script>
 
 <template>
@@ -114,9 +131,57 @@ const sorted = computed(() => {
         </tbody>
       </table>
     </div>
+    <div class="ogb-mobile">
+      <div class="ogb-chips" role="tablist" aria-label="Metric">
+        <button
+          v-for="m in metrics"
+          :key="m.key"
+          type="button"
+          role="tab"
+          class="ogb-chip"
+          :class="{ 'is-on': m.key === active?.key }"
+          :aria-selected="m.key === active?.key"
+          @click="sortKey = m.key"
+        >{{ m.label }}</button>
+      </div>
+      <p v-if="active" class="ogb-m-caption">
+        {{ active.hint || active.unit }} · {{ active.better }} is better
+      </p>
+      <ol class="ogb-m-list">
+        <li v-for="(run, i) in sorted" :key="run.run" class="ogb-m-row" :class="{ 'is-sat': isSaturated(run, rate) }">
+          <span class="ogb-m-rank">{{ i + 1 }}</span>
+          <div class="ogb-m-main">
+            <div class="ogb-m-head">
+              <span class="ogb-m-name">
+                <span class="ogb-dot" :style="{ background: targetColor(run.target) }" />
+                {{ targetName(run.target) }}
+                <span v-if="run.tier" class="ogb-tag" :class="run.tier === 'governance' ? 'is-gov' : 'is-relay'"
+                  :title="run.tier">{{ run.tier === 'governance' ? 'G' : 'R' }}</span>
+                <span v-if="isSaturated(run, rate)" class="ogb-tag is-bad" title="saturated">⚠</span>
+                <span v-if="builtFromSource(run)" class="ogb-tag is-warn" title="source build">src</span>
+              </span>
+              <span class="ogb-mono ogb-m-val" :class="{ 'is-best': active && isBest(run, active) }">
+                {{ active ? fmtMetric(value(run, active), active.unit) : '' }}
+              </span>
+            </div>
+            <div class="ogb-m-track">
+              <div
+                class="ogb-m-bar"
+                :class="{ 'is-off': isSaturated(run, rate) }"
+                :style="{ width: barPct(run) + '%', background: isSaturated(run, rate) ? undefined : targetColor(run.target) }"
+              />
+            </div>
+          </div>
+        </li>
+      </ol>
+      <p class="ogb-hint ogb-m-legend">
+        <span class="ogb-tag is-gov">G</span> governance · <span class="ogb-tag is-relay">R</span> relay ·
+        <span class="ogb-tag is-bad">⚠</span> saturated (couldn't hold the offered rate)
+      </p>
+    </div>
     <p class="ogb-hint ogb-lb-foot">
       <span class="ogb-best-key">Green</span> = best in column. Median of {{ runs[0]?.repetitions ?? 3 }} runs at
-      {{ offeredLoadLabel(runs) }}. Click a column header to sort.
+      {{ offeredLoadLabel(runs) }}. <span class="ogb-desk-only">Click a column header to sort.</span><span class="ogb-phone-only">Tap a metric to rank by it.</span>
     </p>
   </div>
 </template>
@@ -234,5 +299,155 @@ const sorted = computed(() => {
 .ogb-best-key {
   color: var(--ogb-good);
   font-weight: 700;
+}
+
+/* ---- Phone view ---- */
+.ogb-mobile,
+.ogb-phone-only {
+  display: none;
+}
+@media (max-width: 640px) {
+  .ogb-table-wrap,
+  .ogb-desk-only {
+    display: none;
+  }
+  .ogb-mobile {
+    display: block;
+  }
+  .ogb-phone-only {
+    display: inline;
+  }
+}
+.ogb-chips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 0 8px;
+  scrollbar-width: none;
+}
+.ogb-chips::-webkit-scrollbar {
+  display: none;
+}
+.ogb-chip {
+  all: unset;
+  flex: none;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--ogb-border);
+  color: var(--ogb-text-dim);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ogb-chip.is-on {
+  background: var(--ogb-accent);
+  border-color: var(--ogb-accent);
+  color: #0b0f17;
+}
+.ogb-m-caption {
+  margin: 2px 0 10px !important;
+  font-size: 12px;
+  color: var(--ogb-text-faint);
+}
+.ogb-m-list {
+  list-style: none;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 1px solid var(--ogb-border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.ogb-m-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 !important;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--ogb-border-soft);
+}
+.ogb-m-row:last-child {
+  border-bottom: 0;
+}
+.ogb-m-row.is-sat {
+  background: rgba(255, 107, 107, 0.07);
+}
+.ogb-m-rank {
+  width: 16px;
+  font-size: 12px;
+  color: var(--ogb-text-faint);
+  text-align: right;
+}
+.ogb-m-main {
+  flex: 1;
+  min-width: 0;
+}
+.ogb-m-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.ogb-m-name {
+  font-weight: 600;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ogb-m-name .ogb-dot {
+  display: inline-block;
+  margin-right: 6px;
+}
+.ogb-m-val {
+  font-size: 14px;
+  white-space: nowrap;
+}
+.ogb-m-val.is-best {
+  color: var(--ogb-good);
+  font-weight: 700;
+}
+.ogb-m-track {
+  margin-top: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--ogb-border-soft);
+}
+.ogb-m-bar {
+  height: 100%;
+  border-radius: 3px;
+  opacity: 0.85;
+}
+.ogb-m-bar.is-off {
+  background: repeating-linear-gradient(135deg, #ff6b6b 0 6px, rgba(255, 107, 107, 0.35) 6px 12px);
+}
+.ogb-tag {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 0 5px;
+  border-radius: 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 16px;
+  vertical-align: 1px;
+  border: 1px solid var(--ogb-border);
+  color: var(--ogb-text-dim);
+}
+.ogb-tag.is-gov {
+  border-color: #3b4a66;
+}
+.ogb-tag.is-relay {
+  border-style: dashed;
+}
+.ogb-tag.is-bad {
+  color: var(--ogb-bad, #ff6b6b);
+  border-color: rgba(255, 107, 107, 0.5);
+}
+.ogb-tag.is-warn {
+  color: #e8b04a;
+  border-color: rgba(232, 176, 74, 0.5);
+}
+.ogb-m-legend {
+  margin: 8px 0 0 !important;
+  font-size: 11.5px;
 }
 </style>
