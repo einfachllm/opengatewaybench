@@ -2,9 +2,11 @@
 # docker/Dockerfile, seeded from targets/einfachllm/config. Merged over
 # ../../compose.yaml by run.sh; relative paths resolve against loadtest/.
 #
-# Replica setup: gateway-lb (nginx) owns
-# GATEWAY_PORT so `--replicas N` works, and Redis carries the exact
-# cross-pod rate-limit counters (routing.resilience.redis.url).
+# Port / replica setup:
+# - Single replica (default): compose-single.yaml publishes GATEWAY_PORT
+#   directly on `gateway` (no nginx hop, matching every other target).
+# - Multi-replica (`--replicas > 1`): compose-lb.yaml adds `gateway-lb` (nginx)
+#   owning GATEWAY_PORT, and Redis carries exact cross-pod rate-limit counters.
 
 services:
   gateway:
@@ -35,8 +37,8 @@ services:
         condition: service_healthy
     volumes:
       - ./targets/einfachllm/config:/app/config:ro
-    # No host port: gateway-lb owns GATEWAY_PORT so replicas can share one
-    # published address.
+    # Published on the host by compose-single.yaml (1 replica) or fronted by
+    # gateway-lb in compose-lb.yaml (--replicas > 1).
     expose:
       - "8000"
 

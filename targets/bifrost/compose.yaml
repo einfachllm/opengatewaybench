@@ -37,8 +37,6 @@ services:
         soft: ${CONTAINER_NOFILE:-65536}
         hard: ${CONTAINER_NOFILE:-65536}
     depends_on:
-      postgres:
-        condition: service_healthy
       fake-llm:
         condition: service_healthy
     ports:
