@@ -1,6 +1,6 @@
 # einfachllm
 
-**Image:** `ghcr.io/einfachllm/einfachllm@sha256:e09480c3…` (v0.3.0), single
+**Image:** `ghcr.io/einfachllm/einfachllm@sha256:8cfb0bc3…` (v0.4.0), single
 process, Postgres behind it. The gateway migrates and seeds on boot; a key is
 minted with `POST /admin/keys` against the target's master key.
 

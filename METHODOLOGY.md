@@ -60,31 +60,55 @@ except in `13`, where fixed VUs *are* the load (closed loop).
 
 ## Strict capability tiers (`--mode relay|governance`)
 
-Comparing a stateless proxy (`enable_logging: false` / DB-less) against a
-gateway writing per-request Postgres spend logs without separating them
-conflates architecture with workload. Every target declares
-`TARGET_SUPPORTED_MODES`, and `./run.sh campaign` **requires** `-m relay` or
-`-m governance` so a campaign never mixes tiers:
+Comparing a proxy that persists nothing per request against a gateway that
+writes a cost/usage row for every request, without separating the two,
+conflates architecture with workload. The dividing line is **per-request
+database writes**, not whether a database exists at all: a target may hold keys
+in an in-memory, SQLite, or Postgres store and still be a *relay* as long as a
+request persists no row. Every target declares `TARGET_SUPPORTED_MODES`, and
+`./run.sh campaign` **requires** `-m relay` or `-m governance` so a campaign
+never mixes tiers.
 
-- **Strict `relay` tier** (stateless hot-path overhead — **zero per-request DB
-  writes**, request/usage/body logging OFF):
-  - `bifrost` (`enable_logging: false`, `logs_store.enabled: false`)
-  - `gomodel` (`LOGGING_ENABLED=false`, `USAGE_ENABLED=false`, SQLite auth only)
-  - `kong` (DB-less declarative config, HS256 JWT)
-  - `litellm` (`config-relay.yaml`: `disable_spend_logs: true`, `disable_error_logs: true`)
-  - `portkey` (OSS stateless proxy, no inbound auth)
-- **Strict `governance` tier** (DB-backed virtual keys + per-request
-  **token/usage metadata** persisted to the rig's **Postgres** on `PG_CPUSET`,
-  **full prompt/response body and header logging OFF** everywhere):
-  - `bifrost` (`config-governance.json`: Postgres `config_store` + `logs_store`, `disable_content_logging: true`)
-  - `einfachllm` (Postgres usage/cost rows; single-replica runs expose port 8000 directly without nginx)
-  - `gomodel` (`STORAGE_TYPE=postgresql`, `LOGGING_ENABLED=true`, `USAGE_ENABLED=true`, `LOGGING_LOG_BODIES=false`, `LOGGING_LOG_HEADERS=false`)
-  - `litellm` (`config.yaml`: Postgres `LiteLLM_SpendLogs`)
-  - `new-api` (Postgres `logs` + quota accounting)
+- **Strict `relay` tier** — hot path performs **zero per-request DB writes**
+  (request/usage/body logging off; keys cached in memory or a local store).
+- **Strict `governance` tier** — a per-request **usage/cost/metadata row** is
+  persisted to the rig's **Postgres** on `PG_CPUSET`, with **full
+  prompt/response body and header logging disabled on every target**.
 
 Targets that cannot satisfy a tier's contract fail fast if invoked with that
 `--mode` (e.g., `einfachllm`/`new-api` reject `--mode relay`; `kong`/`portkey`
 reject `--mode governance`).
+
+### Relay tier — what each gateway persists
+
+| gateway | per-request DB writes | key store | rate limits / budgets | notable settings |
+|---|---|---|---|---|
+| `bifrost` | none | SQLite config store (`/tmp/config.db`), read-only on the path | none | `enable_logging: false`, `logs_store.enabled: false`; virtual-key auth |
+| `gomodel` | none | SQLite (`auth_keys` only) | none enabled | `LOGGING_ENABLED=false`, `USAGE_ENABLED=false` |
+| `kong` | none | declarative `kong.yaml` loaded in memory | none (no `rate-limiting` plugin) | `KONG_DATABASE: off` (DB-less), HS256 JWT |
+| `litellm` | none | **Postgres** (`LiteLLM_*` key tables still run) | `rpm: 600` on `fake-limited` only | `config-relay.yaml`: `disable_spend_logs: true`, `disable_error_logs: true` |
+| `portkey` | none | n/a | none | OSS build has **no inbound auth**; provider chosen by request header |
+
+Note the nuance: `litellm` keeps a Postgres container in relay mode (virtual
+keys need it) but writes **no per-request spend/error rows**; `gomodel`/`bifrost`
+keep a local SQLite store for keys. "Relay" means the *request* leaves no row,
+not that the target is DB-free.
+
+### Governance tier — what each gateway persists
+
+| gateway | rows written per request | prompt/response body stored | key store | rate limits / budgets | notable settings |
+|---|---|---|---|---|---|
+| `einfachllm` | one `usage_logs` row (+ hourly rollups) | **no** (`audit_content` off by default) | Postgres | `fake-limited` 600/min (scenario `07` only) | usage sink is always on — its `enabled` switch is inert in this build; `Server-Timing: gateway,upstream`; Prometheus |
+| `bifrost` | one `logs` row (metadata) | **no** (`disable_content_logging: true`) | Postgres `config_store` | none | `logs_store` Postgres; `enforce_auth_on_inference: true` |
+| `gomodel` | one `request_logs` + one `usage` row | **no** (`LOGGING_LOG_BODIES=false`, `LOGGING_LOG_HEADERS=false`) | Postgres (`auth_keys`) | none enabled | `STORAGE_TYPE=postgresql`, `LOGGING_ENABLED=true`, `USAGE_ENABLED=true`, 30-day retention |
+| `litellm` | one `LiteLLM_SpendLogs` row | **no** (`store_prompts_in_spend_logs` unset → default off) | Postgres | `fake-limited` 600/min (scenario `07` only) | `config.yaml`: Postgres `LiteLLM_SpendLogs`, `num_workers` = gateway cores |
+| `new-api` | one consume `logs` row | **no** — verified `"content": null` in every consume log | Postgres (+ in-memory token cache) | all global/search/critical limits disabled | `SQL_DSN` Postgres, `BATCH_UPDATE_ENABLED=true`, `ERROR_LOG_ENABLED=false`, `CountToken=false` |
+
+The governance column also shows that "governance" is **not one write model**:
+`gomodel` writes two rows per request while the others write one, and
+`einfachllm`/`new-api`/`litellm` persist billing fields while `bifrost` stores
+only request metadata. Read governance numbers with that per-target write cost
+in mind.
 
 ## How a run is controlled
 
