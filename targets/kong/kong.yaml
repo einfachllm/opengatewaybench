@@ -22,6 +22,12 @@ services:
       - name: ai-proxy
         config:
           route_type: "preserve"
+          # ai-proxy only parses the request body (to read `model`, which the
+          # default-on model_name_header needs) up to this many bytes; the
+          # stock 8 KiB default leaves agentic 64 KiB bodies unparsed and the
+          # header_filter asserts "model name is missing". Raise well above the
+          # largest scenario payload.
+          max_request_body_size: 1048576
           model:
             provider: openai
             options:
