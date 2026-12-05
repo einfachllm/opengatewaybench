@@ -374,6 +374,197 @@
       "tier": "governance"
     },
     {
+      "base_target": "gomodel",
+      "extended": {
+        "cold_start_ms": 1143,
+        "gw_idle_mem_mib": 10.96,
+        "gw_image_mib": 17.778226852416992,
+        "net_p50_ms": 0.563439,
+        "net_p99_ms": 0.8892610000000001,
+        "stack_idle_mem_mib": 49.839999999999996,
+        "stack_image_mib": 161.4714641571045
+      },
+      "finished_utc": "2026-12-05T14:59:55Z",
+      "harness": {
+        "branch": "results/v0.4.0-core-relay-governance",
+        "commit": "def919821b9d7b5e6ed7a8e06013ee1bed96e51dc77cfad52b3ceec43cd7440a",
+        "dirty": true
+      },
+      "host": {
+        "cpu_model": "Cortex-X925 / Cortex-A725",
+        "docker": "29.6.2",
+        "hostname": "thinkstationpgx-a688",
+        "kernel": "7.0.0-1025-nvidia",
+        "logical_cpus": 20,
+        "mem_total_mib": 124544
+      },
+      "k6_exit_code": 0,
+      "k6_exit_codes": [
+        0,
+        0,
+        0
+      ],
+      "limits": {
+        "gateway_cpus": 1.0,
+        "gateway_cpuset": "0",
+        "gateway_mem_mib": 512,
+        "replicas": 1
+      },
+      "load_target": 200,
+      "load_unit": "req/s",
+      "median": {
+        "achieved_rps": 200.00833333333333,
+        "dropped_iterations": 0,
+        "error_rate": 0,
+        "gw_cpu_avg_pct": 12.437179487179487,
+        "gw_mem_max_mib": 25.89,
+        "p50_ms": 0.81187,
+        "p95_ms": 1.154109,
+        "p99_ms": 2.281626,
+        "rps_per_stack_cpu_pct": 10.497147048136833,
+        "stack_cpu_avg_pct": 19.053589743589743,
+        "stack_mem_max_mib": 169.95000000000002
+      },
+      "methodology_note": [
+        "The harness tree was dirty; the recorded commit does not describe the exact code that ran."
+      ],
+      "overhead_source": "not available (GoModel exposes Prometheus metrics, no timing header)",
+      "params": {
+        "GENERATOR": "k6"
+      },
+      "per_repetition": [
+        {
+          "achieved_rps": 200.00833333333333,
+          "dropped_iterations": 0,
+          "error_rate": 0,
+          "gw_cpu_avg_pct": 12.437179487179487,
+          "gw_mem_max_mib": 25.56,
+          "p50_ms": 0.81187,
+          "p95_ms": 1.144957,
+          "p99_ms": 2.263226,
+          "rps_per_stack_cpu_pct": 10.497147048136833,
+          "stack_cpu_avg_pct": 19.053589743589743,
+          "stack_mem_max_mib": 171.20000000000002
+        },
+        {
+          "achieved_rps": 200.00833333333333,
+          "dropped_iterations": 0,
+          "error_rate": 0,
+          "gw_cpu_avg_pct": 12.580512820512821,
+          "gw_mem_max_mib": 25.89,
+          "p50_ms": 0.806846,
+          "p95_ms": 1.154109,
+          "p99_ms": 2.281626,
+          "rps_per_stack_cpu_pct": 10.27859768872959,
+          "stack_cpu_avg_pct": 19.45871794871795,
+          "stack_mem_max_mib": 168.38
+        },
+        {
+          "achieved_rps": 200.00833333333333,
+          "dropped_iterations": 0,
+          "error_rate": 0,
+          "gw_cpu_avg_pct": 12.2305,
+          "gw_mem_max_mib": 26.18,
+          "p50_ms": 0.814158,
+          "p95_ms": 1.288076,
+          "p99_ms": 2.9306,
+          "rps_per_stack_cpu_pct": 10.638316733818241,
+          "stack_cpu_avg_pct": 18.80075,
+          "stack_mem_max_mib": 169.95000000000002
+        }
+      ],
+      "profile": "small",
+      "profile_values": {
+        "FAKE_CPUS": "0.5",
+        "FAKE_CPUSET": "2",
+        "FAKE_MEM": "256m",
+        "GATEWAY_CPUS": "1",
+        "GATEWAY_CPUSET": "0",
+        "GATEWAY_DB_MAX_CONNECTIONS": "8",
+        "GATEWAY_MEM": "512m",
+        "K6_CPUS": "1",
+        "K6_CPUSET": "3",
+        "K6_MEM": "2g",
+        "MON_CPUSET": "2",
+        "PG_CPUS": "1",
+        "PG_CPUSET": "1",
+        "PG_MAX_CONNECTIONS": "100",
+        "PG_MEM": "1g",
+        "PG_SHARED_BUFFERS": "128MB"
+      },
+      "repetitions": 3,
+      "run": "20261205T145123Z_08-messages-nonstream_gomodel_small_governance",
+      "scenario": "08-messages-nonstream.js",
+      "slo_passed": true,
+      "spread": {
+        "achieved_rps": {
+          "max": 200.00833333333333,
+          "min": 200.00833333333333,
+          "n": 3
+        },
+        "dropped_iterations": {
+          "max": 0,
+          "min": 0,
+          "n": 3
+        },
+        "error_rate": {
+          "max": 0,
+          "min": 0,
+          "n": 3
+        },
+        "gw_cpu_avg_pct": {
+          "max": 12.580512820512821,
+          "min": 12.2305,
+          "n": 3
+        },
+        "gw_mem_max_mib": {
+          "max": 26.18,
+          "min": 25.56,
+          "n": 3
+        },
+        "p50_ms": {
+          "max": 0.814158,
+          "min": 0.806846,
+          "n": 3
+        },
+        "p95_ms": {
+          "max": 1.288076,
+          "min": 1.144957,
+          "n": 3
+        },
+        "p99_ms": {
+          "max": 2.9306,
+          "min": 2.263226,
+          "n": 3
+        },
+        "rps_per_stack_cpu_pct": {
+          "max": 10.638316733818241,
+          "min": 10.27859768872959,
+          "n": 3
+        },
+        "stack_cpu_avg_pct": {
+          "max": 19.45871794871795,
+          "min": 18.80075,
+          "n": 3
+        },
+        "stack_mem_max_mib": {
+          "max": 171.20000000000002,
+          "min": 168.38,
+          "n": 3
+        }
+      },
+      "started_utc": "2026-12-05T14:51:42Z",
+      "target": "gomodel",
+      "target_provenance": {
+        "built_from_source": false,
+        "digest": "sha256:4ba44c41dc55d44afbae68cac1108e5217f011d0ac1bdcda28189346a7122541",
+        "image": "enterpilot/gomodel@sha256:4ba44c41dc55d44afbae68cac1108e5217f011d0ac1bdcda28189346a7122541",
+        "pinned": true,
+        "version": "GoModel v0.2.9 (enterpilot/gomodel@sha256:4ba44c41\u2026), single Go binary, Postgres usage+metadata logs on, bodies off"
+      },
+      "tier": "governance"
+    },
+    {
       "base_target": "kong",
       "extended": {
         "net_p50_ms": 0.46833299999999994,
