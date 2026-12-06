@@ -24,8 +24,8 @@ services:
       KONG_LOG_LEVEL: warn
     cpuset: "${GATEWAY_CPUSET:?}"
     cpus: ${GATEWAY_CPUS:?}
-    mem_limit: ${KONG_MEM:-1g}
-    memswap_limit: ${KONG_MEM:-1g}
+    mem_limit: ${GATEWAY_MEM:-${KONG_MEM:-1g}}
+    memswap_limit: ${GATEWAY_MEM:-${KONG_MEM:-1g}}
     ulimits:
       nofile:
         soft: ${CONTAINER_NOFILE:-65536}

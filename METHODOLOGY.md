@@ -28,7 +28,7 @@ run reproducibly on the same hardware profile:
   `tool_calls`), exposing JSON serialization, schema validation, and GC tail
   latency.
 
-## Extended scenarios (`scenarios/extended/05..13`)
+## Extended scenarios (`scenarios/extended/05..16`)
 
 Specialized scenarios live under `scenarios/extended/`. They remain runnable via
 `./run.sh run <id>` or `./run.sh suite --with-extended`, but are kept separate
@@ -53,6 +53,21 @@ from the core cross-target matrix:
 - **`13-chat-stream-concurrency`**: Closed-loop streamed concurrency (10 → 100
   open SSE streams). Its load unit is **streams, not req/s**, so its figures
   are never read against an arrival-rate run.
+- **`14-budget-limits`** (einfachllm only): a model carrying **both** a money
+  budget and an rpm ceiling is driven just above the cap, so the 429s are
+  classified by `error.type` — `insufficient_quota` (budget) vs
+  `rate_limit_exceeded` (rpm) — proving which ceiling wins and that neither
+  leaks.
+- **`15-team-budget`** (einfachllm only): many keys in **one team** share a
+  lifetime budget; high-churn (`fake-fast`) or deep-concurrency
+  (`fake-realistic`) load measures **overspend** (served × cost vs the ceiling)
+  — locally and with `--replicas N`, where the Postgres spend ledger must hold
+  across pods.
+- **`16-sink-capacity`** (einfachllm only): steps the arrival rate and, from the
+  per-second per-replica `/metrics` sink series (queue depth, dropped), reports
+  the rate at which the async usage sink starts to fall behind (`queue_depth`
+  climbing) versus dropping rows — separating a throughput backlog from data
+  loss.
 
 Constant arrival rate, not constant VUs: if the gateway slows down, that shows
 up as latency and dropped iterations instead of quietly lowering the load —

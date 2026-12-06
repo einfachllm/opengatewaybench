@@ -448,6 +448,145 @@ snapshot_metrics() {
   curl -fsS "http://127.0.0.1:$GATEWAY_PORT$TARGET_METRICS_PATH" >"$1" || true
 }
 
+# Replica IDs of a service as a space-separated list (scaled services have one
+# per replica; `compose ps -q` returns all of them).
+gateway_replica_ids() {
+  compose ps -q gateway 2>/dev/null | tr '\n' ' '
+}
+
+# Scrape the usage-sink gauges from EVERY gateway replica's /metrics and emit a
+# per-pod JSON array. This is what lets the report distinguish rows that are
+# merely QUEUED (sink_queue_depth > 0, not yet flushed) from rows actually
+# DROPPED (sink_dropped_total), instead of lumping both into "lost".
+#
+# The image has a shell but no curl/wget, so we do not exec into it: instead
+# resolve each replica's container IP and scrape :8000 directly from the host.
+# The published $GATEWAY_PORT only reaches the LB (or pod 1) in a multi-replica
+# run, so the per-pod IP is essential.
+scrape_sink_metrics() {
+  local out="$1" ids id idx=0
+  [[ -n "${TARGET_METRICS_PATH:-}" ]] || { printf '[]\n' >"$out"; return 0; }
+  ids="$(gateway_replica_ids)"
+  [[ -n "${ids// /}" ]] || { printf '[]\n' >"$out"; return 0; }
+  local -a pods=()
+  for id in $ids; do
+    idx=$((idx + 1))
+    local ip text
+    ip="$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$id" 2>/dev/null || true)"
+    text=""
+    if [[ -n "$ip" ]]; then
+      text="$(curl -fsS --max-time 5 "http://$ip:8000$TARGET_METRICS_PATH" 2>/dev/null || true)"
+    fi
+    pods+=("$(python3 - "$idx" "$id" "$text" <<'PY' 2>/dev/null || echo '{}'
+import json, re, sys
+idx, cid, text = sys.argv[1], sys.argv[2], sys.argv[3]
+def val(pat):
+    m = re.search(pat, text)
+    return float(m.group(1)) if m else None
+print(json.dumps({
+    "replica": int(idx),
+    "id": cid[:12],
+    "usage_queue_depth": val(r'einfachllm_sink_queue_depth\{sink="usage"\}\s+([0-9.eE+-]+)'),
+    "usage_dropped_total": val(r'einfachllm_sink_dropped_total\{sink="usage"\}\s+([0-9.eE+-]+)'),
+    "stranded_spend": val(r'einfachllm_stranded_spend\s+([0-9.eE+-]+)'),
+}))
+PY
+)")
+  done
+  python3 - "${pods[@]}" <<'PY' >"$out"
+import json, sys
+out = []
+for raw in sys.argv[1:]:
+    try:
+        out.append(json.loads(raw))
+    except Exception:
+        pass
+print(json.dumps(out))
+PY
+}
+
+# Sample the summed usage-sink queue depth across all replicas every ~1 s while
+# a run is in flight, so a ramp can show WHERE the sink starts falling behind
+# (depth climbing) vs keeping up. Writes one JSON line per sample:
+#   {"ts": <epoch>, "queue_depth": sum, "dropped": sum, "stranded_spend": sum,
+#    "replicas": N}
+sample_sink_series() {
+  local out="$1"
+  [[ -n "${TARGET_METRICS_PATH:-}" ]] || return 0
+  : >"$out"
+  while true; do
+    local tmp ts json
+    tmp="$(mktemp)"
+    scrape_sink_metrics "$tmp" 2>/dev/null || { rm -f "$tmp"; sleep 1; continue; }
+    ts="$(date -u +%s.%N)"
+    json="$(python3 - "$tmp" "$ts" <<'PY' 2>/dev/null || true
+import json, sys
+try:
+    pods = json.load(open(sys.argv[1]))
+except Exception:
+    pods = []
+ts = float(sys.argv[2])
+depth = sum(p.get("usage_queue_depth") or 0 for p in pods if isinstance(p.get("usage_queue_depth"), (int, float)))
+dropped = sum(p.get("usage_dropped_total") or 0 for p in pods if isinstance(p.get("usage_dropped_total"), (int, float)))
+stranded = sum(p.get("stranded_spend") or 0 for p in pods if isinstance(p.get("stranded_spend"), (int, float)))
+if pods:
+    print(json.dumps({"ts": ts, "queue_depth": depth, "dropped": dropped,
+                      "stranded_spend": stranded, "replicas": len(pods)}))
+PY
+)"
+    rm -f "$tmp"
+    [[ -n "$json" ]] && printf '%s\n' "$json" >>"$out"
+    sleep 1
+  done
+}
+
+# Poll every gateway replica's usage queue_depth until the summed depth reaches
+# 0 (fully flushed) or a bounded deadline passes. Writes a small JSON trace of
+# the drain so the report can show how long the backlog took to clear.
+drain_usage_sink() {
+  # Default 300 s: a deep backlog at 5 pods drains at only ~500 rows/s
+  # aggregate (~100/pod — the sink is throughput-bound), so 100k queued takes
+  # ~200 s. A shorter default would time out and understate what actually
+  # flushed. Override with USAGE_DRAIN_TIMEOUT.
+  local out="$1" deadline_secs="${USAGE_DRAIN_TIMEOUT:-300}" i max iters
+  max="$deadline_secs"; iters=$((max * 2))   # ~2 samples/s
+  local -a trace=()
+  for ((i = 0; i < iters; i++)); do
+    local tmp
+    tmp="$(mktemp)"
+    scrape_sink_metrics "$tmp" || true
+    local depth
+    depth="$(python3 - "$tmp" <<'PY' 2>/dev/null || echo "-1"
+import json, sys
+try:
+    pods = json.load(open(sys.argv[1]))
+except Exception:
+    print(-1); raise SystemExit
+ds = [p.get("usage_queue_depth") for p in pods if isinstance(p.get("usage_queue_depth"), (int, float))]
+print(int(sum(ds)) if ds else 0)
+PY
+)"
+    local el
+    el="$(python3 -c "print(round($i/2,1))")"
+    trace+=("{\"t_s\":$el,\"queue_depth\":$depth}")
+    rm -f "$tmp"
+    if [[ "$depth" == "0" ]]; then break; fi
+    sleep 0.5
+  done
+  python3 - "${trace[@]}" <<'PY' >"$out" 2>/dev/null || printf '[]\n' >"$out"
+import json, sys, json as _j
+pts = []
+for raw in sys.argv[1:]:
+    try:
+        pts.append(_j.loads(raw))
+    except Exception:
+        pass
+print(json.dumps({"drained": (pts[-1]["queue_depth"] == 0) if pts else None,
+                  "final_queue_depth": pts[-1]["queue_depth"] if pts else None,
+                  "samples": pts}))
+PY
+}
+
 resolve_scenario() {
   local matches=() ext_matches=()
   mapfile -t matches < <(cd "$HERE/scenarios" && ls -1 "$1"*.js 2>/dev/null || true)
@@ -700,23 +839,35 @@ run_once() {
 
   local keys_count=0
   [[ "$scenario_name" == 06-* ]] && keys_count=200
+  # Scenario 15 is a team-budget test: many keys in ONE team, sharing a budget.
+  # Default to 200 keys so the pool is populated without an explicit KEYS_COUNT.
+  [[ "$scenario_name" == 15-* ]] && keys_count=200
   for kv in "${K6_ENV[@]}"; do
     [[ "$kv" == KEYS_COUNT=* ]] && keys_count="${kv#KEYS_COUNT=}"
   done
   if ((keys_count > 0)) && [[ "$TARGET" != "baseline" ]]; then
-    mint_key_pool "$keys_count"
+    # Scenario 15 mints into the budget team so its keys share that team's
+    # budget; every other scenario stays on the default `loadtest` team.
+    if [[ "$scenario_name" == 15-* ]]; then
+      GATEWAY_TEAM=budgetteam GATEWAY_USER=budget-svc mint_key_pool "$keys_count"
+    else
+      mint_key_pool "$keys_count"
+    fi
     run_env+=("API_KEYS_FILE=/state/api_keys.json")
   fi
 
   capture_idle_stats "$dir/idle_stats.jsonl"
   curl -fsS "http://127.0.0.1:$FAKE_PORT/stats" >"$dir/fake-stats-before.json"
   snapshot_metrics "$dir/metrics-before.prom"
+  scrape_sink_metrics "$dir/sink-before.json" || true
   if declare -F target_query_usage >/dev/null; then
     target_query_usage >"$dir/usage-before.json" || true
   fi
 
   sample_stats "$dir/stats.jsonl" &
   local sampler=$!
+  sample_sink_series "$dir/sink-samples.jsonl" &
+  local sink_sampler=$!
   local started finished code=0
   started="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
   log "running $scenario_file (repetition $rep, profile $PROFILE, target $TARGET, tier ${TARGET_TIER:-default}, generator $GENERATOR) -> results/$rel"
@@ -746,14 +897,25 @@ run_once() {
   finished="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
   kill "$sampler" 2>/dev/null || true
   wait "$sampler" 2>/dev/null || true
+  kill "$sink_sampler" 2>/dev/null || true
+  wait "$sink_sampler" 2>/dev/null || true
 
   curl -fsS "http://127.0.0.1:$FAKE_PORT/stats" >"$dir/fake-stats-after.json" || true
   snapshot_metrics "$dir/metrics-after.prom"
+  # Per-replica sink state captured the instant load stopped (pre-drain): this
+  # is where a "missing" usage row is attributed to still-QUEUED (depth>0) vs
+  # DROPPED (dropped delta) vs genuinely absent. sink-after.json = pre-drain.
+  scrape_sink_metrics "$dir/sink-after.json" || true
   if declare -F target_query_usage >/dev/null; then
-    # Let async spend-log batch writers drain before reconciling token totals
-    # (sampler and k6 are already stopped, so latency & CPU stats are untouched).
-    sleep "${USAGE_FLUSH_SECONDS:-2}"
+    # Drain the usage sink before reconciling token totals: poll the summed
+    # per-replica queue_depth down to 0 (bounded), rather than a fixed sleep
+    # that a real backlog outruns. Neither below affects measurement integrity:
+    # the sampler and k6 are already stopped, so latency & CPU stats are frozen.
+    drain_usage_sink "$dir/sink-drain.json"
     target_query_usage >"$dir/usage-after.json" || true
+    # Post-drain scrape: depth should now be ~0; rows written = delta of
+    # usage-before/after, which should reconcile with fake-llm ground truth.
+    scrape_sink_metrics "$dir/sink-after-drain.json" || true
   fi
   if [[ "$TARGET" != "baseline" ]]; then
     compose logs --no-color --since "$started" gateway >"$dir/gateway.log" 2>&1 || true
@@ -902,12 +1064,18 @@ PY
       cur_sfile="${pair%%|*}"
       cur_target="${pair#*|}"
       cur_dir="${run_dirs[$pair]}"
-      (
+      # Run each cell in a subshell so one target's failure (e.g. a load
+      # generator that cannot reach the top step) does not abort the whole
+      # campaign: record it and continue to the remaining targets.
+      if ! (
         TARGET="$cur_target"
         resolve_target
         FRESH=1
         run_once "$cur_sfile" "$cur_dir" "$rep"
-      )
+      ); then
+        log "warn: ${cur_target} ${cur_sfile##*/} rep ${rep} failed; continuing campaign"
+        printf '%s\n' "{\"round\": $rep, \"target\": \"$cur_target\", \"scenario\": \"$(basename "$cur_sfile" .js)\", \"status\": \"failed\"}" >>"$schedule_log"
+      fi
     done
   done
 

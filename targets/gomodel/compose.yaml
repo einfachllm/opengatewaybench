@@ -36,8 +36,8 @@ services:
       LOG_FORMAT: text
     cpuset: "${GATEWAY_CPUSET:?}"
     cpus: ${GATEWAY_CPUS:?}
-    mem_limit: ${GOMODEL_MEM:-512m}
-    memswap_limit: ${GOMODEL_MEM:-512m}
+    mem_limit: ${GATEWAY_MEM:-${GOMODEL_MEM:-512m}}
+    memswap_limit: ${GATEWAY_MEM:-${GOMODEL_MEM:-512m}}
     ulimits:
       nofile:
         soft: ${CONTAINER_NOFILE:-65536}

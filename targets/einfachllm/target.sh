@@ -39,27 +39,36 @@ target_pre_up() {
   compose rm -sf gateway >/dev/null
 }
 
+# Keys default to the `loadtest` team/user. Scenario 15 selects a different
+# team (and that team's budget) via GATEWAY_TEAM / GATEWAY_USER, so a budget
+# test never shares a ceiling with the throughput scenarios. These are read at
+# CALL time (not source time) so run.sh can switch teams per scenario.
+mint_team() { printf '%s' "${GATEWAY_TEAM:-loadtest}"; }
+mint_user() { printf '%s' "${GATEWAY_USER:-loadtest-svc}"; }
+
 target_mint_key() {
-  local resp
+  local resp team user
+  team="$(mint_team)"; user="$(mint_user)"
   resp="$(curl -fsS -X POST "http://127.0.0.1:$GATEWAY_PORT/admin/keys" \
     -H "Authorization: Bearer $MASTER_KEY" -H 'Content-Type: application/json' \
-    -d "{\"team_id\":\"loadtest\",\"user_id\":\"loadtest-svc\",\"name\":\"loadtest-$(date -u +%Y%m%dT%H%M%SZ)\"}")" \
+    -d "{\"team_id\":\"$team\",\"user_id\":\"$user\",\"name\":\"loadtest-$(date -u +%Y%m%dT%H%M%SZ)\"}")" \
     || die "minting an API key failed (is the tenancy seeded? see targets/einfachllm/config/einfachllm.yaml)"
   python3 -c 'import json,sys; print(json.load(sys.stdin)["key"])' <<<"$resp"
 }
 
 target_mint_keys() {
   local count="${1:-100}"
-  python3 - "$GATEWAY_PORT" "$MASTER_KEY" "$count" <<'PY'
+  python3 - "$GATEWAY_PORT" "$MASTER_KEY" "$count" "$(mint_team)" "$(mint_user)" <<'PY'
 import http.client, json, sys, time
 
 port, master_key, count = int(sys.argv[1]), sys.argv[2], int(sys.argv[3])
+team, user = sys.argv[4], sys.argv[5]
 conn = http.client.HTTPConnection("127.0.0.1", port, timeout=30)
 headers = {"Authorization": f"Bearer {master_key}", "Content-Type": "application/json"}
 stamp = int(time.time())
 keys = []
 for i in range(count):
-    body = json.dumps({"team_id": "loadtest", "user_id": "loadtest-svc", "name": f"lt-{stamp}-{i:04d}"})
+    body = json.dumps({"team_id": team, "user_id": user, "name": f"lt-{stamp}-{i:04d}"})
     conn.request("POST", "/admin/keys", body=body, headers=headers)
     resp = conn.getresponse()
     raw = resp.read()
@@ -96,22 +105,35 @@ target_query_usage() {
   fi
   local tbl pcol ccol row
   IFS='|' read -r tbl pcol ccol <<<"$meta"
+  # Sum cost too when the table exposes it (usage_logs does); it is optional so
+  # older/renamed tables still reconcile tokens.
+  local cost_sel="0"
+  local cost_col
+  cost_col="$(compose exec -T postgres psql -U einfachllm -d einfachllm -At -c \
+    "SELECT column_name FROM information_schema.columns WHERE table_schema='public' AND table_name='$tbl' AND column_name='cost' LIMIT 1;" 2>/dev/null | head -n1 || true)"
+  [[ -n "$cost_col" ]] && cost_sel="COALESCE(SUM(\"cost\"),0)"
   row="$(compose exec -T postgres psql -U einfachllm -d einfachllm -At -c \
-    "SELECT COUNT(*), COALESCE(SUM(\"$pcol\"),0), COALESCE(SUM(\"$ccol\"),0) FROM \"$tbl\";" 2>/dev/null | head -n1 || true)"
+    "SELECT COUNT(*), COALESCE(SUM(\"$pcol\"),0), COALESCE(SUM(\"$ccol\"),0), $cost_sel FROM \"$tbl\";" 2>/dev/null | head -n1 || true)"
   python3 - "$tbl" "$row" <<'PY'
 import json, sys
 tbl, raw = sys.argv[1], sys.argv[2].strip()
 parts = raw.split("|") if raw else []
-if len(parts) == 3:
+if len(parts) >= 3:
     rows, pt, ct = int(parts[0]), int(parts[1]), int(parts[2])
-    print(json.dumps({
+    out = {
         "supported": True,
         "table": tbl,
         "rows": rows,
         "prompt_tokens": pt,
         "completion_tokens": ct,
         "total_tokens": pt + ct,
-    }))
+    }
+    if len(parts) >= 4:
+        try:
+            out["cost"] = float(parts[3])
+        except ValueError:
+            pass
+    print(json.dumps(out))
 else:
     print(json.dumps({"supported": False}))
 PY
