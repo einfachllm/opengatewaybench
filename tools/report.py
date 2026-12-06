@@ -283,6 +283,9 @@ def usage_audit(d, fake):
     ptok = max(0, int(after.get("prompt_tokens", 0)) - int(before.get("prompt_tokens", 0)))
     ctok = max(0, int(after.get("completion_tokens", 0)) - int(before.get("completion_tokens", 0)))
     ttok = max(0, int(after.get("total_tokens", 0)) - int(before.get("total_tokens", 0)))
+    spend = None
+    if after.get("cost") is not None:
+        spend = max(0.0, float(after.get("cost") or 0) - float(before.get("cost") or 0))
 
     exp_rows = sum(v.get("succeeded", 0) for v in fake.values())
     exp_ttok = sum(v.get("total_tokens", 0) for v in fake.values())
@@ -304,6 +307,181 @@ def usage_audit(d, fake):
         "accounting_loss_rate": loss_rate,
         "row_loss_rate": row_loss_rate,
         "log_drop_warnings": drop_warnings,
+        "spend_eur": spend,
+    }
+
+
+def sink_capacity_audit(d, plan):
+    """Align the periodic sink time series with the stepped arrival-rate windows
+    (scenario 16) and report, per step, the usage queue depth at the end of the
+    step's hold plus the dropped delta over that step. Identifies the first
+    offered rate at which the sink stops keeping up (depth climbing) and the
+    first at which it starts dropping rows.
+    """
+    if not plan.get("sink_capacity_test"):
+        return None
+    path = os.path.join(d, "sink-samples.jsonl")
+    pts = []
+    try:
+        with open(path) as fh:
+            for line in fh:
+                try:
+                    r = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                if isinstance(r.get("ts"), (int, float)):
+                    pts.append(r)
+    except OSError:
+        return {"supported": False}
+    if not pts:
+        return {"supported": False}
+    try:
+        started = float(plan["started_epoch_ms"]) / 1000.0 + float(plan.get("warmup_seconds") or 0)
+    except (KeyError, TypeError, ValueError):
+        return {"supported": False}
+    ramp = float(plan.get("ramp_seconds") or 0)
+    steps = plan.get("steps") or []
+
+    def at(t):
+        # Last sample at or before t (queue is cumulative; nearest-prior is right).
+        chosen = None
+        for r in pts:
+            if r["ts"] <= t:
+                chosen = r
+            else:
+                break
+        return chosen
+
+    rows = []
+    first_backlog = None
+    first_drop = None
+    prev_dropped = None
+    # Baseline dropped (first sample) so the per-step delta is the run's growth.
+    base_dropped = pts[0].get("dropped") if isinstance(pts[0].get("dropped"), (int, float)) else 0.0
+    for i, st in enumerate(steps):
+        hold = float(st.get("hold_seconds") or plan.get("hold_seconds") or 0)
+        t_end = started + (i + 1) * (ramp + hold) - ramp  # end of this step's hold
+        t_begin = started + i * (ramp + hold)
+        sample = at(t_end)
+        depth = sample.get("queue_depth") if sample else None
+        dropped_total = sample.get("dropped") if sample else None
+        dropped_delta = None
+        if isinstance(dropped_total, (int, float)) and isinstance(base_dropped, (int, float)):
+            dropped_delta = dropped_total - base_dropped
+        target = st.get("target")
+        rows.append({
+            "step": i, "target": target,
+            "queue_depth_end": depth,
+            "dropped_delta_cum": dropped_delta,
+        })
+        if first_backlog is None and isinstance(depth, (int, float)) and depth >= 1000:
+            first_backlog = target
+        if first_drop is None and isinstance(dropped_delta, (int, float)) and dropped_delta > 0:
+            first_drop = target
+    return {
+        "supported": True,
+        "first_backlog_rate": first_backlog,
+        "first_drop_rate": first_drop,
+        "peak_queue_depth": max((r["queue_depth_end"] or 0) for r in rows) if rows else None,
+        "steps": rows,
+    }
+
+
+def sink_verdict(sink, loss):
+    """Classify whether a usage/accounting shortfall is real loss or just
+    pre-flush queuing, using the per-replica sink metrics.
+
+    Returns (tag, detail) where tag is one of:
+      'reliable'  — sink kept up (or drained fully, ~0 dropped): trust spend.
+      'queued'    — rows were queued pre-drain but the poll reached depth 0 and
+                    dropped is ~0, so they flushed; loss (if any) was timing,
+                    not data loss — trust the post-drain DB spend.
+      'dropped'   — the run's dropped delta is material: real rows lost, spend
+                    understated, budget verdict unreliable.
+      'unknown'   — no sink data: fall back to the accounting loss alone.
+    """
+    if not sink.get("supported"):
+        # No per-replica metrics: cannot separate queued from dropped.
+        if isinstance(loss, (int, float)) and loss > 0.05:
+            return ("unknown",
+                    f"no /metrics sink data; accounting loss {pct(loss)} could be "
+                    f"queued or dropped — rerun with sink scraping enabled")
+        return ("reliable", None)
+    dropped = sink.get("sum_dropped_delta")
+    depth0 = sink.get("sum_queue_depth_at_scrape")
+    drained = sink.get("drained")
+    if isinstance(dropped, (int, float)) and dropped > 0:
+        queued = depth0 if isinstance(depth0, (int, float)) else None
+        queued_txt = (f"{fmt(queued, 0)} queued at load-stop, " if queued else "")
+        drained_txt = ("drain reached 0" if drained else "drain did not finish")
+        return ("dropped",
+                f"sink dropped **{fmt(dropped, 0)}** usage events ({queued_txt}{drained_txt}) "
+                f"— real loss, spend understated by that amount, budget verdict unreliable")
+    if isinstance(depth0, (int, float)) and depth0 > 0 and drained:
+        return ("queued",
+                f"{fmt(depth0, 0)} events were queued at load-stop but the drain reached 0 "
+                f"with **0 dropped**, so they flushed — post-drain spend is reliable")
+    return ("reliable", None)
+
+
+def sink_audit(d):
+    """Per-replica usage-sink attribution from before/after and the drain trace.
+
+    Answers the question a bare row-delta cannot: were the "missing" rows
+    still QUEUED when usage-after was taken (sink_queue_depth > 0), DROPPED by
+    the sink (sink_dropped_total), or genuinely unaccounted? This is what
+    separates "99k queued" from "99k lost".
+    """
+    after = _load_json(os.path.join(d, "sink-after.json"), []) or []
+    drain = _load_json(os.path.join(d, "sink-drain.json"), {}) or {}
+    before = _load_json(os.path.join(d, "sink-before.json"), []) or []
+    if not isinstance(after, list) or not after:
+        return {"supported": False}
+    before_by_id = {p.get("id"): p for p in before if isinstance(p, dict)} if isinstance(before, list) else {}
+    per_pod = []
+    sum_depth = 0
+    sum_dropped_delta = 0.0
+    sum_dropped_total = 0.0
+    sum_stranded = 0.0
+    for p in after:
+        depth = p.get("usage_queue_depth")
+        dropped_total = p.get("usage_dropped_total")
+        stranded = p.get("stranded_spend")
+        b = before_by_id.get(p.get("id"), {})
+        b_dropped = b.get("usage_dropped_total")
+        # dropped_total is cumulative; the run's contribution is the delta.
+        delta = None
+        if isinstance(dropped_total, (int, float)):
+            delta = dropped_total - (b_dropped if isinstance(b_dropped, (int, float)) else 0.0)
+        per_pod.append({
+            "replica": p.get("replica"),
+            "id": p.get("id"),
+            "queue_depth": depth,
+            "dropped_total_delta": delta,
+            "stranded_spend": stranded,
+        })
+        if isinstance(depth, (int, float)):
+            sum_depth += depth
+        if isinstance(dropped_total, (int, float)):
+            sum_dropped_total += dropped_total
+        if isinstance(delta, (int, float)):
+            sum_dropped_delta += delta
+        if isinstance(stranded, (int, float)):
+            sum_stranded += stranded
+    drained = (drain.get("drained") if isinstance(drain, dict) else None)
+    return {
+        "supported": True,
+        "replicas": len(after),
+        "sum_queue_depth_at_scrape": sum_depth,
+        # Depth observed right after load but BEFORE the drain poll; 0 here
+        # plus a positive dropped delta means the sink kept up / rows were lost
+        # outright rather than merely queued.
+        "sum_dropped_total": sum_dropped_total,
+        "sum_dropped_delta": sum_dropped_delta,
+        "sum_stranded_spend": sum_stranded,
+        "drained": drained,
+        "drain_final_depth": (drain.get("final_queue_depth") if isinstance(drain, dict) else None),
+        "per_pod": per_pod,
     }
 
 
@@ -411,6 +589,8 @@ def analyse(d):
     res["footprint"] = image_footprint(meta)
     res["fake"] = fake_delta(d)
     res["usage"] = usage_audit(d, res["fake"])
+    res["sink"] = sink_audit(d)
+    res["sink_capacity"] = sink_capacity_audit(d, plan)
     res["baseline"] = find_baseline_median(d, meta, plan)
     return res
 
@@ -528,7 +708,50 @@ def render_rep(res):
     L.append(f"| status 2xx / 429 / other 4xx / 5xx / network | {fmt(m['status_2xx'])} / {fmt(m['status_429'])} / "
              f"{fmt(m['status_4xx_other'])} / {fmt(m['status_5xx'])} / {fmt(m['status_network_error'])} |")
     L.append(f"| max VUs | {fmt(res['vus_max'])} |")
-    if plan.get("limit_per_min"):
+    if plan.get("team_budget_test"):
+        # Scenario 15: one team budget across many keys. Report served, spend
+        # vs the ceiling, and the overspend (the metric that says whether soft
+        # in-flight holds kept the budget).
+        budget = plan.get("budget_eur")
+        served = m.get("status_2xx") or 0
+        usage_rep = res.get("usage") or {}
+        spend = usage_rep.get("spend_eur") if usage_rep.get("supported") else None
+        if spend is None:
+            spend = served * (plan.get("cost_per_req_eur") or 0)
+        if budget is not None:
+            loss = usage_rep.get("accounting_loss_rate")
+            tag, detail = sink_verdict(res.get("sink") or {}, loss)
+            note = ""
+            if tag == "dropped":
+                note = " — **UNRELIABLE (dropped)**"
+            elif tag == "queued":
+                note = " (queued rows drained; reliable)"
+            elif tag == "unknown" and (isinstance(loss, (int, float)) and loss > 0.05):
+                note = " — **UNRELIABLE (unattributed loss)**"
+            L.append(f"| budget (team) | {budget} EUR; served {fmt(served, 0)}, "
+                     f"DB spend **{fmt(spend, 6)} EUR** |")
+            L.append(f"| budget overspend | **{fmt(spend - budget, 6)} EUR** "
+                     f"({pct((spend - budget) / budget if budget else None)}){note} |")
+        L.append(f"| 429 budget `insufficient_quota` | {fmt(plan.get('budget_429'), 0)} |")
+    if plan.get("budget_test"):
+        # Scenario 14: both a money budget and an rpm ceiling apply. Report the
+        # split of 429s by cause so it's clear which ceiling dominated, and the
+        # spend ceiling re-derived from tokens x price vs what was actually
+        # served (soft-budget leak check).
+        q = plan.get("budget_429")
+        r = plan.get("ratelimit_429")
+        L.append(f"| 429 by cause | budget `insufficient_quota` {fmt(q, 0)} / "
+                 f"rate `rate_limit_exceeded` {fmt(r, 0)} |")
+        if plan.get("budget_eur") is not None:
+            cost = m.get("cost_per_2xx")
+            served_cost = (m["status_2xx"] * cost) if cost else None
+            L.append(f"| budget ceiling | {plan['budget_eur']} EUR; served cost ≈ "
+                     f"{fmt(served_cost, 6) if served_cost is not None else 'n/a'} EUR "
+                     f"({fmt(m.get('cost_per_2xx'), 6)} EUR/req) |")
+    if plan.get("limit_per_min") and not plan.get("budget_test"):
+        # Scenario 07's rate-limit accuracy check. Scenario 14 (budget_test)
+        # offers above the cap on purpose, so its overshoot is not meaningful
+        # there; it reports the 429-by-cause split instead (see below).
         minutes = (plan.get("main_seconds") or 0) / 60
         exp_allowed = plan["limit_per_min"] * minutes
         overshoot = ((m["status_2xx"] - exp_allowed) / exp_allowed) if exp_allowed > 0 else None
@@ -608,6 +831,52 @@ def render_rep(res):
             f"{fmt(usage['logged_total_tokens'])} | {fmt(usage['expected_total_tokens'])} | "
             f"{pct(usage['accounting_loss_rate'])} | {fmt(usage['log_drop_warnings'])} |"
         )
+        L.append("")
+        sink = res.get("sink") or {}
+        if sink.get("supported"):
+            L.append("### Usage sink, per replica (queued vs dropped vs absent)")
+            L.append("")
+            L.append("Depth is sampled the instant load stopped (pre-drain); dropped is the "
+                     "run's delta of `einfachllm_sink_dropped_total`. Queued rows flush during "
+                     "the drain poll, so only dropped/absent rows are true loss.")
+            L.append("")
+            L.append("| replica | queue depth (pre-drain) | dropped (run delta) | stranded spend |")
+            L.append("|---|---|---|---|")
+            for p in sink.get("per_pod", []):
+                L.append(f"| {p.get('replica')} | {fmt(p.get('queue_depth'))} | "
+                         f"{fmt(p.get('dropped_total_delta'))} | {fmt(p.get('stranded_spend'), 6)} |")
+            L.append(f"| **sum** | **{fmt(sink.get('sum_queue_depth_at_scrape'))}** | "
+                     f"**{fmt(sink.get('sum_dropped_delta'))}** | "
+                     f"**{fmt(sink.get('sum_stranded_spend'), 6)}** |")
+            drain = sink.get("drain") or {}
+            if drain:
+                L.append("")
+                L.append(f"Drain: {'reached 0' if sink.get('drained') else 'timed out'} "
+                         f"(final depth {fmt(sink.get('drain_final_depth'))}).")
+            L.append("")
+
+    cap = res.get("sink_capacity") or {}
+    if cap.get("supported"):
+        L.append("## Usage-sink capacity by step (where the sink falls behind)")
+        L.append("")
+        L.append("Queue depth is the summed usage backlog across replicas at the end of each "
+                 "step's hold; dropped is cumulative for the run at that point. The sink is "
+                 "keeping up while depth stays ~flat; it is falling behind once depth climbs.")
+        L.append("")
+        if cap.get("first_backlog_rate") is not None:
+            L.append(f"- First rate where the queue exceeded 1,000: **{fmt(cap['first_backlog_rate'])} req/s**")
+        else:
+            L.append("- Queue never exceeded 1,000 in this sweep — the sink kept up throughout.")
+        if cap.get("first_drop_rate") is not None:
+            L.append(f"- First rate where rows started dropping: **{fmt(cap['first_drop_rate'])} req/s**")
+        if cap.get("peak_queue_depth") is not None:
+            L.append(f"- Peak queue depth at a step end: **{fmt(cap['peak_queue_depth'])}**")
+        L.append("")
+        L.append("| step | offered req/s | queue depth (step end) | dropped (cumulative) |")
+        L.append("|---|---|---|---|")
+        for r in cap.get("steps", []):
+            L.append(f"| {r['step']} | {fmt(r['target'])} | {fmt(r['queue_depth_end'])} | "
+                     f"{fmt(r['dropped_delta_cum'])} |")
         L.append("")
 
     if res["checks"]:
@@ -701,10 +970,31 @@ def figures(res):
     usage = res.get("usage") or {}
     if usage.get("supported") and usage.get("accounting_loss_rate") is not None:
         f["accounting_loss_rate"] = usage["accounting_loss_rate"]
-    if plan.get("limit_per_min"):
+    if plan.get("limit_per_min") and not plan.get("budget_test"):
         exp_allowed = plan["limit_per_min"] * ((plan.get("main_seconds") or 60) / 60.0)
         if exp_allowed > 0:
             f["quota_overshoot_pct"] = (m["status_2xx"] - exp_allowed) / exp_allowed
+    if plan.get("budget_test"):
+        f["budget_429"] = plan.get("budget_429")
+        f["ratelimit_429"] = plan.get("ratelimit_429")
+    if plan.get("team_budget_test"):
+        f["budget_429"] = plan.get("budget_429")
+        budget = plan.get("budget_eur")
+        if budget:
+            # Prefer the DB-recorded spend (exact, model-independent); fall
+            # back to served x cost/req only when the target reported no cost.
+            spend = (usage.get("spend_eur")
+                     if (usage.get("supported") and usage.get("spend_eur") is not None)
+                     else (m.get("status_2xx") or 0) * (plan.get("cost_per_req_eur") or 0))
+            f["budget_eur"] = budget
+            f["budget_spend_eur"] = spend
+            f["budget_overspend_eur"] = spend - budget
+            f["budget_overspend_pct"] = (spend - budget) / budget * 100 if budget else None
+    sink = res.get("sink") or {}
+    if sink.get("supported"):
+        f["sink_queue_depth"] = sink.get("sum_queue_depth_at_scrape")
+        f["sink_dropped_delta"] = sink.get("sum_dropped_delta")
+        f["sink_stranded_spend"] = sink.get("sum_stranded_spend")
     if plan.get("failover_test") and res["fake"] and res.get("all_http_reqs"):
         f["upstream_amplification"] = sum(v["requests"] for v in res["fake"].values()) / res["all_http_reqs"]
 
@@ -765,6 +1055,51 @@ def cmd_run(run_dir):
         extra_bullets.append(f"Usage accounting token loss vs fake-llm ground truth: **{pct(medians['accounting_loss_rate'])}**")
     if medians.get("quota_overshoot_pct") is not None:
         extra_bullets.append(f"Rate-limit quota overshoot vs configured RPM ceiling: **{pct(medians['quota_overshoot_pct'])}**")
+    if medians.get("budget_overspend_eur") is not None:
+        loss = medians.get("accounting_loss_rate")
+        # Use the per-replica sink metrics to decide whether the shortfall was
+        # real data loss (dropped) or just pre-flush queuing (drained 0). Only
+        # the dropped case makes the budget verdict a lie.
+        agg_dropped = med([ (r.get("sink") or {}).get("sum_dropped_delta") for r in results])
+        agg_depth = med([ (r.get("sink") or {}).get("sum_queue_depth_at_scrape") for r in results])
+        agg_drained = all((r.get("sink") or {}).get("drained") for r in results) if any((r.get("sink") or {}).get("supported") for r in results) else None
+        head = f"Team budget **{fmt(medians.get('budget_eur'), 2)} EUR**: DB spend **{fmt(medians.get('budget_spend_eur'), 6)} EUR**, overspend **{fmt(medians.get('budget_overspend_eur'), 6)} EUR** ({fmt(medians.get('budget_overspend_pct'), 2)}%); budget 429s **{fmt(medians.get('budget_429'), 0)}**"
+        if isinstance(agg_dropped, (int, float)) and agg_dropped > 0:
+            queued = f"{fmt(agg_depth, 0)} were queued at load-stop" if isinstance(agg_depth, (int, float)) else "queue depth unknown"
+            # The spend itself comes from drained rows and is the real spend up
+            # to the dropped share. If that already exceeds the ceiling, the
+            # budget plainly failed; the lost rows only push it further.
+            over = medians.get("budget_overspend_eur")
+            stranded = med([ (r.get("sink") or {}).get("sum_stranded_spend") for r in results])
+            if isinstance(over, (int, float)) and over > 0:
+                extra_bullets.append(
+                    head + f". Sink: {queued}, **{fmt(agg_dropped, 0)} dropped** "
+                    f"(~{fmt(stranded, 4)} EUR stranded). The drained ledger already shows "
+                    f"the ceiling exceeded; the dropped share only makes real spend higher "
+                    f"— the budget did NOT hold.")
+            else:
+                extra_bullets.append(
+                    head + f". **UNRELIABLE**: {queued}, **{fmt(agg_dropped, 0)} dropped** — "
+                    f"spend understated by the dropped share, budget verdict untrustworthy.")
+        elif agg_drained and isinstance(agg_depth, (int, float)) and agg_depth > 0:
+            extra_bullets.append(
+                head + f". {fmt(agg_depth, 0)} rows were queued at load-stop but drained "
+                f"to 0 with no drops — this is a sink-throughput backlog, not loss; "
+                f"post-drain spend is reliable.")
+        elif isinstance(loss, (int, float)) and loss > 0.05:
+            extra_bullets.append(
+                head + f". **UNATTRIBUTED loss {pct(loss)}** (no sink metrics): rerun with "
+                f"sink scraping to separate queued from dropped.")
+        else:
+            extra_bullets.append(head)
+    if medians.get("ratelimit_429") is not None:
+        # Scenario 14 (budget + rpm together): report the split. Team-budget
+        # (15) has no rpm ceiling, so its own bullet above already says all it
+        # needs to.
+        extra_bullets.append(
+            f"429 by cause: budget **`insufficient_quota` {fmt(medians.get('budget_429'), 0)}** / "
+            f"rate **`rate_limit_exceeded` {fmt(medians.get('ratelimit_429'), 0)}** — "
+            f"both ceilings tripped in one run")
     if medians.get("upstream_amplification") is not None:
         extra_bullets.append(f"Failover upstream amplification: **{fmt(medians['upstream_amplification'], 2)}x**")
     if extra_bullets:

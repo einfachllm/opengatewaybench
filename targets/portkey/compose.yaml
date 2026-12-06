@@ -18,8 +18,8 @@ services:
       NODE_ENV: production
     cpuset: "${GATEWAY_CPUSET:?}"
     cpus: ${GATEWAY_CPUS:?}
-    mem_limit: ${PORTKEY_MEM:-512m}
-    memswap_limit: ${PORTKEY_MEM:-512m}
+    mem_limit: ${GATEWAY_MEM:-${PORTKEY_MEM:-512m}}
+    memswap_limit: ${GATEWAY_MEM:-${PORTKEY_MEM:-512m}}
     ulimits:
       nofile:
         soft: ${CONTAINER_NOFILE:-65536}

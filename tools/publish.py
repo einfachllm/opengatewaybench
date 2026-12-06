@@ -54,6 +54,15 @@ EXTENDED_KEYS = [
     "accounting_loss_rate",
     "quota_overshoot_pct",
     "upstream_amplification",
+    "budget_429",
+    "ratelimit_429",
+    "budget_eur",
+    "budget_spend_eur",
+    "budget_overspend_eur",
+    "budget_overspend_pct",
+    "sink_queue_depth",
+    "sink_dropped_delta",
+    "sink_stranded_spend",
 ]
 
 DEFAULT_TIER = {

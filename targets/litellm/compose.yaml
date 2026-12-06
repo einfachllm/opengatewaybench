@@ -24,8 +24,8 @@ services:
       LITELLM_LOG: ${LITELLM_LOG:-ERROR}
     cpuset: "${GATEWAY_CPUSET:?}"
     cpus: ${GATEWAY_CPUS:?}
-    mem_limit: ${LITELLM_MEM:-5g}
-    memswap_limit: ${LITELLM_MEM:-5g}
+    mem_limit: ${GATEWAY_MEM:-${LITELLM_MEM:-5g}}
+    memswap_limit: ${GATEWAY_MEM:-${LITELLM_MEM:-5g}}
     ulimits:
       nofile:
         soft: ${CONTAINER_NOFILE:-65536}

@@ -59,6 +59,19 @@ routing:
       upstream_model: fake-fast
       input_price: 0.10
       output_price: 0.20
+    # Scenario 14 only: a model behind BOTH a rate limit (rpm) and a money
+    # budget (governance below), so the scenario can drive the request path
+    # past both ceilings and classify which 429 wins (insufficient_quota vs
+    # rate_limit_exceeded) under multi-pod concurrency.
+    - name: fake-budget
+      provider: fake
+      upstream_model: fake-fast
+      input_price: 0.10
+      output_price: 0.20
+      # Attached at model scope (see governance.* below). Both a money budget
+      # and an rpm ceiling apply to every request for this model.
+      budget_policy: budget-14
+      limit_policy: limit-14
     # Agentic tool-call, tail-latency brownout, and mid-stream drop profiles.
     - name: fake-tools
       provider: fake
@@ -102,6 +115,33 @@ governance:
   model_rate_limits:
     fake-limited:
       total: 600
+  # Scenario 14 (advanced, einfachllm-only): a budget + rate policy at the
+  # model scope on `fake-budget`. Both ceilings are reachable in one short run:
+  # the budget (`budget-14`) trips with `insufficient_quota`, the rpm with
+  # `rate_limit_exceeded`; the scenario reports which 429 dominates and the
+  # spend overshoot. Kept off every other model so 01/04 are unaffected.
+  budget_policies:
+    budget-14:
+      # A model-scope budget refuses `lifetime`; every rep starts on a fresh
+      # DB, so a calendar_month window is a fresh per-run ceiling. Sized so it
+      # trips mid-run: `fake-budget` costs ~0.0000152 EUR/req (120 in + 16 out
+      # at 0.10/0.20 per 1M), so 0.003 EUR ≈ 197 served requests.
+      windows:
+        - { amount: 0.003, period: calendar_month }
+    # Scenario 15: a TEAM-scope lifetime budget shared by every key the team
+    # mints. Trip point ~0.50 / 0.0000152 ≈ 32.9k served requests, so at high
+    # load it exhausts in seconds and the run measures overspend (in-flight
+    # holds) rather than raw throughput.
+    team-budget-15:
+      windows:
+        - { amount: 0.50, period: lifetime }
+  limit_policies:
+    limit-14:
+      # 200/min caps sustained throughput; at that rate the 0.005 EUR budget
+      # (~329 served) is reached in ~1.6 min, so a run of a few minutes shows
+      # BOTH causes of 429: rate_limit_exceeded early, insufficient_quota once
+      # spend crosses the budget.
+      rpm: 200
 
 observability:
   # Every successful /v1 answer carries `Server-Timing: gateway;dur=…,
@@ -123,6 +163,13 @@ tenancy:
     - id: loadtest
       org: loadtest
       name: Load Test Team
+    # Scenario 15 (advanced): a dedicated team whose keys all share ONE lifetime
+    # budget, so a budget test never touches the `loadtest` team used by
+    # 01/04/06. Only scenario 15 mints keys into this team (GATEWAY_TEAM).
+    - id: budgetteam
+      org: loadtest
+      name: Budget Test Team
+      budget_policy: team-budget-15
   users:
     - id: loadtest-svc
       org: loadtest
@@ -130,3 +177,9 @@ tenancy:
       role: member
       teams:
         - loadtest
+    - id: budget-svc
+      org: loadtest
+      type: service
+      role: member
+      teams:
+        - budgetteam

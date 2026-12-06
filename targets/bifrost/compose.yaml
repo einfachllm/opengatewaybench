@@ -30,8 +30,10 @@ services:
       FAKE_UPSTREAM_KEY: sk-fake-upstream-not-secret
     cpuset: "${GATEWAY_CPUSET:?}"
     cpus: ${GATEWAY_CPUS:?}
-    mem_limit: ${BIFROST_MEM:-512m}
-    memswap_limit: ${BIFROST_MEM:-512m}
+    # Profile GATEWAY_MEM wins so a capacity/large profile is honoured; the
+    # target-specific var and a small default remain as fallbacks.
+    mem_limit: ${GATEWAY_MEM:-${BIFROST_MEM:-512m}}
+    memswap_limit: ${GATEWAY_MEM:-${BIFROST_MEM:-512m}}
     ulimits:
       nofile:
         soft: ${CONTAINER_NOFILE:-65536}

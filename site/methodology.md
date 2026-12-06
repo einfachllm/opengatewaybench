@@ -18,7 +18,7 @@ Five core scenarios define the cross-target benchmark:
 | `03` | Capacity ramp | OpenAI chat | stepped 100 → 1,000 req/s in 100 req/s steps, 60 s hold/step | no | ready |
 | `04` | Agentic payloads | 64 KiB multi-turn + 24 JSON Schema `tools` (`fake-tools`) | constant 50 req/s, 20 s warm-up + 120 s measured | no | ready |
 
-## Extended tests (`scenarios/extended/05..13`)
+## Extended tests (`scenarios/extended/05..16`)
 
 Specialized scenarios are kept under `scenarios/extended/` and run on demand
 (`./run.sh run <id>` or `./run.sh suite --with-extended`):
@@ -34,6 +34,9 @@ Specialized scenarios are kept under `scenarios/extended/` and run on demand
 | `11` | Responses SSE stream | OpenAI `POST /v1/responses` | same load shape as `02` | yes (SSE) | ready |
 | `12` | Chaos & failover | `fake-failover` (seeded 10% HTTP 503 → `fake-fast`), brownout & stream drops | constant 100 req/s, 20 s warm-up + 120 s measured | configurable | ready |
 | `13` | Streamed concurrency | OpenAI `POST /v1/chat/completions` | closed loop: 10 → 100 open streams, 10 s ramp + 30 s hold/step (`fake-realistic`) | yes (SSE) | ready |
+| `14` | Budget + rate limit (einfachllm) | OpenAI chat on a model with a budget and an rpm ceiling | constant arrival just above the cap; 429 split by `error.type` | no | ready |
+| `15` | Team budget (einfachllm) | OpenAI chat across 200 keys in one team | high-churn (`fake-fast`, ~5,000/s) or deep-concurrency (`fake-realistic`), `--replicas N` | no | ready |
+| `16` | Usage-sink capacity (einfachllm) | OpenAI chat, stepped arrival rate | reports the rate where the async usage sink falls behind (queue depth) vs drops rows | no | ready |
 
 `13` is closed loop: its load unit is streams, not req/s, so its figures are
 never plotted against the arrival-rate scenarios.
