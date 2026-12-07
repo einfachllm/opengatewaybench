@@ -1,13 +1,13 @@
 {
-  "_note": "Capabilities of the build that was measured. null = not verified from the target's own documentation; never guess. A capability the build does not offer is 'not_available', not null. Sourced from each target's own NOTES/target.sh/compose.yaml and docs/performance/v0.3.0.md.",
+  "_note": "Capabilities of the build that was measured. null = not verified from the target's own documentation; never guess. A capability the build does not offer is 'not_available', not null. Sourced from each target's own NOTES/target.sh/compose.yaml and the upstream docs at the pinned version (for einfachllm v0.4.0: docs/configuration.md, docs/observability.md, docs/response-cache.md).",
   "targets": {
     "einfachllm": {
       "name": "einfachllm",
       "vendor": "einfachllm",
       "license": "AGPL-3.0",
       "language": "Rust",
-      "image": "ghcr.io/einfachllm/einfachllm@sha256:e09480c3427b5a511451e1a532efbba86dfc8baf2476917a58d9629e044206de",
-      "version": "v0.3.0",
+      "image": "ghcr.io/einfachllm/einfachllm@sha256:8cfb0bc3266178d7c7c4c07867413693f89c1133a68fda37dace6e6cd4306bde",
+      "version": "v0.4.0",
       "url": "https://github.com/einfachllm/einfachllm",
       "one_liner": "Rust gateway with tenancy, budgets and server-timing observability",
       "capabilities": {
@@ -21,7 +21,7 @@
         "observability": "available",
         "prompt_retention": "available"
       },
-      "capability_notes": "Per-key model allowlists, regional ceiling, rpm/tpm/successful-rpm policies, money budgets on org/team/member/model/alias/provider, input guardrails (regex, presidio or lakera). Exposes Server-Timing and Prometheus metrics.",
+      "capability_notes": "Per-key model allowlists, regional ceiling, rpm/tpm/successful-rpm policies, money budgets on org/team/member/model/alias/provider, input guardrails (regex, presidio or lakera), and an opt-in exact-match response cache. Exposes Server-Timing and Prometheus metrics.",
       "deviations": "None enabled for scenario 01: a relay run must measure the relay, not a limit.",
       "overhead_header": "Server-Timing: gateway, upstream",
       "prompt_retention_note": "Prompt/response content retained via team audit_content + inference_retention_days 30."
@@ -31,8 +31,8 @@
       "vendor": "BerriAI",
       "license": "MIT (enterprise parts separate)",
       "language": "Python",
-      "image": "litellm/litellm@sha256:ce00096d012719d58c52cecfa373f7c6256dd1b0ff08f6fa607e10e9628f1f46",
-      "version": "v1.111.0",
+      "image": "litellm/litellm@sha256:7e26f198655a9c3f5e920a3de3f99cb6a12d8e9ace2fa6259a95909f1f208dcd",
+      "version": "v1.112.0",
       "url": "https://github.com/BerriAI/litellm",
       "one_liner": "Python proxy with virtual keys and broad provider support",
       "capabilities": {
@@ -56,7 +56,7 @@
       "vendor": "Maxim",
       "license": "Apache-2.0",
       "language": "Go",
-      "image": "maximhq/bifrost@sha256:5d36913face05d0c55119846fd4bba12f1f7f973b8db40a",
+      "image": "maximhq/bifrost@sha256:5d36913face05d0c55119846fd4bba12f1f7f973b8db40a9df8ff606aad01bfc",
       "version": "v2.7.0 OSS",
       "url": "https://github.com/maximhq/bifrost",
       "one_liner": "Single-process Go gateway with SQLite config store",
