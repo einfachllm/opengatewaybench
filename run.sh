@@ -483,12 +483,17 @@ idx, cid, text = sys.argv[1], sys.argv[2], sys.argv[3]
 def val(pat):
     m = re.search(pat, text)
     return float(m.group(1)) if m else None
+# einfachllm_requests_total is a labelled counter ({model,provider,protocol,
+# team,status}); sum every series to get the pod's total handled requests.
+req_total = sum(float(x) for x in re.findall(
+    r'^einfachllm_requests_total\{[^}]*\}\s+([0-9.eE+-]+)', text, re.MULTILINE))
 print(json.dumps({
     "replica": int(idx),
     "id": cid[:12],
     "usage_queue_depth": val(r'einfachllm_sink_queue_depth\{sink="usage"\}\s+([0-9.eE+-]+)'),
     "usage_dropped_total": val(r'einfachllm_sink_dropped_total\{sink="usage"\}\s+([0-9.eE+-]+)'),
     "stranded_spend": val(r'einfachllm_stranded_spend\s+([0-9.eE+-]+)'),
+    "requests_total": req_total,
 }))
 PY
 )")
@@ -530,8 +535,12 @@ depth = sum(p.get("usage_queue_depth") or 0 for p in pods if isinstance(p.get("u
 dropped = sum(p.get("usage_dropped_total") or 0 for p in pods if isinstance(p.get("usage_dropped_total"), (int, float)))
 stranded = sum(p.get("stranded_spend") or 0 for p in pods if isinstance(p.get("stranded_spend"), (int, float)))
 if pods:
+    # Per-pod depth lets a skew investigation see WHICH replica's queue grows.
+    per = [{"r": p.get("replica"), "q": p.get("usage_queue_depth"),
+            "d": p.get("usage_dropped_total"), "req": p.get("requests_total")} for p in pods]
     print(json.dumps({"ts": ts, "queue_depth": depth, "dropped": dropped,
-                      "stranded_spend": stranded, "replicas": len(pods)}))
+                      "stranded_spend": stranded, "replicas": len(pods),
+                      "per_pod": per}))
 PY
 )"
     rm -f "$tmp"
