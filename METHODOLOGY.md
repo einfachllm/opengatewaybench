@@ -92,7 +92,8 @@ never mixes tiers.
 
 Targets that cannot satisfy a tier's contract fail fast if invoked with that
 `--mode` (e.g., `einfachllm`/`new-api` reject `--mode relay`; `kong`/`portkey`
-reject `--mode governance`).
+reject `--mode governance`; `agentgateway`/`bifrost`/`gomodel`/`litellm` support
+both, with the tier chosen by their config).
 
 ### Relay tier — what each gateway persists
 
@@ -103,6 +104,7 @@ reject `--mode governance`).
 | `kong` | none | declarative `kong.yaml` loaded in memory | none (no `rate-limiting` plugin) | `KONG_DATABASE: off` (DB-less), HS256 JWT |
 | `litellm` | none | **Postgres** (`LiteLLM_*` key tables still run) | `rpm: 600` on `fake-limited` only | `config-relay.yaml`: `disable_spend_logs: true`, `disable_error_logs: true` |
 | `portkey` | none | n/a | none | OSS build has **no inbound auth**; provider chosen by request header |
+| `agentgateway` | none (`config.yaml` has no database) | static virtual keys in `config.yaml` | none | `llm.policies.apiKey` strict; `custom` provider translates chat/Messages/Responses |
 
 Note the nuance: `litellm` keeps a Postgres container in relay mode (virtual
 keys need it) but writes **no per-request spend/error rows**; `gomodel`/`bifrost`
@@ -118,6 +120,7 @@ not that the target is DB-free.
 | `gomodel` | one `request_logs` + one `usage` row | **no** (`LOGGING_LOG_BODIES=false`, `LOGGING_LOG_HEADERS=false`) | Postgres (`auth_keys`) | none enabled | `STORAGE_TYPE=postgresql`, `LOGGING_ENABLED=true`, `USAGE_ENABLED=true`, 30-day retention |
 | `litellm` | one `LiteLLM_SpendLogs` row | **no** (`store_prompts_in_spend_logs` unset → default off) | Postgres | `fake-limited` 600/min (scenario `07` only) | `config.yaml`: Postgres `LiteLLM_SpendLogs`, `num_workers` = gateway cores |
 | `new-api` | one consume `logs` row | **no** — verified `"content": null` in every consume log | Postgres (+ in-memory token cache) | all global/search/critical limits disabled | `SQL_DSN` Postgres, `BATCH_UPDATE_ENABLED=true`, `ERROR_LOG_ENABLED=false`, `CountToken=false` |
+| `agentgateway` | one `request_logs` row (`config.database` set) | **no** (`accessLog.database.llm` stays `metadata`) | Postgres (`request_logs`) | none | `config-governance.yaml`; `input_tokens`/`output_tokens`/`cost`/TTFT/TPOT per row |
 
 The governance column also shows that "governance" is **not one write model**:
 `gomodel` writes two rows per request while the others write one, and

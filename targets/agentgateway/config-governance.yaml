@@ -1,0 +1,51 @@
+# agentgateway governance config: one request_logs row per LLM request.
+#
+# Identical to config.yaml (relay) except for `config.database`, which points at
+# the rig's Postgres. With it set, agentgateway migrates the request_logs schema
+# on boot and writes one row per LLM request (status, model, token counts,
+# duration, TTFT/TPOT for streams, and cost when a model cost catalog is
+# configured). That write is what puts the target in the governance tier.
+#
+# Prompt and completion bodies are NOT stored: the default access-log detail is
+# `metadata`, and this config never sets `frontendPolicies.accessLog.database.llm:
+# full`, so no prompt text reaches the database.
+#
+# yaml-language-server: $schema=https://agentgateway.dev/schema/config
+
+config:
+  database:
+    url: "postgres://einfachllm:einfachllm@postgres:5432/einfachllm"
+
+gateways:
+  default:
+    port: 8000
+
+routes:
+  - name: health
+    matches:
+      - path:
+          exact: /health
+    policies:
+      directResponse:
+        status: 200
+        body: "ok"
+
+llm:
+  policies:
+    apiKey:
+      mode: strict
+      keys:
+        - key: agw-loadtest-key-0123456789
+          metadata:
+            user: loadtest-svc
+  models:
+    - name: "*"
+      provider:
+        custom:
+          formats:
+            - type: completions
+            - type: messages
+            - type: responses
+      params:
+        apiKey: "sk-fake-upstream-not-secret"
+        baseUrl: "http://fake-llm:9000/v1"

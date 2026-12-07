@@ -625,6 +625,8 @@ def overhead_source(meta):
         return "no overhead header exposed by Portkey OSS (columns stay empty)"
     if target == "gomodel":
         return "no overhead header exposed by GoModel (Prometheus metrics only; columns stay empty)"
+    if target == "agentgateway":
+        return "no overhead header exposed by agentgateway (stats-only metrics; columns stay empty)"
     if target == "baseline":
         return "direct fake-llm baseline (no gateway)"
     return "Server-Timing: arrival until the upstream request is sent"

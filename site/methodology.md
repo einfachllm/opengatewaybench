@@ -49,11 +49,11 @@ The dividing line is **per-request database writes**, not whether a database
 exists at all — a target may hold keys in memory, SQLite, or Postgres and still
 be a *relay* as long as a served request persists no row.
 
-- **Strict `relay` tier:** the request path performs **zero database writes** (`bifrost`, `gomodel`, `kong`, `litellm`, `portkey`).
-- **Strict `governance` tier:** a per-request **usage/cost/metadata row** is persisted to the rig's **Postgres** (`PG_CPUSET`), with **prompt/response body and header logging disabled on every target** (`bifrost`, `einfachllm`, `gomodel`, `litellm`, `new-api`).
+- **Strict `relay` tier:** the request path performs **zero database writes** (`agentgateway`, `bifrost`, `gomodel`, `kong`, `litellm`, `portkey`).
+- **Strict `governance` tier:** a per-request **usage/cost/metadata row** is persisted to the rig's **Postgres** (`PG_CPUSET`), with **prompt/response body and header logging disabled on every target** (`agentgateway`, `bifrost`, `einfachllm`, `gomodel`, `litellm`, `new-api`).
 
 Every row on the leaderboard carries a `governance` or `relay` badge, and
-dual-mode targets (`bifrost`, `gomodel`, `litellm`) can be measured in either
+dual-mode targets (`agentgateway`, `bifrost`, `gomodel`, `litellm`) can be measured in either
 tier via `./run.sh ... --mode relay|governance`.
 
 ### Relay tier — settings per gateway
@@ -65,6 +65,7 @@ tier via `./run.sh ... --mode relay|governance`.
 | `kong` | none | declarative config in memory | none (no rate-limit plugin) | DB-less (`KONG_DATABASE: off`), HS256 JWT |
 | `litellm` | none | **Postgres** (key tables still run) | `rpm: 600` on `fake-limited` only | `disable_spend_logs` / `disable_error_logs`; no per-request spend rows |
 | `portkey` | none | n/a | none | OSS build has **no inbound auth** |
+| `agentgateway` | none (no database configured) | static virtual keys in `config.yaml` | none | strict `apiKey`; custom provider translates chat/Messages/Responses |
 
 Relay means the *request* persists no row, not that the target is DB-free:
 `litellm` keeps a Postgres container for virtual keys, and `bifrost`/`gomodel`
@@ -79,6 +80,7 @@ keep a local SQLite store — all without writing per request.
 | `gomodel` | request log + usage row | **no** (bodies/headers off) | Postgres | none enabled | Postgres storage; 30-day retention |
 | `litellm` | one spend-log row | **no** (prompt storage not enabled) | Postgres | `fake-limited` 600/min (scenario `07` only) | Postgres `LiteLLM_SpendLogs` |
 | `new-api` | one consume-log row | **no** (verified `content: null`) | Postgres (+ token cache) | all global limits disabled | batched consume logs; `CountToken` off |
+| `agentgateway` | one `request_logs` row | **no** (access-log detail `metadata`) | Postgres | none | token counts, cost, TTFT/TPOT per row |
 
 Governance is **not one write model**: `gomodel` writes two rows per request
 while the others write one, and `einfachllm`/`new-api`/`litellm` persist billing

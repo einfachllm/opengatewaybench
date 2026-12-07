@@ -7,9 +7,11 @@ Every target is a published image pinned by digest, every run records the
 commit, the image digest, the host and the resource limits Docker actually
 applied, and every report is generated from raw k6 output that is stored next
 to it. The rules that keep a comparison honest are in
-[`METHODOLOGY.md`](METHODOLOGY.md).
+[`METHODOLOGY.md`](METHODOLOGY.md); what changed, and when, is in
+[`CHANGELOG.md`](CHANGELOG.md), and what is measured or still open is in
+[`BACKLOG.md`](BACKLOG.md).
 
-**Status:** Seven configured targets (`einfachllm`, `litellm`, `bifrost`, `kong`, `new-api`, `portkey`, `gomodel`), **5 core scenarios** (`00` rig baseline, `01` chat non-stream, `02` chat SSE stream, `03` capacity ramp, `04` 64 KiB + 24-tool agentic payloads), and **12 extended scenarios** (`scenarios/extended/05..16`: soak, multi-tenant DB audit, rate limits, Anthropic Messages, OpenAI Responses, chaos failover, streamed concurrency, and three einfachllm-only budget/sink-capacity scenarios `14..16`). Campaigns enforce strict **`relay`** (zero per-request DB writes) or **`governance`** (Postgres usage metadata, no prompt-body logging) tiers.
+**Status:** Eight configured targets (`einfachllm`, `litellm`, `bifrost`, `kong`, `new-api`, `portkey`, `gomodel`, `agentgateway`), **5 core scenarios** (`00` rig baseline, `01` chat non-stream, `02` chat SSE stream, `03` capacity ramp, `04` 64 KiB + 24-tool agentic payloads), and **12 extended scenarios** (`scenarios/extended/05..16`: soak, multi-tenant DB audit, rate limits, Anthropic Messages, OpenAI Responses, chaos failover, streamed concurrency, and three einfachllm-only budget/sink-capacity scenarios `14..16`). Campaigns enforce strict **`relay`** (zero per-request DB writes) or **`governance`** (Postgres usage metadata, no prompt-body logging) tiers.
 
 ## Quick start
 
@@ -51,6 +53,7 @@ and one directory per repetition. Use `./run.sh compare A B` for an A/B diff.
 | `new-api` | `calciumion/new-api@sha256:3015ce453f9a…` (v1.0.0-rc.52) | Admin API seed | `NEWAPI_MEM` (`1g`) |
 | `portkey` | `portkeyai/gateway@sha256:97f094d9…` (v1.15.2 OSS) | none (no inbound auth in OSS) | `PORTKEY_MEM` (`512m`) |
 | `gomodel` | `enterpilot/gomodel@sha256:4ba44c41…` (v0.2.9) | `POST /admin/auth-keys` | profile (`512m`) |
+| `agentgateway` | `cr.agentgateway.dev/agentgateway@sha256:d6298255…` (v1.8.1) | static virtual key in `config.yaml` | `AGENTGATEWAY_MEM` (`512m`) |
 
 Every target carries its own memory default because a runtime that does not fit
 the `small` profile's 512 MiB relay budget would be measured as an OOM kill
@@ -149,6 +152,8 @@ tools/native_gen.py the native (oha) generator for high rates
 tools/publish.py    run directories -> the website's dataset and raw tree
 site/               the VitePress site published to GitHub Pages
 METHODOLOGY.md      the rules a result must satisfy
+CHANGELOG.md        what changed in the harness, targets and dataset
+BACKLOG.md          what is measured, stale, never run, and still open
 ```
 
 ## License

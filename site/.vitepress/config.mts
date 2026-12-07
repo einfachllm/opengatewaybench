@@ -32,6 +32,7 @@ export default defineConfig({
       { text: 'Results', link: '/results', activeMatch: '^/results' },
       { text: 'Gateways', link: '/targets', activeMatch: '^/targets' },
       { text: 'Methodology', link: '/methodology', activeMatch: '^/methodology' },
+      { text: 'Changelog', link: '/changelog', activeMatch: '^/changelog' },
       { text: 'Raw data', link: '/raw-data', activeMatch: '^/raw-data' },
     ],
     socialLinks: [{ icon: 'github', link: 'https://github.com/einfachllm/opengatewaybench' }],
