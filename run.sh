@@ -74,6 +74,19 @@ log() { echo "==> $*" >&2; }
 
 need() { command -v "$1" >/dev/null 2>&1 || die "'$1' is required but not installed"; }
 
+# "1.5g" / "512m" -> MiB. Docker accepts decimals, so bash arithmetic (integer
+# only) is not enough here.
+mem_to_mib() {
+  local v="${1,,}" num mult
+  case "$v" in
+    *g) num="${v%g}"; mult=1024 ;;
+    *m) num="${v%m}"; mult=1 ;;
+    *) die "memory '$1' must end in m or g" ;;
+  esac
+  [[ "$num" =~ ^[0-9]+([.][0-9]+)?$ ]] || die "memory '$1' is not a number"
+  awk -v n="$num" -v m="$mult" 'BEGIN { printf "%d", n * m }'
+}
+
 now_ms() {
   python3 -c 'import time; print(int(time.time() * 1000))'
 }
@@ -112,6 +125,33 @@ reset_target_hooks() {
   unset TARGET_STAT_SERVICES TARGET_MEM_VAR TARGET_MEM_DEFAULT TARGET_TIER TARGET_SUPPORTED_MODES
   unset TARGET_K6_ENV TARGET_MESSAGES_K6_ENV TARGET_RESPONSES_K6_ENV TARGET_SMOKE_HEADERS
   unset -f target_build target_pre_up target_mint_key target_mint_keys target_query_usage target_version 2>/dev/null || true
+}
+
+# The effective gateway memory cap: the LARGER of the profile's GATEWAY_MEM and
+# the target's own minimum (TARGET_MEM_DEFAULT, or an explicit override of
+# TARGET_MEM_VAR). Letting the profile win unconditionally shrank litellm to
+# 512 MiB, where the Python proxy is OOM-killed; a *-big profile that raises
+# GATEWAY_MEM above the target minimum still wins. Both compose and check() use
+# this, so the applied cap is the one that was validated and recorded.
+target_gateway_mem() {
+  local profile_mem="${GATEWAY_MEM:-}" target_mem="" p m
+  if [[ -n "${TARGET_MEM_VAR:-}" ]]; then
+    target_mem="${!TARGET_MEM_VAR:-${TARGET_MEM_DEFAULT:-}}"
+  fi
+  if [[ -z "$target_mem" || -z "$profile_mem" ]]; then
+    printf '%s' "${target_mem:-$profile_mem}"
+    return 0
+  fi
+  p="$(mem_to_mib "$profile_mem")"; m="$(mem_to_mib "$target_mem")"
+  if ((m > p)); then printf '%s' "$target_mem"; else printf '%s' "$profile_mem"; fi
+}
+
+# Resolve and export GATEWAY_MEM before any compose call, so the target compose
+# file's ${GATEWAY_MEM:-...} applies exactly the cap check() validated.
+resolve_gateway_mem() {
+  local resolved
+  resolved="$(target_gateway_mem)"
+  [[ -n "$resolved" ]] && export GATEWAY_MEM="$resolved"
 }
 
 target_supports_mode() {
@@ -268,28 +308,7 @@ check() {
   done
 
   # Memory: the sum of all hard caps must fit, with headroom for the host.
-  # Docker accepts decimal caps ("1.5g"), so the parse has to as well: bash
-  # arithmetic is integer-only and turned "1.5g" into a syntax error.
-  to_mib() {
-    local v="${1,,}" num mult
-    case "$v" in
-      *g) num="${v%g}"; mult=1024 ;;
-      *m) num="${v%m}"; mult=1 ;;
-      *) die "memory '$1' must end in m or g" ;;
-    esac
-    [[ "$num" =~ ^[0-9]+([.][0-9]+)?$ ]] || die "memory '$1' is not a number"
-    awk -v n="$num" -v m="$mult" 'BEGIN { printf "%d", n * m }'
-  }
-  # A target may need more than the profile's relay budget (a Python proxy does
-  # not fit 512 MiB); check() must count the cap compose will actually apply,
-  # not the profile value it overrides.
-  target_gateway_mem() {
-    if [[ -n "${TARGET_MEM_VAR:-}" ]]; then
-      printf '%s' "${!TARGET_MEM_VAR:-${TARGET_MEM_DEFAULT:-$GATEWAY_MEM}}"
-    else
-      printf '%s' "$GATEWAY_MEM"
-    fi
-  }
+  to_mib() { mem_to_mib "$1"; }
   local gw_mem
   gw_mem="$(target_gateway_mem)"
   local total=$(( $(to_mib "$gw_mem") * REPLICAS + $(to_mib "$PG_MEM") + $(to_mib "$FAKE_MEM") + $(to_mib "$K6_MEM") ))
@@ -314,9 +333,42 @@ check() {
 
 build() {
   log "building images: gateway ($(target_version)), fake-llm, k6"
+  resolve_gateway_mem
   target_build
   compose build fake-llm
   compose --profile tools pull k6
+  make_bind_mounts_readable
+}
+
+# Bind-mounted config files (kong.yaml, litellm config, target compose configs)
+# are read by a container that usually runs as a different, unprivileged UID.
+# Git stores them 644, but a developer's umask (e.g. 0077) makes a fresh
+# checkout 600, and then Kong answers "Permission denied" and never turns
+# healthy. Ask compose for the exact bind sources it will mount and grant
+# read access, so the harness does not depend on the caller's umask.
+make_bind_mounts_readable() {
+  local files
+  files="$(compose config --format json 2>/dev/null \
+    | python3 -c 'import json,sys
+try:
+    cfg = json.load(sys.stdin)
+except ValueError:
+    sys.exit(0)
+seen = set()
+for svc in (cfg.get("services") or {}).values():
+    for vol in svc.get("volumes") or []:
+        if vol.get("type") == "bind" and vol.get("source"):
+            seen.add(vol["source"])
+for path in sorted(seen):
+    print(path)' 2>/dev/null || true)"
+  [[ -n "$files" ]] || return 0
+  local path
+  while IFS= read -r path; do
+    [[ -f "$path" ]] || continue
+    # Group/other read is what a non-root container needs; keep write bits.
+    [[ -r "$path" && "$(stat -c '%a' "$path")" =~ [4-7][0-9][4-7]$ ]] && continue
+    chmod a+r "$path" 2>/dev/null || log "warning: could not make $path world-readable for the container"
+  done <<<"$files"
 }
 
 wait_gateway() {
@@ -341,6 +393,10 @@ fresh_stack() {
 
 up_stack() {
   local t0 t1
+  resolve_gateway_mem
+  # A bind-mounted config the container cannot read fails as an unhealthy
+  # target, not as a clear permission error, so fix modes before every start.
+  make_bind_mounts_readable
   if [[ "$TARGET" == "baseline" ]]; then
     log "starting baseline stack (profile $PROFILE, fake-llm only)"
     t0="$(now_ms)"
