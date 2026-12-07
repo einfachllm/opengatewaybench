@@ -69,6 +69,7 @@ EXTENDED_KEYS = [
 ]
 
 DEFAULT_TIER = {
+    "agentgateway": "relay",
     "einfachllm": "governance",
     "litellm": "governance",
     "new-api": "governance",
@@ -299,6 +300,7 @@ def run_record(run_dir):
 
 
 MESSAGES_MODE = {
+    "agentgateway": "translated",
     "einfachllm": "translated",
     "litellm": "translated",
     "new-api": "translated",

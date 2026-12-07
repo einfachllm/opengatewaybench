@@ -1,0 +1,9 @@
+# Governance-mode overlay for agentgateway: start Postgres only in the
+# governance tier, because `config.database` (and therefore the request_logs
+# write) is only configured there. Relay mode uses config.yaml with no database
+# and writes zero rows per request.
+services:
+  gateway:
+    depends_on:
+      postgres:
+        condition: service_healthy

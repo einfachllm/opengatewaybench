@@ -1,0 +1,52 @@
+# agentgateway relay config: no per-request persistence.
+#
+# No `config.database`, so no request_logs row is written per LLM request; that
+# is what makes this the strict relay tier. Access logs go to stdout only.
+#
+# The proxy serves OpenAI Chat Completions, Anthropic Messages and OpenAI
+# Responses on the same port. The `custom` provider declares all three formats
+# against fake-llm, so agentgateway translates whichever dialect the client
+# used into what the upstream accepts, and fake-llm sees a normal request.
+#
+# The virtual key is fixed and non-secret (Bifrost, Kong and Portkey do the
+# same): agentgateway has no unauthenticated mint API. `strict` mode means a
+# request without a valid key is 401.
+#
+# yaml-language-server: $schema=https://agentgateway.dev/schema/config
+
+gateways:
+  default:
+    port: 8000
+
+routes:
+  # agentgateway answers 400 on unknown paths and has no /health route, so
+  # run.sh's readiness probe needs one. A directResponse never reaches the
+  # upstream and adds no work to the measured request path.
+  - name: health
+    matches:
+      - path:
+          exact: /health
+    policies:
+      directResponse:
+        status: 200
+        body: "ok"
+
+llm:
+  policies:
+    apiKey:
+      mode: strict
+      keys:
+        - key: agw-loadtest-key-0123456789
+          metadata:
+            user: loadtest-svc
+  models:
+    - name: "*"
+      provider:
+        custom:
+          formats:
+            - type: completions
+            - type: messages
+            - type: responses
+      params:
+        apiKey: "sk-fake-upstream-not-secret"
+        baseUrl: "http://fake-llm:9000/v1"

@@ -72,6 +72,7 @@ const TARGET_NAMES: Record<string, string> = {
   'new-api': 'New API',
   portkey: 'Portkey',
   gomodel: 'GoModel',
+  agentgateway: 'agentgateway',
 }
 
 export function targetName(target: string): string {
@@ -97,6 +98,9 @@ const SCENARIO_NAMES: Record<string, string> = {
   '11-responses-stream': 'OpenAI Responses API, SSE streaming',
   '12-failover-chaos': 'Upstream chaos & automatic failover',
   '13-chat-stream-concurrency': 'Streamed chat, concurrent streams',
+  '14-budget-limits': 'Budget + rate limit, classified 429s (einfachllm)',
+  '15-team-budget': 'Shared team budget, overspend (einfachllm)',
+  '16-sink-capacity': 'Async usage-sink capacity (einfachllm)',
 }
 
 export function scenarioName(scenario: string): string {
@@ -114,6 +118,7 @@ const TARGET_COLORS: Record<string, string> = {
   'new-api': '#ff6b6b',
   portkey: '#64d8cb',
   gomodel: '#e5c07b',
+  agentgateway: '#8fb6ff',
 }
 
 export function targetColor(target: string): string {

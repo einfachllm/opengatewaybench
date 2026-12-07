@@ -1,0 +1,58 @@
+# Target "agentgateway": Solo.io's open-source agentgateway, pinned by digest.
+#
+# A single Rust process (the same binary is also the Kubernetes data plane).
+# It serves OpenAI Chat Completions, Anthropic Messages and OpenAI Responses
+# natively and translates between the client API and the upstream's format,
+# so the same model entry answers all three dialects.
+#
+# Relay vs governance: the gateway does not persist anything per request by
+# default. Attaching a database (`config.database`) is what turns on the
+# request_logs row per LLM request; the governance overlay sets it, the relay
+# config omits it. See docs/standalone/latest/documentation/setup/database.md.
+#
+# Upstream: a `custom` provider pointed at fake-llm's /v1 with `completions`,
+# `messages` and `responses` declared, so agentgateway converts whatever the
+# client sent into the format the fake serves. fake-llm ignores the API key,
+# but agentgateway requires a non-empty one.
+#
+# Auth: virtual API keys in `llm.policies.apiKey` (strict mode). The relay and
+# governance configs seed one fixed, non-secret key, like Bifrost and Kong, so
+# there is no per-run minting API.
+#
+# Health: the gateway port answers 400 for unknown paths (there is no /health
+# route), so the config declares a directResponse route on /health. The admin
+# readiness address (:15021) is only loopback inside the container and is not
+# used here.
+
+services:
+  gateway:
+    image: cr.agentgateway.dev/agentgateway@sha256:d6298255637ec9712b02287d7eb097dc419dd2093b0946567714b51838b9b695
+    # The image entrypoint is /app/agentgateway; `command` supplies its args.
+    command: ["-f", "/config.yaml"]
+    environment:
+      LOG_LEVEL: warn
+    cpuset: "${GATEWAY_CPUSET:?}"
+    cpus: ${GATEWAY_CPUS:?}
+    mem_limit: ${GATEWAY_MEM:-${AGENTGATEWAY_MEM:-512m}}
+    memswap_limit: ${GATEWAY_MEM:-${AGENTGATEWAY_MEM:-512m}}
+    ulimits:
+      nofile:
+        soft: ${CONTAINER_NOFILE:-65536}
+        hard: ${CONTAINER_NOFILE:-65536}
+    depends_on:
+      fake-llm:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${GATEWAY_PORT:-8000}:8000"
+    volumes:
+      - ./targets/agentgateway/${AGENTGATEWAY_CONFIG_FILE:-config.yaml}:/config.yaml:ro
+    healthcheck:
+      # The image has no shell, no curl and no `version` subcommand; `--version`
+      # exits 0 once the binary runs. run.sh's wait_gateway probes /health on
+      # the proxy port, which the config routes to a directResponse 200, so this
+      # only has to prove the container starts.
+      test: ["CMD", "/app/agentgateway", "--version"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
