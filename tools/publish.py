@@ -9,9 +9,12 @@ The site never parses k6 output itself: it reads this one JSON file per
 measured, and the raw run directories stay the source of truth.
 
 A run is included only if it is publishable under METHODOLOGY.md: every
-repetition has a summary, meta.json and a recorded git commit, and the run is
-complete (report.md + figures.json). Anything else is skipped with a reason,
-never silently averaged in.
+repetition has a summary, meta.json and a recorded git commit, the run is
+complete (report.md + figures.json), it was not built locally (a version line
+containing "local build" or "built from this checkout" is refused even when
+Docker recorded a digest), and every repetition ran the same image digest and
+version line. Anything else is skipped with a reason, never silently averaged
+in.
 """
 
 import json
@@ -111,18 +114,36 @@ def why_not_publishable(run_dir):
     if not (os.path.exists(os.path.join(run_dir, "figures.json"))
             and os.path.exists(os.path.join(run_dir, "report.md"))):
         return "run has no report.md/figures.json (interrupted or still running)"
+    metas = []
     for rep in reps:
         for name in ("summary.json", "meta.json"):
             if not os.path.exists(os.path.join(rep, name)):
                 return "%s has no %s (interrupted repetition)" % (os.path.basename(rep), name)
         meta = load_json(os.path.join(rep, "meta.json"), {}) or {}
+        metas.append(meta)
         git = meta.get("git") or {}
         if not git.get("commit"):
             return ("%s records no git commit: the result cannot be traced to a "
                     "harness revision" % os.path.basename(rep))
         if not is_baseline_run(meta) and target_provenance(meta)["built_from_source"]:
-            return ("%s measured a build from source, not a published image "
-                    "pinned by digest (METHODOLOGY.md rule 1)" % os.path.basename(rep))
+            return ("%s measured a build from source or a local build, not a "
+                    "published image pinned by digest (METHODOLOGY.md rule 1)"
+                    % os.path.basename(rep))
+    # A run is one measurement of one artifact: every repetition must have run
+    # the same image digest and the same version line, or the median mixes
+    # builds. `is_baseline_run` stands before any target, so it has no pin.
+    if metas and not is_baseline_run(metas[0]):
+        before = target_provenance(metas[0])
+        for rep, meta in zip(reps[1:], metas[1:]):
+            prov = target_provenance(meta)
+            if prov["digest"] != before["digest"]:
+                return ("%s ran a different image digest than r1 (%s vs %s): a "
+                        "repetition set must describe one artifact"
+                        % (os.path.basename(rep), prov["digest"] or "none",
+                           before["digest"] or "none"))
+            if prov["version"] != before["version"]:
+                return ("%s recorded a different target_version than r1 (%r vs %r)"
+                        % (os.path.basename(rep), prov["version"], before["version"]))
     return None
 
 
@@ -133,6 +154,13 @@ def gateway_container(meta):
     return {}
 
 
+# A version line that says the image was built on this machine means the
+# measurement does not describe the pinned release, even when Docker tagged the
+# local build with a content digest (`@sha256:...` is always present for both
+# pulled and locally built images, so a digest alone proves nothing).
+LOCAL_BUILD_MARKERS = ("built from this checkout", "local build")
+
+
 def target_provenance(meta):
     """What the target actually was: image, digest, version line."""
     gw = gateway_container(meta)
@@ -140,13 +168,15 @@ def target_provenance(meta):
     digest = ""
     if "@sha256:" in image:
         digest = "sha256:" + image.split("@sha256:", 1)[1]
+    version = meta.get("target_version") or ""
+    local_build = any(marker in version for marker in LOCAL_BUILD_MARKERS)
     return {
         "image": image,
         "digest": digest,
         "pinned": bool(digest),
-        "version": meta.get("target_version") or "",
-        "built_from_source": "built from this checkout" in (meta.get("target_version") or "")
-                              or not digest,
+        "version": version,
+        "local_build": local_build,
+        "built_from_source": local_build or not digest,
     }
 
 

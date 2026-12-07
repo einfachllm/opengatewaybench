@@ -9,7 +9,7 @@ applied, and every report is generated from raw k6 output that is stored next
 to it. The rules that keep a comparison honest are in
 [`METHODOLOGY.md`](METHODOLOGY.md).
 
-**Status:** Seven configured targets (`einfachllm`, `litellm`, `bifrost`, `kong`, `new-api`, `portkey`, `gomodel`), **5 core scenarios** (`00` rig baseline, `01` chat non-stream, `02` chat SSE stream, `03` capacity ramp, `04` 64 KiB + 24-tool agentic payloads), and **9 extended scenarios** (`scenarios/extended/05..13`: soak, multi-tenant DB audit, rate limits, Anthropic Messages, OpenAI Responses, chaos failover, and streamed concurrency). Campaigns enforce strict **`relay`** (zero per-request DB writes) or **`governance`** (Postgres usage metadata, no prompt-body logging) tiers.
+**Status:** Seven configured targets (`einfachllm`, `litellm`, `bifrost`, `kong`, `new-api`, `portkey`, `gomodel`), **5 core scenarios** (`00` rig baseline, `01` chat non-stream, `02` chat SSE stream, `03` capacity ramp, `04` 64 KiB + 24-tool agentic payloads), and **12 extended scenarios** (`scenarios/extended/05..16`: soak, multi-tenant DB audit, rate limits, Anthropic Messages, OpenAI Responses, chaos failover, streamed concurrency, and three einfachllm-only budget/sink-capacity scenarios `14..16`). Campaigns enforce strict **`relay`** (zero per-request DB writes) or **`governance`** (Postgres usage metadata, no prompt-body logging) tiers.
 
 ## Quick start
 
@@ -32,7 +32,7 @@ cd opengatewaybench
 ./run.sh run 03 -p small -t einfachllm -g native
 ./run.sh run 06 -p small -t einfachllm --repeat 3
 
-./run.sh publish                           # regenerate site/public/data and raw tree
+./run.sh publish                           # publish every run under results/ (see below)
 ```
 
 Each run leaves `results/<profile>/<target>/<UTC time>_<scenario>_<target>_<profile>/`
@@ -81,9 +81,29 @@ The dataset is generated, never hand-written: `./run.sh publish` runs
 - copies each run's curated raw artifacts into `site/public/raw/` (logs
   truncated to their last 400 lines, with the truncation recorded), and
 - **refuses runs that are not publishable** under `METHODOLOGY.md`: a missing
-  summary or `meta.json`, an interrupted repetition, or no recorded git commit.
+  summary or `meta.json`, an interrupted repetition, no recorded git commit, a
+  version line that says the image was built locally (`local build` /
+  `built from this checkout`) even when Docker recorded a content digest, or a
+  repetition set whose replicas ran different image digests or version lines.
   Excluded runs are listed with their reason on the raw-data page instead of
   being averaged in.
+
+`publish` keeps only the scenarios it was given. With no arguments it uses
+every run that still has a `report.md` under `results/`, and it prunes every
+`site/public/data/<scenario>/*.json` and every raw run directory that is not
+part of that set. Because `site/public/raw/` holds a run's `report.md` and
+`figures.json` too, a cell whose `results/` directory is gone (for example the
+older `08-messages-nonstream` runs) can still be kept by passing its raw
+directories as inputs in the same call:
+
+```bash
+./run.sh publish                           # every run under results/
+./run.sh publish site/public/raw/20261203T09*_08-messages-nonstream_* \
+                 results/small/einfachllm/<run-dir> ...   # explicit set
+```
+
+A raw-only cell is not republished automatically: verify with
+`python3 tools/publish.py /tmp/check <dirs>` before touching the site.
 
 Because the data is imported at build time, the pages are statically rendered: a
 reader without JavaScript still sees the numbers, and a missing dataset fails the
@@ -107,8 +127,11 @@ npm run build    # static output in site/.vitepress/dist
   functionality matrix. What a target's build does not offer is written down in
   its `NOTES.md`, and the published numbers never score it as if it cost
   nothing.
-- Not a substitute for your own workload. The upstream is a deterministic fake,
-  the prompts are fixed, and v0.1 measures non-streamed relay only.
+- Not a substitute for your own workload. The upstream is a deterministic fake
+  and the prompts are fixed. The benchmark measures non-streamed and SSE
+  streaming chat, Anthropic Messages and OpenAI Responses; scenarios 14..16 are
+  einfachllm-only because they exercise tenancy, budgets and the async usage
+  sink rather than a cross-target relay path.
 
 ## Layout
 
@@ -118,7 +141,7 @@ run.sh              the driver: check, build, up, run, suite, report,
 compose.yaml        postgres + fake-llm (+ k6), shared by every target
 profiles/*.env      resource profiles: cores, CPU quota, memory per service
 scenarios/          k6 scenarios and their shared helpers
-fake-llm/           the deterministic fake upstream (OpenAI chat + Anthropic messages)
+fake-llm/           the deterministic fake upstream (OpenAI chat + Responses, Anthropic messages)
 targets/<name>/     one gateway: compose service, config, target.sh, NOTES.md
 tools/report.py     reports, medians over repetitions, A/B comparison
 tools/charts.py     result index and SVG charts

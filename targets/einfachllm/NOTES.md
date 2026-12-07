@@ -12,9 +12,19 @@ the path a real client takes.
 
 **Controls available in this build:** per-key model allowlists, regional
 ceiling (`allow_non_eu`), rpm/tpm/successful-rpm rate policies (Redis, exact
-across pods), money budgets on org/team/member/model/alias/provider, and input
-guardrails (regex, presidio or lakera). **None is enabled for scenario 01** —
-a relay run must measure the relay, not a limit.
+across pods), money budgets on org/team/member/model/alias/provider, input
+guardrails (regex, presidio or lakera), and an opt-in exact-match response
+cache (`cache_policy` on a team/key; `x-einfachllm-cache` and
+`einfachllm_response_cache_total{result}` report hit/miss). **None is enabled
+for scenario 01** — a relay run must measure the relay, not a limit. Do not
+attach a cache policy to the load-test team: the fixed lorem prompt would make
+every request a hit; a cache scenario would need its own keys.
+
+**Version pin:** v0.4.0 is `ghcr.io/einfachllm/einfachllm@sha256:8cfb0bc3…`
+(upstream tag `v0.4.0`, commit `f42a103`). The spend-ledger/sink fixes merged
+after the tag (`b3efa5d`, `63e9848`, `8ce8a1a`) are **not** in this image, so
+multi-pod budget and sink-capacity runs measure v0.4.0 behavior — see
+`results/BUG-usage-sink-deadlock.md`.
 
 **Overhead:** `Server-Timing: gateway` (arrival until the upstream request is
 sent) and `upstream` (time to first byte) are exposed; only this target's

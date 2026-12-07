@@ -15,6 +15,7 @@ export interface Run {
     digest: string
     pinned: boolean
     version: string
+    local_build?: boolean
     built_from_source: boolean
   }
   repetitions: number
