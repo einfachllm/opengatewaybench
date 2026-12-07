@@ -18,7 +18,7 @@ Core (`scenarios/00..04`), `small` profile, 3 reps, all targets:
 | `00-baseline-fake` | done | floor for net latency; refresh whenever the core set is re-run |
 | `01-chat-nonstream` | in progress | 3-rep v0.4.0 runs exist for the 2026-12-05 set; a fresh campaign is running |
 | `02-chat-stream` | in progress | same |
-| `03-ramp-to-break` | partial | `capacity` profile has 1 rep per target. **Run `03` on `capacity`, not `small`**: on `small` the 2 GiB k6 generator is OOM-killed (exit 137) by any target that queues (portkey), because the ramp holds thousands of in-flight requests. The core campaign on `small` cannot produce a valid `03` for those targets |
+| `03-ramp-to-break` | deferred | the Dec 5 `capacity` set has 1 rep per target. `03` is **not** being run for now (decision 2026-12-07). On `small` the 2 GiB k6 generator is OOM-killed (exit 137) by any target that queues (portkey), and 1 core caps every target at ~544 req/s, so `small` cannot show a real knee. Do not publish a `small` `03` as the ramp number |
 | `04-agentic-payloads` | in progress | same as 01/02 |
 
 Extended (`scenarios/extended/05..16`):
@@ -65,14 +65,14 @@ Extended (`scenarios/extended/05..16`):
   digests; keep it that way when adding targets.
 - **Rate limits are off** in both tiers except litellm's `fake-limited` config
   used by scenario 07, so 01/02/04 are pure throughput.
-- **`03-ramp-to-break` needs the `capacity` profile.** The `small` profile's
-  2 GiB / 1-core k6 generator is OOM-killed (exit 137) when a queuing target
-  (portkey) holds thousands of in-flight requests at the top steps. Run `03`
-  with `-p capacity`, or raise `K6_MEM`; `01/02/04` are fine on `small`.
+- **`03-ramp-to-break` is deferred.** It is not being run. If it is resumed, it
+  must use `-p capacity` (8 GiB k6, 8 cores): the `small` profile's 2 GiB / 1-core
+  generator is OOM-killed (exit 137) by a queuing target (portkey), and 1 core
+  pins every target at ~544 req/s. `01/02/04` are fine on `small`.
 
 ## Suggested order
 
-1. Finish the running relay+governance core campaign, publish core + Messages.
+1. Finish the running relay+governance core campaign (01/02/04; `03` excluded), publish core + Messages.
 2. Re-run `08` on the pinned digest, then `09..13`.
 3. `05` soak, `06`, `07` on the `capacity`/`r5` profiles.
 4. 3 reps for `14..16`; decide 0.4.0-vs-0.4.1 for the multi-pod story.
