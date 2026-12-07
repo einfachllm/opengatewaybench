@@ -28,8 +28,8 @@ Extended (`scenarios/extended/05..16`):
 | `05-soak` | invalid | only `r5-high` local-build runs; needs 1 h/rep on the pinned digest |
 | `06-multi-tenant` | never | needs a Postgres token-accounting reconciliation run |
 | `07-rate-limits` | never | needs the litellm `fake-limited` config |
-| `08-messages-nonstream` | stale | site has v0.3.0 einfachllm; `results/` only has gomodel |
-| `09-messages-stream` | never | |
+| `08-messages-nonstream` | stale | site has v0.3.0 einfachllm; `results/` only has gomodel. **litellm: governance-only** (its Rust path needs spend logging, which relay forbids); a relay campaign skips it |
+| `09-messages-stream` | never | litellm: governance-only, as `08` |
 | `10-responses-nonstream` | never | |
 | `11-responses-stream` | never | |
 | `12-failover-chaos` | never | |
@@ -43,7 +43,7 @@ Extended (`scenarios/extended/05..16`):
 | target | version | state |
 |---|---|---|
 | `einfachllm` | v0.4.0 `8cfb0bc3…` | core done on 2026-12-05; extended 14..16 partial. Multi-pod 15/16 measure v0.4.0's sink lag (see `results/BUG-usage-sink-deadlock.md`), not the post-release fixes |
-| `litellm` | v1.112.0 `7e26f198…` | core done; needs 5 GiB, restored after PR #25 |
+| `litellm` | v1.112.0 `7e26f198…` | core done; needs 5 GiB, restored after PR #25. `LITELLM_RUST_FIRST=true` serves Messages (08/09) in Rust from a Claude-only config; chat (01/02/04) stays on Python |
 | `bifrost` | v2.7.0 `5d36913f…` | core done, both tiers |
 | `kong` | 3.9.5 `e9b87ddd…` | core done; EOL 2025-12-12 |
 | `new-api` | v1.0.0-rc.52 | core done (governance only) |

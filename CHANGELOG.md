@@ -56,6 +56,23 @@ invalidates earlier runs, the entry says so.
   re-run, never run) and the known open issues, so the next run is planned from
   a file instead of from memory.
 
+- **LiteLLM Rust fast path for the Messages scenarios.** `LITELLM_RUST_FIRST=true`
+  (default on) puts v1.112.0's `litellm-gateway` Rust binary in front of Python.
+  It admits only `POST /v1/messages` for Claude-on-Anthropic deployments whose
+  config declares `master_key` and contains no unsupported setting; everything
+  else is forwarded to Python, and `x-litellm-gateway` names the server.
+  Scenarios 08/09 therefore mount a new Claude-only
+  `targets/litellm/config-rust-messages.yaml` and are served in Rust; 01/02/04
+  keep their existing configs and stay on Python, so the chat numbers remain
+  comparable with the Dec 5 run.
+- **LiteLLM's Messages path is governance-only.** The Rust path needs spend
+  logging on, and the relay tier needs it off, so the two are mutually
+  exclusive. A new `TARGET_SCENARIO_MODES` hook enforces it: a relay campaign
+  skips litellm for 08/09 and a direct `run -m relay` refuses, instead of
+  reporting a tier the target cannot honour.
+- `run.sh` records which target config a run mounted in `meta.json`, so a
+  Rust-path measurement is distinguishable from a Python-path one.
+
 ### Fixed
 
 - **Every kong cell failed** in the v0.4.0 campaign: `targets/kong/kong.yaml`

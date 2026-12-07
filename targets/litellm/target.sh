@@ -31,9 +31,35 @@ else
   TARGET_TIER=governance
 fi
 
+# Rust fast path (LITELLM_RUST_FIRST=true, default on). In v1.112.0 the Rust
+# forwarder admits only POST /v1/messages for Claude-on-Anthropic deployments
+# whose config declares general_settings.master_key; every other route and
+# model is forwarded to Python, and each response says which served it in
+# `x-litellm-gateway` (rust, or python; reason=...).
+#
+# The Rust path cannot honour use_chat_completions_url_for_anthropic_messages,
+# and it refuses a config that contains any non-Claude deployment. The chat and
+# Messages scenarios therefore use different files: 01/02/04 keep the
+# OpenAI-compatible configs (and stay on Python, so their numbers remain
+# comparable with the Dec 5 run), while 08/09 mount a Claude-only config and
+# are served in Rust.
+#
+# Rust also refuses `disable_spend_logs`/`disable_error_logs`, which are exactly
+# what the relay tier requires (zero DB rows per request). So the Messages path
+# cannot be measured in the relay tier: it is governance-only, and a relay
+# campaign skips litellm for 08/09 instead of reporting a tier it cannot honour.
+export LITELLM_RUST_FIRST="${LITELLM_RUST_FIRST:-true}"
+
+TARGET_SCENARIO_MODES=( 'messages:governance' )
+
+# The Messages scenarios need a Claude-only config for the Rust path (see
+# config-rust-messages.yaml); run_once() switches the mounted file for a
+# *messages* scenario only, and restores it afterwards.
+TARGET_MESSAGES_CONFIG_ENV=( LITELLM_CONFIG_FILE config-rust-messages.yaml )
+
 export LITELLM_WORKERS="${LITELLM_WORKERS:-$(python3 -c 'import math,os; print(max(1, int(math.floor(float(os.environ.get("GATEWAY_CPUS","1"))))))')}"
 
-LITELLM_ALL_MODELS='["fake-fast","fake-realistic","fake-slow","fake-flaky","fake-limited","fake-failover","fake-tools","fake-brownout","fake-stream-drop"]'
+LITELLM_ALL_MODELS='["fake-fast","fake-realistic","fake-slow","fake-flaky","fake-limited","fake-failover","fake-tools","fake-brownout","fake-stream-drop","claude-fake"]'
 
 target_build() {
   # Pinned by digest in compose.yaml; nothing to compile locally.

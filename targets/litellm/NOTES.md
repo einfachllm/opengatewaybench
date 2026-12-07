@@ -38,3 +38,42 @@ Anthropic-format request is translated to the same `/chat/completions` upstream
 every other target uses. The cross-target `08-messages-nonstream` scenario
 measures that path; it is a separate result from the OpenAI chat scenario, not
 a replacement for it.
+
+## Rust fast path (v1.112.0)
+
+`LITELLM_RUST_FIRST=true` (the default here) puts the `litellm-gateway` Rust
+binary in front of Python on the same port. Every response carries
+`x-litellm-gateway: rust` or `x-litellm-gateway: python; reason=…`, which names
+what served it and why.
+
+What the Rust path admits in v1.112.0, verified against the pinned image:
+
+- only `POST /v1/messages`, for a **Claude deployment on Anthropic** (Bedrock,
+  Vertex AI and Azure AI follow in 1.113);
+- only when `general_settings.master_key` is declared **in the config file** —
+  the env var alone is refused with `reason=credential`;
+- only when nothing in the config is a setting Rust does not honour. Each of
+  these alone sends the whole config back to Python with `reason=settings`:
+  `use_chat_completions_url_for_anthropic_messages`, `model_info.mode`,
+  `disable_budget_reservation: true`, `disable_spend_logs`,
+  `disable_error_logs`, and any non-Claude entry in `model_list` (a non-Claude
+  model at request time is `reason=model`).
+
+Everything else is forwarded to Python unchanged: `/v1/chat/completions`
+(`reason=route`) and any non-Claude deployment on Messages (`reason=model`).
+
+**Consequence for the tiers.** Rust needs spend logging on, and the relay tier
+needs it off (`disable_spend_logs: true`), so the two are mutually exclusive:
+**litellm's Messages path is governance-only.** `TARGET_SCENARIO_MODES=( 'messages:governance' )`
+enforces it — a relay campaign skips litellm for 08/09, and a direct
+`run ... -m relay` refuses, rather than reporting a tier it cannot honour.
+
+**Config split.** The chat scenarios (01/02/04) keep `config.yaml` /
+`config-relay.yaml` and stay on Python, so their numbers remain comparable with
+the Dec 5 run. Scenarios 08/09 mount `config-rust-messages.yaml` (Claude-only,
+all model names mapped onto `anthropic/…`, spend logging on) and are served in
+Rust. `run_once` switches the mounted file for a `*messages*` scenario only and
+restores it afterwards.
+
+Measured on the fake, pinned digest, `/v1/messages`, 32 concurrent clients,
+600 requests: **p50 6.2 ms / p99 14.3 ms** including the fake's own time.

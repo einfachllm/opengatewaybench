@@ -24,6 +24,12 @@ earlier runs, the entry says so.
   `request_logs` row per request (tokens, cost, TTFT/TPOT), never prompt bodies.
 - This changelog.
 
+- LiteLLM's Messages scenarios (08/09) can now run on v1.112.0's Rust fast
+  path (`LITELLM_RUST_FIRST=true`), from a Claude-only config; chat stays on
+  Python so its numbers stay comparable. Because the Rust path needs spend
+  logging and the relay tier forbids it, litellm's Messages path is
+  governance-only.
+
 ### Fixed
 
 - Every kong cell failed because a `600`-mode `kong.yaml` was unreadable to the
