@@ -299,10 +299,14 @@ def run_record(run_dir):
     return rec
 
 
+# How a target accepts an Anthropic Messages request at the edge it exposes.
+# litellm is "rust" because with LITELLM_RUST_FIRST (v1.112.0) the messages
+# route is served natively by the Rust gateway for a Claude deployment; the
+# header `x-litellm-gateway` in a run's raw data confirms which server answered.
 MESSAGES_MODE = {
     "agentgateway": "translated",
     "einfachllm": "translated",
-    "litellm": "translated",
+    "litellm": "rust",
     "new-api": "translated",
     "bifrost": "passthrough",
     "kong": "passthrough",

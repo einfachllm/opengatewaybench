@@ -18,6 +18,11 @@ services:
     environment:
       DATABASE_URL: postgresql://einfachllm:einfachllm@postgres:5432/einfachllm
       LITELLM_MASTER_KEY: ${EINFACHLLM_MASTER_KEY:-loadtest-master-key-0123456789abcdef}
+      # Rust fast path in front of Python (v1.112.0). The Rust forwarder serves
+      # POST /v1/messages for Claude-on-Anthropic deployments and forwards
+      # everything else to Python; `x-litellm-gateway` names the server. Set
+      # LITELLM_RUST_FIRST=false to compare against Python-only.
+      LITELLM_RUST_FIRST: ${LITELLM_RUST_FIRST:-true}
       # Do not fetch the model cost map from GitHub at startup or per call.
       LITELLM_LOCAL_MODEL_COST_MAP: "True"
       # Suppress per-request INFO access logs to match Kong/Bifrost/Nginx.

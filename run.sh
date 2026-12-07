@@ -124,6 +124,7 @@ reset_target_hooks() {
   unset TARGET_HEALTH_PATH TARGET_START_TIMEOUT TARGET_METRICS_PATH TARGET_LB_SERVICE
   unset TARGET_STAT_SERVICES TARGET_MEM_VAR TARGET_MEM_DEFAULT TARGET_TIER TARGET_SUPPORTED_MODES
   unset TARGET_K6_ENV TARGET_MESSAGES_K6_ENV TARGET_RESPONSES_K6_ENV TARGET_SMOKE_HEADERS
+  unset TARGET_MESSAGES_CONFIG_ENV TARGET_SCENARIO_MODES
   unset -f target_build target_pre_up target_mint_key target_mint_keys target_query_usage target_version 2>/dev/null || true
 }
 
@@ -160,6 +161,26 @@ target_supports_mode() {
     [[ "$m" == "$want" ]] && return 0
   done
   return 1
+}
+
+# A target may restrict one scenario to a subset of the tiers it otherwise
+# supports, because the target's implementation of that path differs by tier.
+# TARGET_SCENARIO_MODES is a list of `<scenario-substring>:<mode>[,<mode>]`
+# entries; a scenario whose basename contains the substring may only run in the
+# listed tier(s). Returns 0 when allowed (or unrestricted), 1 when not.
+target_allows_scenario_mode() {
+  local scenario_name="$1" mode="${2:-}" entry pat modes m
+  [[ -n "${TARGET_SCENARIO_MODES+x}" ]] || return 0
+  for entry in "${TARGET_SCENARIO_MODES[@]}"; do
+    pat="${entry%%:*}"
+    modes="${entry#*:}"
+    [[ "$scenario_name" == *"$pat"* ]] || continue
+    for m in ${modes//,/ }; do
+      [[ "$m" == "$mode" ]] && return 0
+    done
+    return 1
+  done
+  return 0
 }
 
 # The target's hooks (targets/<name>/target.sh): health path, start timeout,
@@ -743,7 +764,11 @@ container_limits() {
 write_meta() {
   local dir="$1" scenario="$2" rep="$3" exit_code="$4" started="$5" finished="$6"
   container_limits >"$dir/limits.jsonl"
-  { printf '%s\n' "${RUN_K6_ENV[@]}"; printf 'GENERATOR=%s\n' "$GENERATOR"; } >"$dir/.params"
+  { printf '%s\n' "${RUN_K6_ENV[@]}"; printf 'GENERATOR=%s\n' "$GENERATOR"
+    # Which target config file this run mounted, so a Rust-path measurement is
+    # distinguishable from a Python-path one in the recorded metadata.
+    [[ -n "${TARGET_CONFIG_FILE_ENV:-}" ]] && printf '%s=%s\n' "$TARGET_CONFIG_FILE_ENV" "$TARGET_CONFIG_FILE_VALUE"
+  } >"$dir/.params"
   python3 - "$dir/meta.json" <<PY
 import json, os, platform, subprocess, sys
 
@@ -884,11 +909,26 @@ run_once() {
   # different ingress path or provider headers than OpenAI chat completions.
   [[ "$scenario_name" == *messages* && -n "${TARGET_MESSAGES_K6_ENV+x}" ]] \
     && run_env+=("${TARGET_MESSAGES_K6_ENV[@]}")
+  # A target may need a different config file for Messages than for chat (the
+  # Rust fast path of LiteLLM only admits a Claude-only config). The value names
+  # a compose variable that selects the mounted file; it is cleared for every
+  # other scenario so 01/02/04 keep their own config.
+  unset TARGET_CONFIG_FILE_ENV TARGET_CONFIG_FILE_VALUE
+  if [[ "$scenario_name" == *messages* && -n "${TARGET_MESSAGES_CONFIG_ENV+x}" ]]; then
+    TARGET_CONFIG_FILE_ENV="${TARGET_MESSAGES_CONFIG_ENV[0]}"
+    TARGET_CONFIG_FILE_VALUE="${TARGET_MESSAGES_CONFIG_ENV[1]}"
+  fi
   [[ "$scenario_name" == *responses* && -n "${TARGET_RESPONSES_K6_ENV+x}" ]] \
     && run_env+=("${TARGET_RESPONSES_K6_ENV[@]}")
   mkdir -p "$dir"
   rel="${dir#"$RESULTS"/}"
 
+  # Select the target's config file for this scenario (see TARGET_MESSAGES_CONFIG_ENV)
+  # and restore the target's default afterwards so the next scenario is unaffected.
+  if [[ -n "${TARGET_CONFIG_FILE_ENV:-}" ]]; then
+    local prev_cfg="${!TARGET_CONFIG_FILE_ENV-}"
+    export "$TARGET_CONFIG_FILE_ENV=$TARGET_CONFIG_FILE_VALUE"
+  fi
   if [[ "$FRESH" == 1 ]]; then fresh_stack; else up_stack; fi
   key="$(mint_key)"
   smoke "$key"
@@ -987,6 +1027,11 @@ run_once() {
   fi
   [[ -f "$dir/summary.json" ]] || die "$GENERATOR wrote no summary ($dir/k6.log, $dir/generator.log)"
   python3 "$HERE/tools/report.py" rep "$dir" >/dev/null
+
+  # Put the caller's config selection back (see the export above).
+  if ((cfg_saved)); then
+    if [[ -n "$cfg_prev" ]]; then export "$cfg_var=$cfg_prev"; else unset "$cfg_var"; fi
+  fi
 }
 
 make_run_id() {
@@ -1008,6 +1053,11 @@ run_scenario() {
     if [[ "$scenario_file" == 00-* && "$TARGET_SET" == 0 ]]; then
       TARGET="baseline"
       resolve_target
+    fi
+    # Enforce a target's per-scenario tier restriction for a direct `run` too,
+    # not only for a campaign.
+    if ! target_allows_scenario_mode "$(basename "$scenario_file")" "${GATEWAY_MODE:-${TARGET_TIER:-}}"; then
+      die "target '$TARGET' restricts $(basename "$scenario_file") to mode(s): $(for e in "${TARGET_SCENARIO_MODES[@]}"; do [[ "$(basename "$scenario_file")" == *"${e%%:*}"* ]] && echo "${e#*:}"; done | paste -sd, -) (requested ${GATEWAY_MODE:-${TARGET_TIER:-none}})"
     fi
     local ts run_id run_dir rep
     ts="$(date -u +%Y%m%dT%H%M%SZ)"
@@ -1087,6 +1137,11 @@ run_campaign() {
       for t in "${targets[@]}"; do
         local tier r_id r_dir
         tier="$(TARGET="$t"; resolve_target; printf '%s' "${TARGET_TIER:-}")"
+        if ! ( TARGET="$t"; resolve_target >/dev/null 2>&1
+               target_allows_scenario_mode "$(basename "$sfile")" "${GATEWAY_MODE:-}" ); then
+          log "campaign: skipping $t on $(basename "$sfile") (target restricts this scenario to another tier)"
+          continue
+        fi
         r_id="$(make_run_id "$campaign_ts" "$sfile" "$t" "$tier")"
         r_dir="$RESULTS/$PROFILE/$t/$r_id"
         mkdir -p "$r_dir"

@@ -1,0 +1,90 @@
+# Rust fast path for the Anthropic Messages scenarios (08, 09).
+#
+# LITELLM_RUST_FIRST=true puts the litellm-gateway Rust binary in front of
+# Python. In v1.112.0 the Rust forwarder admits only POST /v1/messages for a
+# Claude deployment on Anthropic, and it refuses the WHOLE config with
+# `reason=settings` as soon as any deployment in model_list is one it does not
+# serve -- an OpenAI-compatible entry, even for a model the scenario never
+# sends. So this file is deliberately Claude-only, and every load-test model
+# name is mapped onto an Anthropic deployment so smoke() (which probes all of
+# them on /v1/chat/completions) still passes. It is mounted only for *messages*
+# scenarios; 01/02/04 keep config.yaml/config-relay.yaml and stay on Python,
+# which keeps their numbers comparable with the Dec 5 run.
+#
+# Requirements, each verified against the pinned image and each of which alone
+# sends every request back to Python:
+#   - general_settings.master_key must be in the config (env var alone =>
+#     reason=credential);
+#   - no litellm_settings.use_chat_completions_url_for_anthropic_messages and
+#     no model_info.mode (reason=settings);
+#   - only Claude-on-Anthropic deployments (a non-Claude entry => reason=settings;
+#     a non-Claude model at request time => reason=model);
+#   - general_settings.disable_budget_reservation must be off (reason=settings).
+#
+# fake-llm serves the same deterministic completion for the Anthropic dialect,
+# and `fake-fast` keeps its name, so scenarios 08/09 send exactly what they
+# send against every other target. `x-litellm-gateway: rust` records which
+# server answered.
+
+model_list:
+  - model_name: fake-fast
+    litellm_params:
+      model: anthropic/claude-sonnet-4-5
+      api_base: http://fake-llm:9000
+      api_key: fake-key
+  - model_name: fake-realistic
+    litellm_params:
+      model: anthropic/claude-sonnet-4-5
+      api_base: http://fake-llm:9000
+      api_key: fake-key
+  - model_name: fake-slow
+    litellm_params:
+      model: anthropic/claude-sonnet-4-5
+      api_base: http://fake-llm:9000
+      api_key: fake-key
+  - model_name: fake-flaky
+    litellm_params:
+      model: anthropic/claude-sonnet-4-5
+      api_base: http://fake-llm:9000
+      api_key: fake-key
+  - model_name: fake-limited
+    litellm_params:
+      model: anthropic/claude-sonnet-4-5
+      api_base: http://fake-llm:9000
+      api_key: fake-key
+  - model_name: fake-failover
+    litellm_params:
+      model: anthropic/claude-sonnet-4-5
+      api_base: http://fake-llm:9000
+      api_key: fake-key
+  - model_name: fake-tools
+    litellm_params:
+      model: anthropic/claude-sonnet-4-5
+      api_base: http://fake-llm:9000
+      api_key: fake-key
+  - model_name: fake-brownout
+    litellm_params:
+      model: anthropic/claude-sonnet-4-5
+      api_base: http://fake-llm:9000
+      api_key: fake-key
+  - model_name: fake-stream-drop
+    litellm_params:
+      model: anthropic/claude-sonnet-4-5
+      api_base: http://fake-llm:9000
+      api_key: fake-key
+  - model_name: claude-fake
+    litellm_params:
+      model: anthropic/claude-sonnet-4-5
+      api_base: http://fake-llm:9000
+      api_key: fake-key
+
+router_settings:
+  routing_strategy: simple-shuffle
+  num_retries: 0
+
+litellm_settings:
+  drop_params: true
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  database_url: os.environ/DATABASE_URL
