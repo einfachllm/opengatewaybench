@@ -30,6 +30,12 @@ earlier runs, the entry says so.
   logging and the relay tier forbids it, litellm's Messages path is
   governance-only.
 
+### Added
+
+- `publish` now refuses to drop an already-published cell that is missing from
+  the invocation, instead of deleting it silently. `OGB_PUBLISH_ALLOW_PRUNE=1`
+  opts in to the removal.
+
 ### Fixed
 
 - `run_once` aborted with `cfg_saved: unbound variable` after writing each

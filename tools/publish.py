@@ -549,6 +549,28 @@ def main(argv):
         print("wrote %s (%d target(s))" % (path, len(records)))
 
     current_cells = set(cells)
+    # A publish invocation replaces the whole published set: a cell that is not
+    # in this call is deleted, which is how a single-scenario re-run silently
+    # removes every other scenario from the site. Refuse that unless the caller
+    # says it is intended, so the delete is a decision, not an accident.
+    old_index_path = os.path.join(out_dir, "index.json")
+    previously_published = set()
+    if os.path.exists(old_index_path):
+        try:
+            old_index = json.load(open(old_index_path))
+            previously_published = {(c["scenario"], c["profile"])
+                                    for c in old_index.get("cells") or []}
+        except (ValueError, KeyError, TypeError):
+            previously_published = set()
+    dropping = previously_published - current_cells
+    if dropping and os.environ.get("OGB_PUBLISH_ALLOW_PRUNE") != "1":
+        lines = "\n".join("  - %s (%s)" % (scenario, profile)
+                          for scenario, profile in sorted(dropping))
+        raise SystemExit(
+            "refusing to prune %d published cell(s) that are not part of this "
+            "invocation:\n%s\n\nPass every scenario that should stay, or set "
+            "OGB_PUBLISH_ALLOW_PRUNE=1 if removing them is intended."
+            % (len(dropping), lines))
     for scenario_name in os.listdir(out_dir):
         scenario_dir = os.path.join(out_dir, scenario_name)
         if not os.path.isdir(scenario_dir):
