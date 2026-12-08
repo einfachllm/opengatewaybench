@@ -28,33 +28,52 @@ Each run directory is exactly the layout the harness produces:
 - `20261205T232619Z_03-ramp-to-break_kong_capacity_relay` — kong, capacity profile, 1 repetitions, 2026-12-05
 - `20261205T235601Z_03-ramp-to-break_litellm_capacity_governance` — litellm, capacity profile, 1 repetitions, 2026-12-06
 - `20261205T235601Z_03-ramp-to-break_new-api_capacity_governance` — new-api, capacity profile, 1 repetitions, 2026-12-06
+- `20261205T232619Z_03-ramp-to-break_portkey_capacity_relay` — portkey, capacity profile, 1 repetitions, 2026-12-05
 - `20261207T154233Z_01-chat-nonstream_agentgateway_small_relay` — agentgateway, small profile, 3 repetitions, 2026-12-07
 - `20261207T221525Z_01-chat-nonstream_agentgateway_small_governance` — agentgateway (governance), small profile, 3 repetitions, 2026-12-07
 - `20261207T154233Z_01-chat-nonstream_bifrost_small_relay` — bifrost, small profile, 3 repetitions, 2026-12-07
 - `20261207T221525Z_01-chat-nonstream_bifrost_small_governance` — bifrost (governance), small profile, 3 repetitions, 2026-12-07
 - `20261208T104215Z_01-chat-nonstream_einfachllm_small_governance` — einfachllm, small profile, 3 repetitions, 2026-12-08
 - `20261207T154233Z_01-chat-nonstream_gomodel_small_relay` — gomodel (relay), small profile, 3 repetitions, 2026-12-07
-- `20261205T120513Z_01-chat-nonstream_gomodel_small_governance` — gomodel, small profile, 3 repetitions, 2026-12-05
+- `20261207T221525Z_01-chat-nonstream_gomodel_small_governance` — gomodel, small profile, 3 repetitions, 2026-12-07
 - `20261207T154233Z_01-chat-nonstream_kong_small_relay` — kong, small profile, 3 repetitions, 2026-12-07
 - `20261207T154233Z_01-chat-nonstream_litellm_small_relay` — litellm (relay), small profile, 3 repetitions, 2026-12-07
-- `20261205T120513Z_01-chat-nonstream_litellm_small_governance` — litellm, small profile, 3 repetitions, 2026-12-05
-- `20261205T120513Z_01-chat-nonstream_new-api_small_governance` — new-api, small profile, 3 repetitions, 2026-12-05
+- `20261207T221525Z_01-chat-nonstream_litellm_small_governance` — litellm, small profile, 3 repetitions, 2026-12-07
+- `20261207T221525Z_01-chat-nonstream_new-api_small_governance` — new-api, small profile, 3 repetitions, 2026-12-07
 - `20261207T154233Z_01-chat-nonstream_portkey_small_relay` — portkey, small profile, 3 repetitions, 2026-12-07
 - `20261207T154233Z_02-chat-stream_agentgateway_small_relay` — agentgateway, small profile, 3 repetitions, 2026-12-07
+- `20261207T221525Z_02-chat-stream_agentgateway_small_governance` — agentgateway (governance), small profile, 3 repetitions, 2026-12-07
 - `20261207T154233Z_02-chat-stream_bifrost_small_relay` — bifrost, small profile, 3 repetitions, 2026-12-07
-- `20261205T120513Z_02-chat-stream_bifrost_small_governance` — bifrost (governance), small profile, 3 repetitions, 2026-12-05
+- `20261207T221525Z_02-chat-stream_bifrost_small_governance` — bifrost (governance), small profile, 3 repetitions, 2026-12-07
 - `20261208T104215Z_02-chat-stream_einfachllm_small_governance` — einfachllm, small profile, 3 repetitions, 2026-12-08
 - `20261207T154233Z_02-chat-stream_gomodel_small_relay` — gomodel (relay), small profile, 3 repetitions, 2026-12-07
-- `20261205T120513Z_02-chat-stream_gomodel_small_governance` — gomodel, small profile, 3 repetitions, 2026-12-05
+- `20261207T221525Z_02-chat-stream_gomodel_small_governance` — gomodel, small profile, 3 repetitions, 2026-12-07
 - `20261207T154233Z_02-chat-stream_kong_small_relay` — kong, small profile, 3 repetitions, 2026-12-07
 - `20261207T154233Z_02-chat-stream_litellm_small_relay` — litellm (relay), small profile, 3 repetitions, 2026-12-07
-- `20261205T120513Z_02-chat-stream_litellm_small_governance` — litellm, small profile, 3 repetitions, 2026-12-05
-- `20261205T120513Z_02-chat-stream_new-api_small_governance` — new-api, small profile, 3 repetitions, 2026-12-05
+- `20261207T221525Z_02-chat-stream_litellm_small_governance` — litellm, small profile, 3 repetitions, 2026-12-07
+- `20261207T221525Z_02-chat-stream_new-api_small_governance` — new-api, small profile, 3 repetitions, 2026-12-07
 - `20261207T154233Z_02-chat-stream_portkey_small_relay` — portkey, small profile, 3 repetitions, 2026-12-07
 - `20261207T154233Z_03-ramp-to-break_agentgateway_small_relay` — agentgateway, small profile, 3 repetitions, 2026-12-07
+- `20261207T221525Z_03-ramp-to-break_agentgateway_small_governance` — agentgateway (governance), small profile, 3 repetitions, 2026-12-07
+- `20261207T122315Z_03-ramp-to-break_bifrost_small_relay` — bifrost, small profile, 2 repetitions, 2026-12-07
 - `20261207T154233Z_03-ramp-to-break_gomodel_small_relay` — gomodel (relay), small profile, 3 repetitions, 2026-12-07
+- `20261207T221525Z_03-ramp-to-break_gomodel_small_governance` — gomodel, small profile, 3 repetitions, 2026-12-08
 - `20261207T154233Z_03-ramp-to-break_kong_small_relay` — kong, small profile, 3 repetitions, 2026-12-07
 - `20261207T154233Z_03-ramp-to-break_litellm_small_relay` — litellm (relay), small profile, 3 repetitions, 2026-12-07
+- `20261207T221525Z_03-ramp-to-break_litellm_small_governance` — litellm, small profile, 3 repetitions, 2026-12-07
+- `20261207T221525Z_03-ramp-to-break_new-api_small_governance` — new-api, small profile, 3 repetitions, 2026-12-07
+- `20261207T154233Z_04-agentic-payloads_agentgateway_small_relay` — agentgateway, small profile, 3 repetitions, 2026-12-07
+- `20261207T221525Z_04-agentic-payloads_agentgateway_small_governance` — agentgateway (governance), small profile, 3 repetitions, 2026-12-07
+- `20261207T154233Z_04-agentic-payloads_bifrost_small_relay` — bifrost, small profile, 3 repetitions, 2026-12-07
+- `20261207T221525Z_04-agentic-payloads_bifrost_small_governance` — bifrost (governance), small profile, 3 repetitions, 2026-12-07
+- `20261208T104215Z_04-agentic-payloads_einfachllm_small_governance` — einfachllm, small profile, 3 repetitions, 2026-12-08
+- `20261207T154233Z_04-agentic-payloads_gomodel_small_relay` — gomodel (relay), small profile, 3 repetitions, 2026-12-07
+- `20261207T221525Z_04-agentic-payloads_gomodel_small_governance` — gomodel, small profile, 3 repetitions, 2026-12-08
+- `20261207T154233Z_04-agentic-payloads_kong_small_relay` — kong, small profile, 3 repetitions, 2026-12-07
+- `20261207T154233Z_04-agentic-payloads_litellm_small_relay` — litellm (relay), small profile, 3 repetitions, 2026-12-07
+- `20261207T221525Z_04-agentic-payloads_litellm_small_governance` — litellm, small profile, 3 repetitions, 2026-12-07
+- `20261207T221525Z_04-agentic-payloads_new-api_small_governance` — new-api, small profile, 3 repetitions, 2026-12-07
+- `20261207T154233Z_04-agentic-payloads_portkey_small_relay` — portkey, small profile, 3 repetitions, 2026-12-07
 - `20261208T114840Z_10-responses-nonstream_agentgateway_small_governance` — agentgateway (governance), small profile, 3 repetitions, 2026-12-08
 - `20261208T114840Z_10-responses-nonstream_bifrost_small_governance` — bifrost (governance), small profile, 3 repetitions, 2026-12-08
 - `20261208T114840Z_10-responses-nonstream_einfachllm_small_governance` — einfachllm, small profile, 3 repetitions, 2026-12-08
@@ -67,16 +86,6 @@ Each run directory is exactly the layout the harness produces:
 - `20261208T114840Z_11-responses-stream_gomodel_small_governance` — gomodel, small profile, 3 repetitions, 2026-12-08
 - `20261208T114840Z_11-responses-stream_litellm_small_governance` — litellm, small profile, 3 repetitions, 2026-12-08
 - `20261208T114840Z_11-responses-stream_new-api_small_governance` — new-api, small profile, 3 repetitions, 2026-12-08
-- `20261205T093149Z_04-agentic-payloads_bifrost_small_relay` — bifrost, small profile, 3 repetitions, 2026-12-05
-- `20261205T120513Z_04-agentic-payloads_bifrost_small_governance` — bifrost (governance), small profile, 3 repetitions, 2026-12-05
-- `20261208T104215Z_04-agentic-payloads_einfachllm_small_governance` — einfachllm, small profile, 3 repetitions, 2026-12-08
-- `20261205T093149Z_04-agentic-payloads_gomodel_small_relay` — gomodel (relay), small profile, 3 repetitions, 2026-12-05
-- `20261205T120513Z_04-agentic-payloads_gomodel_small_governance` — gomodel, small profile, 3 repetitions, 2026-12-05
-- `20261205T200522Z_04-agentic-payloads_kong_small_relay` — kong, small profile, 3 repetitions, 2026-12-05
-- `20261205T093149Z_04-agentic-payloads_litellm_small_relay` — litellm (relay), small profile, 3 repetitions, 2026-12-05
-- `20261205T120513Z_04-agentic-payloads_litellm_small_governance` — litellm, small profile, 3 repetitions, 2026-12-05
-- `20261205T120513Z_04-agentic-payloads_new-api_small_governance` — new-api, small profile, 3 repetitions, 2026-12-05
-- `20261205T093149Z_04-agentic-payloads_portkey_small_relay` — portkey, small profile, 3 repetitions, 2026-12-05
 - `20261205T222657Z_14-budget-limits_einfachllm_small_governance` — einfachllm, small profile, 1 repetitions, 2026-12-05
 - `20261205T221629Z_15-team-budget_einfachllm_small_governance` — einfachllm, small profile, 1 repetitions, 2026-12-05
 - `20261205T223838Z_16-sink-capacity_einfachllm_small_governance` — einfachllm, small profile, 1 repetitions, 2026-12-05

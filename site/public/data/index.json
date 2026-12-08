@@ -30,10 +30,11 @@
     {
       "path": "02-chat-stream.js/small.json",
       "profile": "small",
-      "runs": 11,
+      "runs": 12,
       "scenario": "02-chat-stream.js",
       "targets": [
         "agentgateway",
+        "agentgateway (governance)",
         "bifrost",
         "bifrost (governance)",
         "einfachllm",
@@ -49,7 +50,7 @@
     {
       "path": "03-ramp-to-break.js/capacity.json",
       "profile": "capacity",
-      "runs": 8,
+      "runs": 9,
       "scenario": "03-ramp-to-break.js",
       "targets": [
         "bifrost",
@@ -59,27 +60,35 @@
         "gomodel (relay)",
         "kong",
         "litellm",
-        "new-api"
+        "new-api",
+        "portkey"
       ]
     },
     {
       "path": "03-ramp-to-break.js/small.json",
       "profile": "small",
-      "runs": 4,
+      "runs": 9,
       "scenario": "03-ramp-to-break.js",
       "targets": [
         "agentgateway",
+        "agentgateway (governance)",
+        "bifrost",
+        "gomodel",
         "gomodel (relay)",
         "kong",
-        "litellm (relay)"
+        "litellm",
+        "litellm (relay)",
+        "new-api"
       ]
     },
     {
       "path": "04-agentic-payloads.js/small.json",
       "profile": "small",
-      "runs": 10,
+      "runs": 12,
       "scenario": "04-agentic-payloads.js",
       "targets": [
+        "agentgateway",
+        "agentgateway (governance)",
         "bifrost",
         "bifrost (governance)",
         "einfachllm",
@@ -303,6 +312,22 @@
     {
       "reason": "no repetitions",
       "run": "results/capacity/portkey/20261205T232619Z_03-ramp-to-break_portkey_capacity_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/large/agentgateway/20261208T204249Z_03-ramp-to-break_agentgateway_large_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/large/gomodel/20261208T204249Z_03-ramp-to-break_gomodel_large_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/large/kong/20261208T204249Z_03-ramp-to-break_kong_large_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/large/portkey/20261208T204249Z_03-ramp-to-break_portkey_large_relay/r1"
     },
     {
       "reason": "r1 measured a build from source or a local build, not a published image pinned by digest (METHODOLOGY.md rule 1)",
@@ -677,6 +702,10 @@
       "run": "results/small/bifrost/20261207T154233Z_03-ramp-to-break_bifrost_small_relay/r3"
     },
     {
+      "reason": "superseded by newer run 20261207T154233Z_04-agentic-payloads_bifrost_small_relay",
+      "run": "20261205T093149Z_04-agentic-payloads_bifrost_small_relay"
+    },
+    {
       "reason": "no repetitions",
       "run": "results/small/bifrost/20261207T154233Z_04-agentic-payloads_bifrost_small_relay/r1"
     },
@@ -705,6 +734,10 @@
       "run": "results/small/bifrost/20261207T221525Z_01-chat-nonstream_bifrost_small_governance/r3"
     },
     {
+      "reason": "superseded by newer run 20261207T221525Z_02-chat-stream_bifrost_small_governance",
+      "run": "20261205T120513Z_02-chat-stream_bifrost_small_governance"
+    },
+    {
       "reason": "no repetitions",
       "run": "results/small/bifrost/20261207T221525Z_02-chat-stream_bifrost_small_governance/r1"
     },
@@ -715,6 +748,10 @@
     {
       "reason": "no repetitions",
       "run": "results/small/bifrost/20261207T221525Z_02-chat-stream_bifrost_small_governance/r3"
+    },
+    {
+      "reason": "superseded by newer run 20261207T221525Z_04-agentic-payloads_bifrost_small_governance",
+      "run": "20261205T120513Z_04-agentic-payloads_bifrost_small_governance"
     },
     {
       "reason": "no repetitions",
@@ -1145,6 +1182,10 @@
       "run": "results/small/gomodel/20261207T154233Z_03-ramp-to-break_gomodel_small_relay/r3"
     },
     {
+      "reason": "superseded by newer run 20261207T154233Z_04-agentic-payloads_gomodel_small_relay",
+      "run": "20261205T093149Z_04-agentic-payloads_gomodel_small_relay"
+    },
+    {
       "reason": "no repetitions",
       "run": "results/small/gomodel/20261207T154233Z_04-agentic-payloads_gomodel_small_relay/r1"
     },
@@ -1157,6 +1198,10 @@
       "run": "results/small/gomodel/20261207T154233Z_04-agentic-payloads_gomodel_small_relay/r3"
     },
     {
+      "reason": "superseded by newer run 20261207T221525Z_01-chat-nonstream_gomodel_small_governance",
+      "run": "20261205T120513Z_01-chat-nonstream_gomodel_small_governance"
+    },
+    {
       "reason": "no repetitions",
       "run": "results/small/gomodel/20261207T221525Z_01-chat-nonstream_gomodel_small_governance/r1"
     },
@@ -1167,6 +1212,10 @@
     {
       "reason": "no repetitions",
       "run": "results/small/gomodel/20261207T221525Z_01-chat-nonstream_gomodel_small_governance/r3"
+    },
+    {
+      "reason": "superseded by newer run 20261207T221525Z_02-chat-stream_gomodel_small_governance",
+      "run": "20261205T120513Z_02-chat-stream_gomodel_small_governance"
     },
     {
       "reason": "no repetitions",
@@ -1191,6 +1240,10 @@
     {
       "reason": "no repetitions",
       "run": "results/small/gomodel/20261207T221525Z_03-ramp-to-break_gomodel_small_governance/r3"
+    },
+    {
+      "reason": "superseded by newer run 20261207T221525Z_04-agentic-payloads_gomodel_small_governance",
+      "run": "20261205T120513Z_04-agentic-payloads_gomodel_small_governance"
     },
     {
       "reason": "no repetitions",
@@ -1325,6 +1378,10 @@
       "run": "results/small/kong/20261207T154233Z_03-ramp-to-break_kong_small_relay/r3"
     },
     {
+      "reason": "superseded by newer run 20261207T154233Z_04-agentic-payloads_kong_small_relay",
+      "run": "20261205T200522Z_04-agentic-payloads_kong_small_relay"
+    },
+    {
       "reason": "no repetitions",
       "run": "results/small/kong/20261207T154233Z_04-agentic-payloads_kong_small_relay/r1"
     },
@@ -1453,6 +1510,10 @@
       "run": "results/small/litellm/20261207T154233Z_03-ramp-to-break_litellm_small_relay/r3"
     },
     {
+      "reason": "superseded by newer run 20261207T154233Z_04-agentic-payloads_litellm_small_relay",
+      "run": "20261205T093149Z_04-agentic-payloads_litellm_small_relay"
+    },
+    {
       "reason": "no repetitions",
       "run": "results/small/litellm/20261207T154233Z_04-agentic-payloads_litellm_small_relay/r1"
     },
@@ -1465,6 +1526,10 @@
       "run": "results/small/litellm/20261207T154233Z_04-agentic-payloads_litellm_small_relay/r3"
     },
     {
+      "reason": "superseded by newer run 20261207T221525Z_01-chat-nonstream_litellm_small_governance",
+      "run": "20261205T120513Z_01-chat-nonstream_litellm_small_governance"
+    },
+    {
       "reason": "no repetitions",
       "run": "results/small/litellm/20261207T221525Z_01-chat-nonstream_litellm_small_governance/r1"
     },
@@ -1475,6 +1540,10 @@
     {
       "reason": "no repetitions",
       "run": "results/small/litellm/20261207T221525Z_01-chat-nonstream_litellm_small_governance/r3"
+    },
+    {
+      "reason": "superseded by newer run 20261207T221525Z_02-chat-stream_litellm_small_governance",
+      "run": "20261205T120513Z_02-chat-stream_litellm_small_governance"
     },
     {
       "reason": "no repetitions",
@@ -1499,6 +1568,10 @@
     {
       "reason": "no repetitions",
       "run": "results/small/litellm/20261207T221525Z_03-ramp-to-break_litellm_small_governance/r3"
+    },
+    {
+      "reason": "superseded by newer run 20261207T221525Z_04-agentic-payloads_litellm_small_governance",
+      "run": "20261205T120513Z_04-agentic-payloads_litellm_small_governance"
     },
     {
       "reason": "no repetitions",
@@ -1573,6 +1646,10 @@
       "run": "results/small/new-api/20261205T120513Z_04-agentic-payloads_new-api_small_governance/r3"
     },
     {
+      "reason": "superseded by newer run 20261207T221525Z_01-chat-nonstream_new-api_small_governance",
+      "run": "20261205T120513Z_01-chat-nonstream_new-api_small_governance"
+    },
+    {
       "reason": "no repetitions",
       "run": "results/small/new-api/20261207T221525Z_01-chat-nonstream_new-api_small_governance/r1"
     },
@@ -1583,6 +1660,10 @@
     {
       "reason": "no repetitions",
       "run": "results/small/new-api/20261207T221525Z_01-chat-nonstream_new-api_small_governance/r3"
+    },
+    {
+      "reason": "superseded by newer run 20261207T221525Z_02-chat-stream_new-api_small_governance",
+      "run": "20261205T120513Z_02-chat-stream_new-api_small_governance"
     },
     {
       "reason": "no repetitions",
@@ -1607,6 +1688,10 @@
     {
       "reason": "no repetitions",
       "run": "results/small/new-api/20261207T221525Z_03-ramp-to-break_new-api_small_governance/r3"
+    },
+    {
+      "reason": "superseded by newer run 20261207T221525Z_04-agentic-payloads_new-api_small_governance",
+      "run": "20261205T120513Z_04-agentic-payloads_new-api_small_governance"
     },
     {
       "reason": "no repetitions",
@@ -1747,6 +1832,10 @@
     {
       "reason": "no repetitions",
       "run": "results/small/portkey/20261207T154233Z_02-chat-stream_portkey_small_relay/r3"
+    },
+    {
+      "reason": "superseded by newer run 20261207T154233Z_04-agentic-payloads_portkey_small_relay",
+      "run": "20261205T093149Z_04-agentic-payloads_portkey_small_relay"
     },
     {
       "reason": "no repetitions",

@@ -955,6 +955,125 @@
         "version": "new-api v1.0.0-rc.52 (calciumion/new-api@sha256:3015ce453f9a\u2026)"
       },
       "tier": "governance"
+    },
+    {
+      "base_target": "portkey",
+      "extended": {
+        "best_step_target": 1500,
+        "cold_start_ms": 874,
+        "gw_idle_mem_mib": 21.07,
+        "gw_image_mib": 59.701927185058594,
+        "stack_idle_mem_mib": 21.07,
+        "stack_image_mib": 59.701927185058594
+      },
+      "finished_utc": "2026-12-05T23:44:02Z",
+      "harness": {
+        "branch": "results/kong-agentic-gomodel-messages",
+        "commit": "0e71e67eff852d7e63b239a8d26c25d40b3920ac5fda910d2364ae81cd6ec4ec",
+        "dirty": true
+      },
+      "host": {
+        "cpu_model": "Cortex-X925 / Cortex-A725",
+        "docker": "29.6.2",
+        "hostname": "thinkstationpgx-a688",
+        "kernel": "7.0.0-1025-nvidia",
+        "logical_cpus": 20,
+        "mem_total_mib": 124544
+      },
+      "k6_exit_code": 0,
+      "k6_exit_codes": [
+        0
+      ],
+      "limits": {
+        "gateway_cpus": 4.0,
+        "gateway_cpuset": "5-8",
+        "gateway_mem_mib": 2048,
+        "replicas": 1
+      },
+      "load_target": null,
+      "load_unit": "req/s",
+      "measured_on": {
+        "cpu_model": "Cortex-X925 / Cortex-A725",
+        "hostname": "thinkstationpgx-a688",
+        "profile": "capacity"
+      },
+      "median": {
+        "achieved_rps": 1741.3166666666666,
+        "dropped_iterations": 506958,
+        "error_rate": 0.0524172321710583,
+        "gw_cpu_avg_pct": 132.4853164556962,
+        "gw_mem_max_mib": 688.2,
+        "p50_ms": 638.0299474999999,
+        "p95_ms": 3200.774063,
+        "p99_ms": 13120.0319518,
+        "rps_per_stack_cpu_pct": 13.14346912738041,
+        "stack_cpu_avg_pct": 132.4853164556962,
+        "stack_mem_max_mib": 688.2
+      },
+      "methodology_note": [
+        "The harness tree was dirty; the recorded commit does not describe the exact code that ran."
+      ],
+      "overhead_source": "not available (Portkey OSS exposes no timing header)",
+      "params": {
+        "EXTRA_HEADERS": "{\"x-portkey-provider\":\"openai\",\"x-portkey-custom-host\":\"http://fake-llm:9000/v1\"}",
+        "GENERATOR": "k6",
+        "HOLD": "20",
+        "MAX_VUS": "8000",
+        "PRE_VUS": "2000",
+        "START_RATE": "500",
+        "STEPS": "8",
+        "STEP_RATE": "1000"
+      },
+      "per_repetition": [
+        {
+          "achieved_rps": 1741.3166666666666,
+          "dropped_iterations": 506958,
+          "error_rate": 0.0524172321710583,
+          "gw_cpu_avg_pct": 132.4853164556962,
+          "gw_mem_max_mib": 688.2,
+          "p50_ms": 638.0299474999999,
+          "p95_ms": 3200.774063,
+          "p99_ms": 13120.0319518,
+          "rps_per_stack_cpu_pct": 13.14346912738041,
+          "stack_cpu_avg_pct": 132.4853164556962,
+          "stack_mem_max_mib": 688.2
+        }
+      ],
+      "profile": "capacity",
+      "profile_values": {
+        "FAKE_CPUS": "2",
+        "FAKE_CPUSET": "3,10",
+        "FAKE_MEM": "1g",
+        "GATEWAY_CPUS": "4",
+        "GATEWAY_CPUSET": "5-8",
+        "GATEWAY_DB_MAX_CONNECTIONS": "32",
+        "GATEWAY_MEM": "2g",
+        "K6_CPUS": "8",
+        "K6_CPUSET": "9,15-19,0,4",
+        "K6_MEM": "8g",
+        "MON_CPUSET": "11-14",
+        "PG_CPUS": "2",
+        "PG_CPUSET": "1-2",
+        "PG_MAX_CONNECTIONS": "200",
+        "PG_MEM": "4g",
+        "PG_SHARED_BUFFERS": "1GB"
+      },
+      "repetitions": 1,
+      "run": "20261205T232619Z_03-ramp-to-break_portkey_capacity_relay",
+      "scenario": "03-ramp-to-break.js",
+      "slo_passed": true,
+      "spread": {},
+      "started_utc": "2026-12-05T23:39:29Z",
+      "target": "portkey",
+      "target_provenance": {
+        "built_from_source": false,
+        "digest": "sha256:97f094d9c8a764cbfaa2a7138c0017b247ca923bb06db1b4c13b7f8a33b5200d",
+        "image": "portkeyai/gateway@sha256:97f094d9c8a764cbfaa2a7138c0017b247ca923bb06db1b4c13b7f8a33b5200d",
+        "local_build": false,
+        "pinned": true,
+        "version": "portkey v1.15.2 (portkeyai/gateway@sha256:97f094d9\u2026), OSS, no inbound auth"
+      },
+      "tier": "relay"
     }
   ],
   "scenario": "03-ramp-to-break.js"
