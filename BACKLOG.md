@@ -30,8 +30,8 @@ Extended (`scenarios/extended/05..16`):
 | `07-rate-limits` | never | needs the litellm `fake-limited` config |
 | `08-messages-nonstream` | stale | site has v0.3.0 einfachllm; `results/` only has gomodel. **litellm: governance-only** (its Rust path needs spend logging, which relay forbids); a relay campaign skips it |
 | `09-messages-stream` | never | litellm: governance-only, as `08` |
-| `10-responses-nonstream` | never | |
-| `11-responses-stream` | never | |
+| `10-responses-nonstream` | done (governance) | 3 reps for all six governance targets (agentgateway, bifrost, einfachllm, gomodel, litellm, new-api). litellm is Python-only (`reason=route`; Rust covers `/v1/messages`). Not yet run in relay |
+| `11-responses-stream` | done (governance) | 3 reps, same six targets; litellm Python-only, as `10`. Not yet run in relay |
 | `12-failover-chaos` | never | |
 | `13-chat-stream-concurrency` | never | load unit is streams, not req/s |
 | `14-budget-limits` | partial | einfachllm only; 7 single-rep runs, needs 3 reps |
