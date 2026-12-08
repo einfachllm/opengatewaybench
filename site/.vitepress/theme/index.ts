@@ -8,6 +8,7 @@ import Takeaways from './components/Takeaways.vue'
 import TargetCards from './components/TargetCards.vue'
 import CaveatList from './components/CaveatList.vue'
 import StatStrip from './components/StatStrip.vue'
+import TierSwitch from './components/TierSwitch.vue'
 
 export default {
   extends: DefaultTheme,
@@ -18,5 +19,6 @@ export default {
     app.component('TargetCards', TargetCards)
     app.component('CaveatList', CaveatList)
     app.component('StatStrip', StatStrip)
+    app.component('TierSwitch', TierSwitch)
   },
 } satisfies Theme

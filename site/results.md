@@ -7,17 +7,35 @@ outline: false
 <script setup>
 import { ref, computed } from 'vue'
 import { cells, metrics, datasetFor } from './.vitepress/theme/data'
-import { offeredRate, offeredLoadLabel, loadUnit, isSaturated, builtFromSource, targetName, scenarioName } from './.vitepress/theme/lib'
+import {
+  offeredRate,
+  offeredLoadLabel,
+  loadUnit,
+  isSaturated,
+  builtFromSource,
+  targetName,
+  cellLabel,
+  availableTiers,
+  defaultTier,
+  filterByTier,
+} from './.vitepress/theme/lib'
 
 const selected = ref(0)
 const cell = computed(() => cells[selected.value] || null)
 const data = computed(() => (cell.value ? datasetFor(cell.value.scenario, cell.value.profile) : null))
+const preferredTier = ref(defaultTier(data.value?.runs || []))
+const effectiveTier = computed(() => {
+  const runs = data.value?.runs || []
+  const tiers = availableTiers(runs)
+  return tiers.includes(preferredTier.value) ? preferredTier.value : defaultTier(runs)
+})
+const filteredRuns = computed(() => filterByTier(data.value?.runs || [], effectiveTier.value))
 const tableMetrics = computed(() => metrics.filter((m) => m.key !== 'dropped_iterations'))
 
 const names = (runs) => runs.map((r) => `<strong>${targetName(r.target)}</strong>`).join(', ')
 
 const notes = computed(() => {
-  const runs = data.value?.runs || []
+  const runs = filteredRuns.value
   const rate = offeredRate(runs)
   const out = []
   const sat = runs.filter((r) => isSaturated(r, rate))
@@ -58,7 +76,7 @@ const notes = computed(() => {
 
 <p class="ogb-test" v-if="cell">
   <span class="ogb-test-label">{{ cells.length === 1 ? 'One test so far' : 'Test' }}</span>
-  <strong>{{ scenarioName(cell.scenario) }}</strong>
+  <strong>{{ cellLabel(cell, cells) }}</strong>
 </p>
 
 Same load, same machine, same limits for every gateway. More test types will be added here.
@@ -73,22 +91,24 @@ Same load, same machine, same limits for every gateway. More test types will be 
     class="ogb-switch-btn"
     :class="{ 'is-active': i === selected }"
     @click="selected = i"
-  >{{ scenarioName(c.scenario) }}</button>
+  >{{ cellLabel(c, cells) }}</button>
 </div>
 
 <template v-if="data">
 
-<StatStrip :runs="data.runs" />
+<TierSwitch :runs="data.runs" :model-value="effectiveTier" @update:model-value="preferredTier = $event" />
 
-<Takeaways :runs="data.runs" :metrics="tableMetrics" />
+<StatStrip :runs="filteredRuns" />
+
+<Takeaways :runs="filteredRuns" :metrics="tableMetrics" />
 
 ## All numbers
 
-<Leaderboard :runs="data.runs" :metrics="tableMetrics" />
+<Leaderboard :runs="filteredRuns" :metrics="tableMetrics" />
 
 ## Compare
 
-<MetricChart :runs="data.runs" :metrics="tableMetrics" />
+<MetricChart :runs="filteredRuns" :metrics="tableMetrics" />
 
 ## Good to know
 
@@ -96,7 +116,7 @@ Same load, same machine, same limits for every gateway. More test types will be 
 
 <details class="ogb-runs">
   <summary>Run details per gateway</summary>
-  <TargetCards :runs="data.runs" :metrics="tableMetrics" />
+  <TargetCards :runs="filteredRuns" :metrics="tableMetrics" />
 </details>
 
 </template>

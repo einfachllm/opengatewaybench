@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // The answer before the table: who is best on the metrics people ask about
-// first, and who could not keep up at all. Derived from the data only.
+// first. Derived from the data only.
 import { computed } from 'vue'
 import {
   type Run,
@@ -8,10 +8,6 @@ import {
   fmtMetric,
   targetColor,
   targetName,
-  offeredRate,
-  offeredLoadLabel,
-  loadUnit,
-  isSaturated,
   builtFromSource,
 } from '../lib'
 
@@ -22,8 +18,6 @@ const TILES = [
   { key: 'stack_cpu_avg_pct', fallbackKey: 'gw_cpu_avg_pct', title: 'Lowest stack CPU' },
   { key: 'stack_mem_max_mib', fallbackKey: 'gw_mem_max_mib', title: 'Lowest stack memory' },
 ]
-
-const rate = computed(() => offeredRate(props.runs))
 
 const tiles = computed(() =>
   TILES.flatMap((t) => {
@@ -43,8 +37,6 @@ const tiles = computed(() =>
     return [{ ...t, metric: m, run: best, value: best.median[m.key] as number }]
   }),
 )
-
-const saturated = computed(() => props.runs.filter((r) => isSaturated(r, rate.value)))
 </script>
 
 <template>
@@ -52,23 +44,17 @@ const saturated = computed(() => props.runs.filter((r) => isSaturated(r, rate.va
     <div v-for="t in tiles" :key="t.key" class="ogb-tk-tile" :style="{ '--accent': targetColor(t.run.target) }">
       <div class="ogb-tk-title">{{ t.title }} <span>{{ t.metric.hint }}</span></div>
       <div class="ogb-tk-name">
-        <span class="ogb-dot" :style="{ background: targetColor(t.run.target) }" />
-        {{ targetName(t.run.target) }}
+        <span class="ogb-dot" :style="{ background: targetColor(t.run.target) }" />{{ targetName(t.run.target) }}<span
+          v-if="t.run.tier"
+          class="ogb-tag"
+          :class="t.run.tier === 'governance' ? 'is-gov' : 'is-relay'"
+          :title="t.run.tier === 'governance'
+            ? 'G — governance tier: virtual-key auth + per-request usage/spend persistence'
+            : 'R — relay tier: no per-request database writes'"
+        >{{ t.run.tier === 'governance' ? 'G' : 'R' }}</span>
         <span v-if="builtFromSource(t.run)" class="ogb-pill is-warn" title="Measured from a source build, not a pinned image">source build</span>
       </div>
       <div class="ogb-tk-value ogb-mono">{{ fmtMetric(t.value, t.metric.unit) }}</div>
-    </div>
-    <div v-if="saturated.length" class="ogb-tk-tile is-bad">
-      <div class="ogb-tk-title">Could not keep up <span>at {{ offeredLoadLabel(props.runs) }}</span></div>
-      <div class="ogb-tk-name">
-        <template v-for="(r, i) in saturated" :key="r.run">
-          <span class="ogb-dot" :style="{ background: targetColor(r.target) }" />{{ targetName(r.target) }}<template v-if="i < saturated.length - 1">, </template>
-        </template>
-      </div>
-      <div class="ogb-tk-value ogb-mono">
-        <template v-if="loadUnit(props.runs) === 'VUs'">SLO missed</template>
-        <template v-else>{{ fmtMetric(saturated[0].median.achieved_rps, 'req/s') }} req/s</template>
-      </div>
     </div>
   </div>
 </template>
@@ -88,10 +74,6 @@ const saturated = computed(() => props.runs.filter((r) => isSaturated(r, rate.va
   padding: 14px 16px;
   min-width: 0;
 }
-.ogb-tk-tile.is-bad {
-  --accent: var(--ogb-bad);
-  background: rgba(255, 107, 107, 0.05);
-}
 .ogb-tk-title {
   font-size: 12px;
   font-weight: 600;
@@ -105,18 +87,26 @@ const saturated = computed(() => props.runs.filter((r) => isSaturated(r, rate.va
   content: ' · ';
 }
 .ogb-tk-name {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
   margin-top: 8px;
   font-size: 16px;
   font-weight: 700;
+  line-height: 1.35;
   color: var(--ogb-text);
+}
+.ogb-tk-name .ogb-dot {
+  display: inline-block;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.ogb-tk-name .ogb-tag {
+  margin-left: 6px;
+  vertical-align: middle;
 }
 .ogb-tk-name .ogb-pill {
   font-size: 10.5px;
   padding: 1px 7px;
+  margin-left: 6px;
+  vertical-align: middle;
 }
 .ogb-tk-value {
   margin-top: 2px;
