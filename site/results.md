@@ -37,6 +37,18 @@ const notes = computed(() => {
     })
   if (new Set(runs.map((r) => r.limits?.gateway_mem_mib)).size > 1)
     out.push({ severity: 'info', title: 'Memory limits', body: 'Some gateways needed a higher memory limit to start. See the run details.' })
+  // A cell measured on a different resource profile (e.g. a bigger load
+  // generator for a ramp) is not like-for-like, so say which one it is.
+  const profiles = [...new Set(runs.map((r) => r.measured_on?.profile).filter(Boolean))]
+  if (profiles.length > 1) {
+    const odd = runs.filter((r) => r.measured_on?.profile && r.measured_on.profile !== (cell.value?.profile || profiles[0]))
+    const which = odd.length ? odd.map((r) => targetName(r.target)).join(', ') : 'Some gateways'
+    out.push({
+      severity: 'warn',
+      title: 'Measured on a different profile',
+      body: `${which} ran on a different resource profile (${[...new Set(odd.map((r) => r.measured_on.profile))].join(', ')}) than the rest of this cell. Same gateway limits, larger load generator; compare with care.`,
+    })
+  }
   out.push({ severity: 'info', title: 'Fake upstream', body: 'The model answers instantly, so these numbers show gateway overhead only.' })
   return out
 })
