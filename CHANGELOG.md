@@ -73,6 +73,13 @@ invalidates earlier runs, the entry says so.
 - `run.sh` records which target config a run mounted in `meta.json`, so a
   Rust-path measurement is distinguishable from a Python-path one.
 
+### Added
+
+- **`publish` refuses to silently drop published cells.** A publish invocation
+  replaces the whole published set, so publishing one scenario deletes every
+  other scenario's data. It now aborts with the list of cells that would
+  disappear; `OGB_PUBLISH_ALLOW_PRUNE=1` allows the removal when it is intended.
+
 ### Fixed
 
 - **`run_once` aborted every repetition with `cfg_saved: unbound variable`.**
