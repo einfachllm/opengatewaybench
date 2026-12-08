@@ -376,6 +376,12 @@ LOG_TAIL_LINES = 400
 def copy_raw(run_dir, raw_root):
     """Copy the curated raw artifacts of one run under raw_root/<run>."""
     dest = os.path.join(raw_root, os.path.basename(run_dir))
+    # Publishing the already-published tree back into itself (re-running with
+    # site/public/raw/... as an input, which is how a raw-only scenario is
+    # kept) makes dest the source. Deleting it first would destroy the only
+    # copy, so skip the copy entirely in that case.
+    if os.path.isdir(dest) and os.path.realpath(dest) == os.path.realpath(run_dir):
+        return dest
     if os.path.isdir(dest):
         shutil.rmtree(dest)
     os.makedirs(dest, exist_ok=True)
