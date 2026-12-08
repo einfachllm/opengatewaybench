@@ -75,6 +75,13 @@ invalidates earlier runs, the entry says so.
 
 ### Added
 
+- **Single-target scenarios are no longer published.** `14-budget-limits`,
+  `15-team-budget` and `16-sink-capacity` only ever ran on einfachllm, and a
+  one-column set sitting next to the cross-target cells invites a ranking that
+  means nothing. `publish` now keeps them off the site via
+  `SINGLE_TARGET_SCENARIOS`; the runs stay under `results/` and can be
+  published again by removing the id from that set once they cover more than
+  one gateway.
 - **`publish` refuses to silently drop published cells.** A publish invocation
   replaces the whole published set, so publishing one scenario deletes every
   other scenario's data. It now aborts with the list of cells that would

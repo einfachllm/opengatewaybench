@@ -307,6 +307,18 @@ def run_record(run_dir):
     return rec
 
 
+# Scenarios that only ever ran on one gateway and are deliberately not
+# published: a single-column comparison is not a comparison, and putting them
+# next to the cross-target cells invites a ranking that means nothing. They are
+# still measured and stay under results/; this only keeps them off the site.
+# Remove an id here once it has runs on more than one gateway.
+SINGLE_TARGET_SCENARIOS = {
+    "14-budget-limits.js",
+    "15-team-budget.js",
+    "16-sink-capacity.js",
+}
+
+
 # How a target accepts an Anthropic Messages request at the edge it exposes.
 # litellm is "rust" because with LITELLM_RUST_FIRST (v1.112.0) the messages
 # route is served natively by the Rust gateway for a Claude deployment; the
@@ -470,6 +482,10 @@ def main(argv):
             skipped.append({"run": run, "reason": reason})
             continue
         rec = run_record(run)
+        if rec["scenario"] in SINGLE_TARGET_SCENARIOS:
+            skipped.append({"run": run, "reason": "single-target scenario, not published "
+                                                  "(SINGLE_TARGET_SCENARIOS)"})
+            continue
         if rec["base_target"] == "baseline" or rec["scenario"].startswith("00-"):
             bkey = rec["profile"]
             prev_b = baselines.get(bkey)
@@ -580,6 +596,10 @@ def main(argv):
                 continue
             if (scenario_name, name[:-5]) not in current_cells:
                 os.remove(os.path.join(scenario_dir, name))
+        # A scenario that no longer publishes any cell keeps its directory;
+        # remove it so the tree matches the index.
+        if not os.listdir(scenario_dir):
+            os.rmdir(scenario_dir)
 
     combined = dict(index)
     combined["datasets"] = {}

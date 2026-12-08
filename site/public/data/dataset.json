@@ -143,51 +143,6 @@
         "litellm",
         "new-api"
       ]
-    },
-    {
-      "path": "14-budget-limits.js/small.json",
-      "profile": "small",
-      "runs": 1,
-      "scenario": "14-budget-limits.js",
-      "targets": [
-        "einfachllm"
-      ]
-    },
-    {
-      "path": "15-team-budget.js/small.json",
-      "profile": "small",
-      "runs": 1,
-      "scenario": "15-team-budget.js",
-      "targets": [
-        "einfachllm"
-      ]
-    },
-    {
-      "path": "15-team-budget.js/x5-2c-big.json",
-      "profile": "x5-2c-big",
-      "runs": 1,
-      "scenario": "15-team-budget.js",
-      "targets": [
-        "einfachllm"
-      ]
-    },
-    {
-      "path": "16-sink-capacity.js/small.json",
-      "profile": "small",
-      "runs": 1,
-      "scenario": "16-sink-capacity.js",
-      "targets": [
-        "einfachllm"
-      ]
-    },
-    {
-      "path": "16-sink-capacity.js/x5-2c-big.json",
-      "profile": "x5-2c-big",
-      "runs": 1,
-      "scenario": "16-sink-capacity.js",
-      "targets": [
-        "einfachllm"
-      ]
     }
   ],
   "datasets": {
@@ -14051,650 +14006,6 @@
         }
       ],
       "scenario": "11-responses-stream.js"
-    },
-    "14-budget-limits.js|small": {
-      "profile": "small",
-      "runs": [
-        {
-          "base_target": "einfachllm",
-          "extended": {
-            "accounting_loss_rate": 0.0,
-            "budget_429": 181,
-            "cold_start_ms": 911,
-            "gw_idle_mem_mib": 3.938,
-            "gw_image_mib": 53.911272048950195,
-            "net_p50_ms": 1.219738,
-            "net_p99_ms": 2.513684,
-            "ratelimit_429": 68,
-            "sink_dropped_delta": 0.0,
-            "sink_queue_depth": 0.0,
-            "sink_stranded_spend": 0.0,
-            "stack_idle_mem_mib": 40.73,
-            "stack_image_mib": 214.1061716079712
-          },
-          "finished_utc": "2026-12-05T22:28:05Z",
-          "harness": {
-            "branch": "results/kong-agentic-gomodel-messages",
-            "commit": "0e71e67eff852d7e63b239a8d26c25d40b3920ac5fda910d2364ae81cd6ec4ec",
-            "dirty": true
-          },
-          "host": {
-            "cpu_model": "Cortex-X925 / Cortex-A725",
-            "docker": "29.6.2",
-            "hostname": "thinkstationpgx-a688",
-            "kernel": "7.0.0-1025-nvidia",
-            "logical_cpus": 20,
-            "mem_total_mib": 124544
-          },
-          "k6_exit_code": 0,
-          "k6_exit_codes": [
-            0
-          ],
-          "limits": {
-            "gateway_cpus": 1.0,
-            "gateway_cpuset": "0",
-            "gateway_mem_mib": 512,
-            "replicas": 1
-          },
-          "load_target": 10,
-          "load_unit": "req/s",
-          "measured_on": {
-            "cpu_model": "Cortex-X925 / Cortex-A725",
-            "hostname": "thinkstationpgx-a688",
-            "profile": "small"
-          },
-          "median": {
-            "achieved_rps": 10.025,
-            "dropped_iterations": 0,
-            "error_rate": 0,
-            "gw_cpu_avg_pct": 0.7246153846153847,
-            "gw_mem_max_mib": 4.941,
-            "p50_ms": 1.482713,
-            "p95_ms": 2.333846,
-            "p99_ms": 3.987263,
-            "rps_per_stack_cpu_pct": 1.9948721873564979,
-            "stack_cpu_avg_pct": 5.025384615384615,
-            "stack_mem_max_mib": 44.982
-          },
-          "methodology_note": [
-            "The harness tree was dirty; the recorded commit does not describe the exact code that ran."
-          ],
-          "overhead_source": "Server-Timing: gateway (arrival until the upstream request is sent)",
-          "params": {
-            "DURATION": "40",
-            "GENERATOR": "k6",
-            "RATE": "10"
-          },
-          "per_repetition": [
-            {
-              "achieved_rps": 10.025,
-              "dropped_iterations": 0,
-              "error_rate": 0,
-              "gw_cpu_avg_pct": 0.7246153846153847,
-              "gw_mem_max_mib": 4.941,
-              "p50_ms": 1.482713,
-              "p95_ms": 2.333846,
-              "p99_ms": 3.987263,
-              "rps_per_stack_cpu_pct": 1.9948721873564979,
-              "stack_cpu_avg_pct": 5.025384615384615,
-              "stack_mem_max_mib": 44.982
-            }
-          ],
-          "profile": "small",
-          "profile_values": {
-            "FAKE_CPUS": "0.5",
-            "FAKE_CPUSET": "2",
-            "FAKE_MEM": "256m",
-            "GATEWAY_CPUS": "1",
-            "GATEWAY_CPUSET": "0",
-            "GATEWAY_DB_MAX_CONNECTIONS": "8",
-            "GATEWAY_MEM": "512m",
-            "K6_CPUS": "1",
-            "K6_CPUSET": "3",
-            "K6_MEM": "2g",
-            "MON_CPUSET": "2",
-            "PG_CPUS": "1",
-            "PG_CPUSET": "1",
-            "PG_MAX_CONNECTIONS": "100",
-            "PG_MEM": "1g",
-            "PG_SHARED_BUFFERS": "128MB"
-          },
-          "repetitions": 1,
-          "run": "20261205T222657Z_14-budget-limits_einfachllm_small_governance",
-          "scenario": "14-budget-limits.js",
-          "slo_passed": true,
-          "spread": {},
-          "started_utc": "2026-12-05T22:27:24Z",
-          "target": "einfachllm",
-          "target_provenance": {
-            "built_from_source": false,
-            "digest": "sha256:8cfb0bc3266178d7c7c4c07867413693f89c1133a68fda37dace6e6cd4306bde",
-            "image": "ghcr.io/einfachllm/einfachllm@sha256:8cfb0bc3266178d7c7c4c07867413693f89c1133a68fda37dace6e6cd4306bde",
-            "local_build": false,
-            "pinned": true,
-            "version": "einfachllm v0.4.0 (ghcr.io/einfachllm/einfachllm@sha256:8cfb0bc3\u2026)"
-          },
-          "tier": "governance"
-        }
-      ],
-      "scenario": "14-budget-limits.js"
-    },
-    "15-team-budget.js|small": {
-      "profile": "small",
-      "runs": [
-        {
-          "base_target": "einfachllm",
-          "extended": {
-            "accounting_loss_rate": 0.0,
-            "budget_429": 21345,
-            "budget_eur": 0.5,
-            "budget_overspend_eur": 9.400000096970729e-06,
-            "budget_overspend_pct": 0.0018800000193941457,
-            "budget_spend_eur": 0.500009400000097,
-            "cold_start_ms": 913,
-            "gw_idle_mem_mib": 4.324,
-            "gw_image_mib": 53.911272048950195,
-            "net_p50_ms": 126.408274,
-            "net_p99_ms": 661.2885758,
-            "sink_dropped_delta": 0.0,
-            "sink_queue_depth": 0.0,
-            "sink_stranded_spend": 0.0,
-            "stack_idle_mem_mib": 43.126999999999995,
-            "stack_image_mib": 214.1061716079712
-          },
-          "finished_utc": "2026-12-05T22:17:19Z",
-          "harness": {
-            "branch": "results/kong-agentic-gomodel-messages",
-            "commit": "0e71e67eff852d7e63b239a8d26c25d40b3920ac5fda910d2364ae81cd6ec4ec",
-            "dirty": true
-          },
-          "host": {
-            "cpu_model": "Cortex-X925 / Cortex-A725",
-            "docker": "29.6.2",
-            "hostname": "thinkstationpgx-a688",
-            "kernel": "7.0.0-1025-nvidia",
-            "logical_cpus": 20,
-            "mem_total_mib": 124544
-          },
-          "k6_exit_code": 99,
-          "k6_exit_codes": [
-            99
-          ],
-          "limits": {
-            "gateway_cpus": 1.0,
-            "gateway_cpuset": "0",
-            "gateway_mem_mib": 512,
-            "replicas": 1
-          },
-          "load_target": 2500,
-          "load_unit": "req/s",
-          "measured_on": {
-            "cpu_model": "Cortex-X925 / Cortex-A725",
-            "hostname": "thinkstationpgx-a688",
-            "profile": "small"
-          },
-          "median": {
-            "achieved_rps": 2329.9,
-            "dropped_iterations": 3425,
-            "error_rate": 0,
-            "gw_cpu_avg_pct": 62.56166666666667,
-            "gw_mem_max_mib": 46.08,
-            "p50_ms": 126.656705,
-            "p95_ms": 520.3176188,
-            "p99_ms": 662.6809408,
-            "rps_per_stack_cpu_pct": 18.97776329722245,
-            "stack_cpu_avg_pct": 122.77000000000001,
-            "stack_mem_max_mib": 146.09799999999998
-          },
-          "methodology_note": [
-            "The harness tree was dirty; the recorded commit does not describe the exact code that ran.",
-            "k6 thresholds were crossed (exit 99): an SLO miss, which is a result, not a failed run."
-          ],
-          "overhead_source": "Server-Timing: gateway (arrival until the upstream request is sent)",
-          "params": {
-            "API_KEYS_FILE": "/state/api_keys.json",
-            "DURATION": "20",
-            "GENERATOR": "k6",
-            "RATE": "2500"
-          },
-          "per_repetition": [
-            {
-              "achieved_rps": 2329.9,
-              "dropped_iterations": 3425,
-              "error_rate": 0,
-              "gw_cpu_avg_pct": 62.56166666666667,
-              "gw_mem_max_mib": 46.08,
-              "p50_ms": 126.656705,
-              "p95_ms": 520.3176188,
-              "p99_ms": 662.6809408,
-              "rps_per_stack_cpu_pct": 18.97776329722245,
-              "stack_cpu_avg_pct": 122.77000000000001,
-              "stack_mem_max_mib": 146.09799999999998
-            }
-          ],
-          "profile": "small",
-          "profile_values": {
-            "FAKE_CPUS": "0.5",
-            "FAKE_CPUSET": "2",
-            "FAKE_MEM": "256m",
-            "GATEWAY_CPUS": "1",
-            "GATEWAY_CPUSET": "0",
-            "GATEWAY_DB_MAX_CONNECTIONS": "8",
-            "GATEWAY_MEM": "512m",
-            "K6_CPUS": "1",
-            "K6_CPUSET": "3",
-            "K6_MEM": "2g",
-            "MON_CPUSET": "2",
-            "PG_CPUS": "1",
-            "PG_CPUSET": "1",
-            "PG_MAX_CONNECTIONS": "100",
-            "PG_MEM": "1g",
-            "PG_SHARED_BUFFERS": "128MB"
-          },
-          "repetitions": 1,
-          "run": "20261205T221629Z_15-team-budget_einfachllm_small_governance",
-          "scenario": "15-team-budget.js",
-          "slo_passed": false,
-          "spread": {},
-          "started_utc": "2026-12-05T22:16:56Z",
-          "target": "einfachllm",
-          "target_provenance": {
-            "built_from_source": false,
-            "digest": "sha256:8cfb0bc3266178d7c7c4c07867413693f89c1133a68fda37dace6e6cd4306bde",
-            "image": "ghcr.io/einfachllm/einfachllm@sha256:8cfb0bc3266178d7c7c4c07867413693f89c1133a68fda37dace6e6cd4306bde",
-            "local_build": false,
-            "pinned": true,
-            "version": "einfachllm v0.4.0 (ghcr.io/einfachllm/einfachllm@sha256:8cfb0bc3\u2026)"
-          },
-          "tier": "governance"
-        }
-      ],
-      "scenario": "15-team-budget.js"
-    },
-    "15-team-budget.js|x5-2c-big": {
-      "profile": "x5-2c-big",
-      "runs": [
-        {
-          "base_target": "einfachllm",
-          "extended": {
-            "accounting_loss_rate": 0.10980086104869556,
-            "budget_429": 123399,
-            "budget_eur": 0.5,
-            "budget_overspend_eur": 1.5552202000012163,
-            "budget_overspend_pct": 311.0440400002433,
-            "budget_spend_eur": 2.0552202000012163,
-            "cold_start_ms": 12777,
-            "gw_idle_mem_mib": 22.211,
-            "gw_image_mib": 53.911272048950195,
-            "sink_dropped_delta": 1024.0,
-            "sink_queue_depth": 107883.0,
-            "sink_stranded_spend": 0.020275200000000056,
-            "stack_idle_mem_mib": 166.811,
-            "stack_image_mib": 234.9270191192627
-          },
-          "finished_utc": "2026-12-05T22:22:21Z",
-          "harness": {
-            "branch": "results/kong-agentic-gomodel-messages",
-            "commit": "0e71e67eff852d7e63b239a8d26c25d40b3920ac5fda910d2364ae81cd6ec4ec",
-            "dirty": true
-          },
-          "host": {
-            "cpu_model": "Cortex-X925 / Cortex-A725",
-            "docker": "29.6.2",
-            "hostname": "thinkstationpgx-a688",
-            "kernel": "7.0.0-1025-nvidia",
-            "logical_cpus": 20,
-            "mem_total_mib": 124544
-          },
-          "k6_exit_code": 0,
-          "k6_exit_codes": [
-            0
-          ],
-          "limits": {
-            "gateway_cpus": 2.0,
-            "gateway_cpuset": "5-9,15-19",
-            "gateway_mem_mib": 1024,
-            "replicas": 5
-          },
-          "load_target": 8000,
-          "load_unit": "req/s",
-          "measured_on": {
-            "cpu_model": "Cortex-X925 / Cortex-A725",
-            "hostname": "thinkstationpgx-a688",
-            "profile": "x5-2c-big"
-          },
-          "median": {
-            "achieved_rps": 8000.033333333334,
-            "dropped_iterations": 0,
-            "error_rate": 0,
-            "gw_cpu_avg_pct": 108.842,
-            "gw_mem_max_mib": 219.56,
-            "p50_ms": 3.140802,
-            "p95_ms": 191.807042,
-            "p99_ms": 261.226452,
-            "rps_per_stack_cpu_pct": 21.299796942781885,
-            "stack_cpu_avg_pct": 375.592,
-            "stack_mem_max_mib": 878.399
-          },
-          "methodology_note": [
-            "The harness tree was dirty; the recorded commit does not describe the exact code that ran."
-          ],
-          "overhead_source": "Server-Timing: gateway (arrival until the upstream request is sent)",
-          "params": {
-            "API_KEYS_FILE": "/state/api_keys.json",
-            "DURATION": "30",
-            "GENERATOR": "k6",
-            "RATE": "8000"
-          },
-          "per_repetition": [
-            {
-              "achieved_rps": 8000.033333333334,
-              "dropped_iterations": 0,
-              "error_rate": 0,
-              "gw_cpu_avg_pct": 108.842,
-              "gw_mem_max_mib": 219.56,
-              "p50_ms": 3.140802,
-              "p95_ms": 191.807042,
-              "p99_ms": 261.226452,
-              "rps_per_stack_cpu_pct": 21.299796942781885,
-              "stack_cpu_avg_pct": 375.592,
-              "stack_mem_max_mib": 878.399
-            }
-          ],
-          "profile": "x5-2c-big",
-          "profile_values": {
-            "FAKE_CPUS": "2",
-            "FAKE_CPUSET": "10-11",
-            "FAKE_MEM": "1g",
-            "GATEWAY_CPUS": "2",
-            "GATEWAY_CPUSET": "5-9,15-19",
-            "GATEWAY_DB_MAX_CONNECTIONS": "24",
-            "GATEWAY_MEM": "1g",
-            "K6_CPUS": "4",
-            "K6_CPUSET": "4,12,13,14",
-            "K6_MEM": "6g",
-            "MON_CPUSET": "10-11",
-            "PG_CPUS": "4",
-            "PG_CPUSET": "0-3",
-            "PG_MAX_CONNECTIONS": "400",
-            "PG_MEM": "8g",
-            "PG_SHARED_BUFFERS": "2GB"
-          },
-          "repetitions": 1,
-          "run": "20261205T222109Z_15-team-budget_einfachllm_x5-2c-big_governance_x5",
-          "scenario": "15-team-budget.js",
-          "slo_passed": true,
-          "spread": {},
-          "started_utc": "2026-12-05T22:21:49Z",
-          "target": "einfachllm",
-          "target_provenance": {
-            "built_from_source": false,
-            "digest": "sha256:8cfb0bc3266178d7c7c4c07867413693f89c1133a68fda37dace6e6cd4306bde",
-            "image": "ghcr.io/einfachllm/einfachllm@sha256:8cfb0bc3266178d7c7c4c07867413693f89c1133a68fda37dace6e6cd4306bde",
-            "local_build": false,
-            "pinned": true,
-            "version": "einfachllm v0.4.0 (ghcr.io/einfachllm/einfachllm@sha256:8cfb0bc3\u2026)"
-          },
-          "tier": "governance"
-        }
-      ],
-      "scenario": "15-team-budget.js"
-    },
-    "16-sink-capacity.js|small": {
-      "profile": "small",
-      "runs": [
-        {
-          "base_target": "einfachllm",
-          "extended": {
-            "accounting_loss_rate": 0.0,
-            "cold_start_ms": 893,
-            "gw_idle_mem_mib": 3.801,
-            "gw_image_mib": 53.911272048950195,
-            "net_p50_ms": 0.46195,
-            "net_p99_ms": 441.38636588,
-            "sink_dropped_delta": 0.0,
-            "sink_queue_depth": 0.0,
-            "sink_stranded_spend": 0.0,
-            "stack_idle_mem_mib": 42.284,
-            "stack_image_mib": 214.1061716079712
-          },
-          "finished_utc": "2026-12-05T22:40:01Z",
-          "harness": {
-            "branch": "results/kong-agentic-gomodel-messages",
-            "commit": "0e71e67eff852d7e63b239a8d26c25d40b3920ac5fda910d2364ae81cd6ec4ec",
-            "dirty": true
-          },
-          "host": {
-            "cpu_model": "Cortex-X925 / Cortex-A725",
-            "docker": "29.6.2",
-            "hostname": "thinkstationpgx-a688",
-            "kernel": "7.0.0-1025-nvidia",
-            "logical_cpus": 20,
-            "mem_total_mib": 124544
-          },
-          "k6_exit_code": 0,
-          "k6_exit_codes": [
-            0
-          ],
-          "limits": {
-            "gateway_cpus": 1.0,
-            "gateway_cpuset": "0",
-            "gateway_mem_mib": 512,
-            "replicas": 1
-          },
-          "load_target": null,
-          "load_unit": "req/s",
-          "measured_on": {
-            "cpu_model": "Cortex-X925 / Cortex-A725",
-            "hostname": "thinkstationpgx-a688",
-            "profile": "small"
-          },
-          "median": {
-            "achieved_rps": 1206.423076923077,
-            "dropped_iterations": 0,
-            "error_rate": 0,
-            "gw_cpu_avg_pct": 31.088125,
-            "gw_mem_max_mib": 37.3,
-            "p50_ms": 0.710381,
-            "p95_ms": 317.7373689999999,
-            "p99_ms": 442.77873088,
-            "rps_per_stack_cpu_pct": 28.018883514441782,
-            "stack_cpu_avg_pct": 43.0575,
-            "stack_mem_max_mib": 135.666
-          },
-          "methodology_note": [
-            "The harness tree was dirty; the recorded commit does not describe the exact code that ran."
-          ],
-          "overhead_source": "Server-Timing: gateway (arrival until the upstream request is sent)",
-          "params": {
-            "GENERATOR": "k6",
-            "HOLD": "10",
-            "RAMP": "3",
-            "START_RATE": "500",
-            "STEPS": "4",
-            "STEP_RATE": "500"
-          },
-          "per_repetition": [
-            {
-              "achieved_rps": 1206.423076923077,
-              "dropped_iterations": 0,
-              "error_rate": 0,
-              "gw_cpu_avg_pct": 31.088125,
-              "gw_mem_max_mib": 37.3,
-              "p50_ms": 0.710381,
-              "p95_ms": 317.7373689999999,
-              "p99_ms": 442.77873088,
-              "rps_per_stack_cpu_pct": 28.018883514441782,
-              "stack_cpu_avg_pct": 43.0575,
-              "stack_mem_max_mib": 135.666
-            }
-          ],
-          "profile": "small",
-          "profile_values": {
-            "FAKE_CPUS": "0.5",
-            "FAKE_CPUSET": "2",
-            "FAKE_MEM": "256m",
-            "GATEWAY_CPUS": "1",
-            "GATEWAY_CPUSET": "0",
-            "GATEWAY_DB_MAX_CONNECTIONS": "8",
-            "GATEWAY_MEM": "512m",
-            "K6_CPUS": "1",
-            "K6_CPUSET": "3",
-            "K6_MEM": "2g",
-            "MON_CPUSET": "2",
-            "PG_CPUS": "1",
-            "PG_CPUSET": "1",
-            "PG_MAX_CONNECTIONS": "100",
-            "PG_MEM": "1g",
-            "PG_SHARED_BUFFERS": "128MB"
-          },
-          "repetitions": 1,
-          "run": "20261205T223838Z_16-sink-capacity_einfachllm_small_governance",
-          "scenario": "16-sink-capacity.js",
-          "slo_passed": true,
-          "spread": {},
-          "started_utc": "2026-12-05T22:39:05Z",
-          "target": "einfachllm",
-          "target_provenance": {
-            "built_from_source": false,
-            "digest": "sha256:8cfb0bc3266178d7c7c4c07867413693f89c1133a68fda37dace6e6cd4306bde",
-            "image": "ghcr.io/einfachllm/einfachllm@sha256:8cfb0bc3266178d7c7c4c07867413693f89c1133a68fda37dace6e6cd4306bde",
-            "local_build": false,
-            "pinned": true,
-            "version": "einfachllm v0.4.0 (ghcr.io/einfachllm/einfachllm@sha256:8cfb0bc3\u2026)"
-          },
-          "tier": "governance"
-        }
-      ],
-      "scenario": "16-sink-capacity.js"
-    },
-    "16-sink-capacity.js|x5-2c-big": {
-      "profile": "x5-2c-big",
-      "runs": [
-        {
-          "base_target": "einfachllm",
-          "extended": {
-            "accounting_loss_rate": 0.47756111504666743,
-            "cold_start_ms": 12799,
-            "gw_idle_mem_mib": 21.741999999999997,
-            "gw_image_mib": 53.911272048950195,
-            "sink_dropped_delta": 24187.0,
-            "sink_queue_depth": 327672.0,
-            "sink_stranded_spend": 0.478902600000008,
-            "stack_idle_mem_mib": 157.622,
-            "stack_image_mib": 234.9270191192627
-          },
-          "finished_utc": "2026-12-05T22:44:41Z",
-          "harness": {
-            "branch": "results/kong-agentic-gomodel-messages",
-            "commit": "0e71e67eff852d7e63b239a8d26c25d40b3920ac5fda910d2364ae81cd6ec4ec",
-            "dirty": true
-          },
-          "host": {
-            "cpu_model": "Cortex-X925 / Cortex-A725",
-            "docker": "29.6.2",
-            "hostname": "thinkstationpgx-a688",
-            "kernel": "7.0.0-1025-nvidia",
-            "logical_cpus": 20,
-            "mem_total_mib": 124544
-          },
-          "k6_exit_code": 0,
-          "k6_exit_codes": [
-            0
-          ],
-          "limits": {
-            "gateway_cpus": 2.0,
-            "gateway_cpuset": "5-9,15-19",
-            "gateway_mem_mib": 1024,
-            "replicas": 5
-          },
-          "load_target": null,
-          "load_unit": "req/s",
-          "measured_on": {
-            "cpu_model": "Cortex-X925 / Cortex-A725",
-            "hostname": "thinkstationpgx-a688",
-            "profile": "x5-2c-big"
-          },
-          "median": {
-            "achieved_rps": 5364.2,
-            "dropped_iterations": 0,
-            "error_rate": 0,
-            "gw_cpu_avg_pct": 69.6952,
-            "gw_mem_max_mib": 475.78999999999996,
-            "p50_ms": 0.790749,
-            "p95_ms": 4.3724834999999995,
-            "p99_ms": 9.473746179999994,
-            "rps_per_stack_cpu_pct": 37.37055945069277,
-            "stack_cpu_avg_pct": 143.5408,
-            "stack_mem_max_mib": 748.451
-          },
-          "methodology_note": [
-            "The harness tree was dirty; the recorded commit does not describe the exact code that ran."
-          ],
-          "overhead_source": "Server-Timing: gateway (arrival until the upstream request is sent)",
-          "params": {
-            "API_KEYS_FILE": "/state/api_keys.json",
-            "GENERATOR": "k6",
-            "HOLD": "12",
-            "KEYS_COUNT": "200",
-            "RAMP": "3",
-            "START_RATE": "2000",
-            "STEPS": "5",
-            "STEP_RATE": "2000"
-          },
-          "per_repetition": [
-            {
-              "achieved_rps": 5364.2,
-              "dropped_iterations": 0,
-              "error_rate": 0,
-              "gw_cpu_avg_pct": 69.6952,
-              "gw_mem_max_mib": 475.78999999999996,
-              "p50_ms": 0.790749,
-              "p95_ms": 4.3724834999999995,
-              "p99_ms": 9.473746179999994,
-              "rps_per_stack_cpu_pct": 37.37055945069277,
-              "stack_cpu_avg_pct": 143.5408,
-              "stack_mem_max_mib": 748.451
-            }
-          ],
-          "profile": "x5-2c-big",
-          "profile_values": {
-            "FAKE_CPUS": "2",
-            "FAKE_CPUSET": "10-11",
-            "FAKE_MEM": "1g",
-            "GATEWAY_CPUS": "2",
-            "GATEWAY_CPUSET": "5-9,15-19",
-            "GATEWAY_DB_MAX_CONNECTIONS": "24",
-            "GATEWAY_MEM": "1g",
-            "K6_CPUS": "4",
-            "K6_CPUSET": "4,12,13,14",
-            "K6_MEM": "6g",
-            "MON_CPUSET": "10-11",
-            "PG_CPUS": "4",
-            "PG_CPUSET": "0-3",
-            "PG_MAX_CONNECTIONS": "400",
-            "PG_MEM": "8g",
-            "PG_SHARED_BUFFERS": "2GB"
-          },
-          "repetitions": 1,
-          "run": "20261205T224239Z_16-sink-capacity_einfachllm_x5-2c-big_governance_x5",
-          "scenario": "16-sink-capacity.js",
-          "slo_passed": true,
-          "spread": {},
-          "started_utc": "2026-12-05T22:43:19Z",
-          "target": "einfachllm",
-          "target_provenance": {
-            "built_from_source": false,
-            "digest": "sha256:8cfb0bc3266178d7c7c4c07867413693f89c1133a68fda37dace6e6cd4306bde",
-            "image": "ghcr.io/einfachllm/einfachllm@sha256:8cfb0bc3266178d7c7c4c07867413693f89c1133a68fda37dace6e6cd4306bde",
-            "local_build": false,
-            "pinned": true,
-            "version": "einfachllm v0.4.0 (ghcr.io/einfachllm/einfachllm@sha256:8cfb0bc3\u2026)"
-          },
-          "tier": "governance"
-        }
-      ],
-      "scenario": "16-sink-capacity.js"
     }
   },
   "generated_from": "tools/publish.py",
@@ -14823,6 +14134,10 @@
     {
       "reason": "no repetitions",
       "run": "results/large/agentgateway/20261208T204249Z_03-ramp-to-break_agentgateway_large_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/large/bifrost/20261208T204249Z_03-ramp-to-break_bifrost_large_relay/r1"
     },
     {
       "reason": "no repetitions",
@@ -15333,124 +14648,136 @@
       "run": "results/small/einfachllm/20261205T120513Z_04-agentic-payloads_einfachllm_small_governance/r3"
     },
     {
+      "reason": "single-target scenario, not published (SINGLE_TARGET_SCENARIOS)",
+      "run": "results/small/einfachllm/20261205T203600Z_14-budget-limits_einfachllm_small_governance"
+    },
+    {
       "reason": "no repetitions",
       "run": "results/small/einfachllm/20261205T203600Z_14-budget-limits_einfachllm_small_governance/r1"
     },
     {
-      "reason": "superseded by newer run 20261205T203850Z_14-budget-limits_einfachllm_small_governance",
-      "run": "20261205T203600Z_14-budget-limits_einfachllm_small_governance"
+      "reason": "single-target scenario, not published (SINGLE_TARGET_SCENARIOS)",
+      "run": "results/small/einfachllm/20261205T203850Z_14-budget-limits_einfachllm_small_governance"
     },
     {
       "reason": "no repetitions",
       "run": "results/small/einfachllm/20261205T203850Z_14-budget-limits_einfachllm_small_governance/r1"
     },
     {
-      "reason": "superseded by newer run 20261205T204124Z_14-budget-limits_einfachllm_small_governance",
-      "run": "20261205T203850Z_14-budget-limits_einfachllm_small_governance"
+      "reason": "single-target scenario, not published (SINGLE_TARGET_SCENARIOS)",
+      "run": "results/small/einfachllm/20261205T204124Z_14-budget-limits_einfachllm_small_governance"
     },
     {
       "reason": "no repetitions",
       "run": "results/small/einfachllm/20261205T204124Z_14-budget-limits_einfachllm_small_governance/r1"
     },
     {
-      "reason": "superseded by newer run 20261205T204355Z_14-budget-limits_einfachllm_small_governance",
-      "run": "20261205T204124Z_14-budget-limits_einfachllm_small_governance"
+      "reason": "single-target scenario, not published (SINGLE_TARGET_SCENARIOS)",
+      "run": "results/small/einfachllm/20261205T204355Z_14-budget-limits_einfachllm_small_governance"
     },
     {
       "reason": "no repetitions",
       "run": "results/small/einfachllm/20261205T204355Z_14-budget-limits_einfachllm_small_governance/r1"
     },
     {
-      "reason": "superseded by newer run 20261205T204714Z_14-budget-limits_einfachllm_small_governance",
-      "run": "20261205T204355Z_14-budget-limits_einfachllm_small_governance"
+      "reason": "single-target scenario, not published (SINGLE_TARGET_SCENARIOS)",
+      "run": "results/small/einfachllm/20261205T204714Z_14-budget-limits_einfachllm_small_governance"
     },
     {
       "reason": "no repetitions",
       "run": "results/small/einfachllm/20261205T204714Z_14-budget-limits_einfachllm_small_governance/r1"
     },
     {
-      "reason": "superseded by newer run 20261205T204920Z_14-budget-limits_einfachllm_small_governance_x3",
-      "run": "20261205T204714Z_14-budget-limits_einfachllm_small_governance"
+      "reason": "single-target scenario, not published (SINGLE_TARGET_SCENARIOS)",
+      "run": "results/small/einfachllm/20261205T204920Z_14-budget-limits_einfachllm_small_governance_x3"
     },
     {
       "reason": "no repetitions",
       "run": "results/small/einfachllm/20261205T204920Z_14-budget-limits_einfachllm_small_governance_x3/r1"
     },
     {
+      "reason": "single-target scenario, not published (SINGLE_TARGET_SCENARIOS)",
+      "run": "results/small/einfachllm/20261205T212052Z_15-team-budget_einfachllm_small_governance"
+    },
+    {
       "reason": "no repetitions",
       "run": "results/small/einfachllm/20261205T212052Z_15-team-budget_einfachllm_small_governance/r1"
     },
     {
-      "reason": "superseded by newer run 20261205T212150Z_15-team-budget_einfachllm_small_governance",
-      "run": "20261205T212052Z_15-team-budget_einfachllm_small_governance"
+      "reason": "single-target scenario, not published (SINGLE_TARGET_SCENARIOS)",
+      "run": "results/small/einfachllm/20261205T212150Z_15-team-budget_einfachllm_small_governance"
     },
     {
       "reason": "no repetitions",
       "run": "results/small/einfachllm/20261205T212150Z_15-team-budget_einfachllm_small_governance/r1"
     },
     {
-      "reason": "superseded by newer run 20261205T212317Z_15-team-budget_einfachllm_small_governance",
-      "run": "20261205T212150Z_15-team-budget_einfachllm_small_governance"
+      "reason": "single-target scenario, not published (SINGLE_TARGET_SCENARIOS)",
+      "run": "results/small/einfachllm/20261205T212317Z_15-team-budget_einfachllm_small_governance"
     },
     {
       "reason": "no repetitions",
       "run": "results/small/einfachllm/20261205T212317Z_15-team-budget_einfachllm_small_governance/r1"
     },
     {
-      "reason": "superseded by newer run 20261205T212440Z_15-team-budget_einfachllm_small_governance",
-      "run": "20261205T212317Z_15-team-budget_einfachllm_small_governance"
+      "reason": "single-target scenario, not published (SINGLE_TARGET_SCENARIOS)",
+      "run": "results/small/einfachllm/20261205T212440Z_15-team-budget_einfachllm_small_governance"
     },
     {
       "reason": "no repetitions",
       "run": "results/small/einfachllm/20261205T212440Z_15-team-budget_einfachllm_small_governance/r1"
     },
     {
-      "reason": "superseded by newer run 20261205T212604Z_15-team-budget_einfachllm_small_governance",
-      "run": "20261205T212440Z_15-team-budget_einfachllm_small_governance"
+      "reason": "single-target scenario, not published (SINGLE_TARGET_SCENARIOS)",
+      "run": "results/small/einfachllm/20261205T212604Z_15-team-budget_einfachllm_small_governance"
     },
     {
       "reason": "no repetitions",
       "run": "results/small/einfachllm/20261205T212604Z_15-team-budget_einfachllm_small_governance/r1"
     },
     {
-      "reason": "superseded by newer run 20261205T212947Z_15-team-budget_einfachllm_small_governance",
-      "run": "20261205T212604Z_15-team-budget_einfachllm_small_governance"
+      "reason": "single-target scenario, not published (SINGLE_TARGET_SCENARIOS)",
+      "run": "results/small/einfachllm/20261205T212947Z_15-team-budget_einfachllm_small_governance"
     },
     {
       "reason": "no repetitions",
       "run": "results/small/einfachllm/20261205T212947Z_15-team-budget_einfachllm_small_governance/r1"
     },
     {
-      "reason": "superseded by newer run 20261205T213054Z_15-team-budget_einfachllm_small_governance_x3",
-      "run": "20261205T212947Z_15-team-budget_einfachllm_small_governance"
+      "reason": "single-target scenario, not published (SINGLE_TARGET_SCENARIOS)",
+      "run": "results/small/einfachllm/20261205T213054Z_15-team-budget_einfachllm_small_governance_x3"
     },
     {
       "reason": "no repetitions",
       "run": "results/small/einfachllm/20261205T213054Z_15-team-budget_einfachllm_small_governance_x3/r1"
     },
     {
-      "reason": "superseded by newer run 20261205T221300Z_15-team-budget_einfachllm_small_governance",
-      "run": "20261205T213054Z_15-team-budget_einfachllm_small_governance_x3"
+      "reason": "single-target scenario, not published (SINGLE_TARGET_SCENARIOS)",
+      "run": "results/small/einfachllm/20261205T221300Z_15-team-budget_einfachllm_small_governance"
     },
     {
       "reason": "no repetitions",
       "run": "results/small/einfachllm/20261205T221300Z_15-team-budget_einfachllm_small_governance/r1"
     },
     {
-      "reason": "superseded by newer run 20261205T221629Z_15-team-budget_einfachllm_small_governance",
-      "run": "20261205T221300Z_15-team-budget_einfachllm_small_governance"
+      "reason": "single-target scenario, not published (SINGLE_TARGET_SCENARIOS)",
+      "run": "results/small/einfachllm/20261205T221629Z_15-team-budget_einfachllm_small_governance"
     },
     {
       "reason": "no repetitions",
       "run": "results/small/einfachllm/20261205T221629Z_15-team-budget_einfachllm_small_governance/r1"
     },
     {
-      "reason": "superseded by newer run 20261205T222657Z_14-budget-limits_einfachllm_small_governance",
-      "run": "20261205T204920Z_14-budget-limits_einfachllm_small_governance_x3"
+      "reason": "single-target scenario, not published (SINGLE_TARGET_SCENARIOS)",
+      "run": "results/small/einfachllm/20261205T222657Z_14-budget-limits_einfachllm_small_governance"
     },
     {
       "reason": "no repetitions",
       "run": "results/small/einfachllm/20261205T222657Z_14-budget-limits_einfachllm_small_governance/r1"
+    },
+    {
+      "reason": "single-target scenario, not published (SINGLE_TARGET_SCENARIOS)",
+      "run": "results/small/einfachllm/20261205T223838Z_16-sink-capacity_einfachllm_small_governance"
     },
     {
       "reason": "no repetitions",
@@ -16373,32 +15700,40 @@
       "run": "results/small-ramp/bifrost/20261208T193704Z_03-ramp-to-break_bifrost_small-ramp_governance/r3"
     },
     {
+      "reason": "single-target scenario, not published (SINGLE_TARGET_SCENARIOS)",
+      "run": "results/x5-2c-big/einfachllm/20261205T214559Z_15-team-budget_einfachllm_x5-2c-big_governance_x5"
+    },
+    {
       "reason": "no repetitions",
       "run": "results/x5-2c-big/einfachllm/20261205T214559Z_15-team-budget_einfachllm_x5-2c-big_governance_x5/r1"
     },
     {
-      "reason": "superseded by newer run 20261205T221733Z_15-team-budget_einfachllm_x5-2c-big_governance_x5",
-      "run": "20261205T214559Z_15-team-budget_einfachllm_x5-2c-big_governance_x5"
+      "reason": "single-target scenario, not published (SINGLE_TARGET_SCENARIOS)",
+      "run": "results/x5-2c-big/einfachllm/20261205T221733Z_15-team-budget_einfachllm_x5-2c-big_governance_x5"
     },
     {
       "reason": "no repetitions",
       "run": "results/x5-2c-big/einfachllm/20261205T221733Z_15-team-budget_einfachllm_x5-2c-big_governance_x5/r1"
     },
     {
-      "reason": "superseded by newer run 20261205T222109Z_15-team-budget_einfachllm_x5-2c-big_governance_x5",
-      "run": "20261205T221733Z_15-team-budget_einfachllm_x5-2c-big_governance_x5"
+      "reason": "single-target scenario, not published (SINGLE_TARGET_SCENARIOS)",
+      "run": "results/x5-2c-big/einfachllm/20261205T222109Z_15-team-budget_einfachllm_x5-2c-big_governance_x5"
     },
     {
       "reason": "no repetitions",
       "run": "results/x5-2c-big/einfachllm/20261205T222109Z_15-team-budget_einfachllm_x5-2c-big_governance_x5/r1"
     },
     {
+      "reason": "single-target scenario, not published (SINGLE_TARGET_SCENARIOS)",
+      "run": "results/x5-2c-big/einfachllm/20261205T224007Z_16-sink-capacity_einfachllm_x5-2c-big_governance_x5"
+    },
+    {
       "reason": "no repetitions",
       "run": "results/x5-2c-big/einfachllm/20261205T224007Z_16-sink-capacity_einfachllm_x5-2c-big_governance_x5/r1"
     },
     {
-      "reason": "superseded by newer run 20261205T224239Z_16-sink-capacity_einfachllm_x5-2c-big_governance_x5",
-      "run": "20261205T224007Z_16-sink-capacity_einfachllm_x5-2c-big_governance_x5"
+      "reason": "single-target scenario, not published (SINGLE_TARGET_SCENARIOS)",
+      "run": "results/x5-2c-big/einfachllm/20261205T224239Z_16-sink-capacity_einfachllm_x5-2c-big_governance_x5"
     },
     {
       "reason": "no repetitions",
