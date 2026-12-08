@@ -944,11 +944,15 @@ run_once() {
   mkdir -p "$dir"
   rel="${dir#"$RESULTS"/}"
 
-  # Select the target's config file for this scenario (see TARGET_MESSAGES_CONFIG_ENV)
-  # and restore the target's default afterwards so the next scenario is unaffected.
-  if [[ -n "${TARGET_CONFIG_FILE_ENV:-}" ]]; then
-    local prev_cfg="${!TARGET_CONFIG_FILE_ENV-}"
-    export "$TARGET_CONFIG_FILE_ENV=$TARGET_CONFIG_FILE_VALUE"
+  # Select the target's config file for this scenario (see
+  # TARGET_MESSAGES_CONFIG_ENV) and restore the caller's value at the end of
+  # run_once. A campaign runs chat and messages scenarios back to back, so a
+  # leaked override would mount the Messages config for the next chat run.
+  local cfg_var="${TARGET_CONFIG_FILE_ENV:-}" cfg_prev="" cfg_saved=0
+  if [[ -n "$cfg_var" ]]; then
+    cfg_prev="${!cfg_var-}"
+    cfg_saved=1
+    export "$cfg_var=$TARGET_CONFIG_FILE_VALUE"
   fi
   if [[ "$FRESH" == 1 ]]; then fresh_stack; else up_stack; fi
   key="$(mint_key)"

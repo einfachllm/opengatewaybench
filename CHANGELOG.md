@@ -75,6 +75,12 @@ invalidates earlier runs, the entry says so.
 
 ### Fixed
 
+- **`run_once` aborted every repetition with `cfg_saved: unbound variable`.**
+  PR #27 added the restore half of the per-scenario config selection but not
+  the block that defines `cfg_saved`, so under `set -u` every rep exited after
+  writing its summary and report. A campaign recorded those cells as failed
+  even though the measurements were complete. Both halves are now present, and
+  the caller's `LITELLM_CONFIG_FILE` is restored after each run.
 - **Directory bind mounts were not made readable.** `make_bind_mounts_readable`
   only chmod'ed the bind source itself, so `./targets/einfachllm/config:/app/config`
   left the `600`-mode `einfachllm.yaml` unreadable to the container. The whole

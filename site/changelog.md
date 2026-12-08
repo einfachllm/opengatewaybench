@@ -32,6 +32,8 @@ earlier runs, the entry says so.
 
 ### Fixed
 
+- `run_once` aborted with `cfg_saved: unbound variable` after writing each
+  repetition's summary, so campaigns marked complete cells as failed.
 - A directory bind mount (`./targets/einfachllm/config:/app/config`) left its
   `600`-mode config unreadable to the container, which failed the whole
   governance tier; bind mounts are now walked and every file made readable.
