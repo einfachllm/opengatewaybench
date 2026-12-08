@@ -4,11 +4,21 @@ title: Open Gateway Bench
 ---
 
 <script setup>
+import { ref, computed } from 'vue'
 import { cells, metrics, datasetFor } from './.vitepress/theme/data'
-import { scenarioName } from './.vitepress/theme/lib'
+import { cellLabel, availableTiers, defaultTier, filterByTier } from './.vitepress/theme/lib'
 
-const cell = cells[0] || null
-const data = cell ? datasetFor(cell.scenario, cell.profile) : null
+const selected = ref(0)
+const cell = computed(() => cells[selected.value] || null)
+const data = computed(() => (cell.value ? datasetFor(cell.value.scenario, cell.value.profile) : null))
+const preferredTier = ref(defaultTier(data.value?.runs || []))
+const effectiveTier = computed(() => {
+  const runs = data.value?.runs || []
+  const tiers = availableTiers(runs)
+  return tiers.includes(preferredTier.value) ? preferredTier.value : defaultTier(runs)
+})
+const filteredRuns = computed(() => filterByTier(data.value?.runs || [], effectiveTier.value))
+
 // The home page shows the headline columns only; the full table is on /results.
 const HEADLINE = ['achieved_rps', 'p50_ms', 'p99_ms', 'error_rate', 'stack_cpu_avg_pct', 'stack_mem_max_mib']
 const headline = metrics.filter((m) => HEADLINE.includes(m.key))
@@ -26,10 +36,23 @@ const headline = metrics.filter((m) => HEADLINE.includes(m.key))
 </section>
 
 <section v-if="data">
-  <h2>Latest results <span class="ogb-sub">{{ cells.length === 1 ? 'One test so far: ' : '' }}{{ scenarioName(cell.scenario) }}</span></h2>
-  <StatStrip :runs="data.runs" />
-  <Takeaways :runs="data.runs" :metrics="metrics" />
-  <Leaderboard :runs="data.runs" :metrics="headline" />
+  <h2>Results <span class="ogb-sub">{{ cells.length === 1 ? 'One test so far: ' : '' }}{{ cell ? cellLabel(cell, cells) : '' }}</span></h2>
+  <div v-if="cells.length > 1" class="ogb-switch" role="tablist" aria-label="Test scenario">
+    <button
+      v-for="(c, i) in cells"
+      :key="c.path"
+      type="button"
+      role="tab"
+      :aria-selected="i === selected"
+      class="ogb-switch-btn"
+      :class="{ 'is-active': i === selected }"
+      @click="selected = i"
+    >{{ cellLabel(c, cells) }}</button>
+  </div>
+  <TierSwitch :runs="data.runs" :model-value="effectiveTier" @update:model-value="preferredTier = $event" />
+  <StatStrip :runs="filteredRuns" />
+  <Takeaways :runs="filteredRuns" :metrics="metrics" />
+  <Leaderboard :runs="filteredRuns" :metrics="headline" />
   <p class="ogb-more"><a href="./results">All metrics, chart and run details →</a></p>
 </section>
 <p v-else class="ogb-hint">No dataset in this build. Run a scenario, then <code>./run.sh publish</code>.</p>
@@ -87,6 +110,29 @@ const headline = metrics.filter((m) => HEADLINE.includes(m.key))
   font-weight: 500;
   color: var(--ogb-text-faint);
   margin-left: 8px;
+}
+.ogb-switch {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 14px 0 0;
+}
+.ogb-switch-btn {
+  background: var(--ogb-bg-soft);
+  border: 1px solid var(--ogb-border);
+  color: var(--ogb-text-dim);
+  font: 600 12.5px/1 var(--ogb-mono);
+  padding: 8px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.ogb-switch-btn:hover,
+.ogb-switch-btn.is-active {
+  border-color: var(--ogb-accent);
+  color: var(--ogb-text);
+}
+.ogb-switch-btn.is-active {
+  background: var(--vp-c-brand-soft);
 }
 .ogb-more {
   margin: 14px 0 0;

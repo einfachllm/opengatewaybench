@@ -51,7 +51,16 @@ const rows = computed(() => {
     <div class="ogb-rows">
       <div v-for="r in rows" :key="r.run.run" class="ogb-row">
         <span class="ogb-row-name">
-          <span class="ogb-dot" :style="{ background: targetColor(r.run.target) }" />{{ targetName(r.run.target) }}
+          <span class="ogb-dot" :style="{ background: targetColor(r.run.target) }" />
+          <span class="ogb-row-label">{{ targetName(r.run.target) }}</span>
+          <span
+            v-if="r.run.tier"
+            class="ogb-tag"
+            :class="r.run.tier === 'governance' ? 'is-gov' : 'is-relay'"
+            :title="r.run.tier === 'governance'
+              ? 'G — governance tier: virtual-key auth + per-request usage/spend persistence'
+              : 'R — relay tier: no per-request database writes'"
+          >{{ r.run.tier === 'governance' ? 'G' : 'R' }}</span>
         </span>
         <span class="ogb-track">
           <span
@@ -115,7 +124,7 @@ const rows = computed(() => {
 }
 .ogb-row {
   display: grid;
-  grid-template-columns: 96px 1fr auto;
+  grid-template-columns: 185px 1fr auto;
   align-items: center;
   gap: 12px;
 }
@@ -125,6 +134,9 @@ const rows = computed(() => {
   gap: 7px;
   font-size: 13px;
   font-weight: 600;
+  min-width: 0;
+}
+.ogb-row-label {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

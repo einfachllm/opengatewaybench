@@ -108,6 +108,36 @@ export function scenarioName(scenario: string): string {
   return SCENARIO_NAMES[id] || id
 }
 
+/** Label for a scenario cell tab, disambiguating profile when a scenario appears more than once. */
+export function cellLabel(
+  cell: { scenario: string; profile: string },
+  allCells: Array<{ scenario: string; profile: string }>,
+): string {
+  const base = scenarioName(cell.scenario)
+  const dup = allCells.filter((c) => c.scenario === cell.scenario).length > 1
+  return dup ? `${base} · ${cell.profile}` : base
+}
+
+export type Tier = 'governance' | 'relay' | 'all'
+
+/** Available tier tabs for a cell. Only returns multiple tabs when both tiers are present. */
+export function availableTiers(runs: Run[]): Tier[] {
+  const hasGov = runs.some((r) => r.tier === 'governance')
+  const hasRelay = runs.some((r) => r.tier === 'relay')
+  if (hasGov && hasRelay) return ['governance', 'relay', 'all']
+  return ['all']
+}
+
+/** Default tier: compare Governance apples-to-apples when both tiers are present. */
+export function defaultTier(runs: Run[]): Tier {
+  const tiers = availableTiers(runs)
+  return tiers.includes('governance') ? 'governance' : 'all'
+}
+
+export function filterByTier(runs: Run[], tier: Tier): Run[] {
+  return tier === 'all' ? runs : runs.filter((r) => r.tier === tier)
+}
+
 // Colour by target, stable across every view. Two targets with the same hue
 // would make the charts lie about which line is which.
 const TARGET_COLORS: Record<string, string> = {

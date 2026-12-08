@@ -175,9 +175,37 @@
       "deviations": "None beyond logging/usage defaults; fit the 512 MiB profile.",
       "overhead_header": "not available (Prometheus metrics, no per-response timing header)",
       "prompt_retention_note": "Prompt/response content stored in request_logs with logging.retention_days 30."
+    },
+    "agentgateway": {
+      "name": "agentgateway",
+      "vendor": "Solo.io",
+      "license": "Apache-2.0",
+      "language": "Rust",
+      "image": "cr.agentgateway.dev/agentgateway@sha256:d6298255637ec9712b02287d7eb097dc419dd2093b0946567714b51838b9b695",
+      "version": "v1.8.1",
+      "url": "https://github.com/agentgateway/agentgateway",
+      "one_liner": "Single-process Rust AI data plane with multi-dialect translation and optional Postgres request logging",
+      "capabilities": {
+        "inbound_auth": "available",
+        "virtual_keys": "available",
+        "rate_limits": "unknown",
+        "budgets": "unknown",
+        "guardrails": "unknown",
+        "streaming": "available",
+        "replicas": "available",
+        "observability": "available",
+        "prompt_retention": "available"
+      },
+      "capability_notes": "Static virtual API keys (llm.policies.apiKey, mode: strict), native translation across OpenAI Chat Completions, Anthropic Messages and OpenAI Responses, Prometheus metrics on :15020, and optional Postgres request_logs persistence (governance tier).",
+      "deviations": "Direct /health route added for readiness probing; access-log detail kept at metadata (no prompt/response bodies written).",
+      "overhead_header": "not available (Prometheus metrics on :15020, no per-response timing header)",
+      "prompt_retention_note": "Opt-in via frontendPolicies.accessLog.database.llm: full; disabled (metadata only) in measured runs."
     }
   },
   "_unknown": [
+    "agentgateway.capabilities.rate_limits",
+    "agentgateway.capabilities.budgets",
+    "agentgateway.capabilities.guardrails",
     "bifrost.capabilities.guardrails",
     "bifrost.capabilities.replicas",
     "bifrost.capabilities.observability",
