@@ -200,6 +200,590 @@
       "tier": "relay"
     },
     {
+      "base_target": "agentgateway",
+      "extended": {
+        "accounting_loss_rate": 0.0,
+        "best_step_target": 1000,
+        "cold_start_ms": 905,
+        "gw_idle_mem_mib": 11.11,
+        "gw_image_mib": 39.33571434020996,
+        "net_p50_ms": 0.36785399999999996,
+        "net_p99_ms": 19.618292439999994,
+        "stack_idle_mem_mib": 36.9,
+        "stack_image_mib": 183.02895164489746
+      },
+      "finished_utc": "2026-12-08T02:28:00Z",
+      "harness": {
+        "branch": "main",
+        "commit": "8635c2b8914d4db946372e9239ca4cfc9cc5eb9a897e170241dc8abffdabeba5",
+        "dirty": true
+      },
+      "host": {
+        "cpu_model": "Cortex-X925 / Cortex-A725",
+        "docker": "29.6.2",
+        "hostname": "thinkstationpgx-a688",
+        "kernel": "7.0.0-1027-nvidia",
+        "logical_cpus": 20,
+        "mem_total_mib": 124544
+      },
+      "k6_exit_code": 0,
+      "k6_exit_codes": [
+        0,
+        0,
+        0
+      ],
+      "limits": {
+        "gateway_cpus": 1.0,
+        "gateway_cpuset": "0",
+        "gateway_mem_mib": 512,
+        "replicas": 1
+      },
+      "load_target": null,
+      "load_unit": "req/s",
+      "measured_on": {
+        "cpu_model": "Cortex-X925 / Cortex-A725",
+        "hostname": "thinkstationpgx-a688",
+        "profile": "small"
+      },
+      "median": {
+        "achieved_rps": 543.5642857142857,
+        "dropped_iterations": 0,
+        "error_rate": 0,
+        "gw_cpu_avg_pct": 32.55873913043478,
+        "gw_mem_max_mib": 41.4,
+        "p50_ms": 0.630829,
+        "p95_ms": 4.052609399999998,
+        "p99_ms": 21.091871439999995,
+        "rps_per_stack_cpu_pct": 9.576728533849964,
+        "stack_cpu_avg_pct": 56.75886956521739,
+        "stack_mem_max_mib": 251.01
+      },
+      "methodology_note": [
+        "The harness tree was dirty; the recorded commit does not describe the exact code that ran."
+      ],
+      "overhead_source": "Server-Timing: gateway (arrival until the upstream request is sent)",
+      "params": {
+        "GENERATOR": "k6"
+      },
+      "per_repetition": [
+        {
+          "achieved_rps": 543.5614285714286,
+          "dropped_iterations": 0,
+          "error_rate": 0,
+          "gw_cpu_avg_pct": 32.304155844155844,
+          "gw_mem_max_mib": 41.31,
+          "p50_ms": 0.629853,
+          "p95_ms": 3.960225199999998,
+          "p99_ms": 20.64587428,
+          "rps_per_stack_cpu_pct": 9.72657491843052,
+          "stack_cpu_avg_pct": 55.88415584415584,
+          "stack_mem_max_mib": 251.9
+        },
+        {
+          "achieved_rps": 543.5642857142857,
+          "dropped_iterations": 0,
+          "error_rate": 0,
+          "gw_cpu_avg_pct": 32.55873913043478,
+          "gw_mem_max_mib": 41.82,
+          "p50_ms": 0.630829,
+          "p95_ms": 4.052609399999998,
+          "p99_ms": 21.091871439999995,
+          "rps_per_stack_cpu_pct": 9.530043908581378,
+          "stack_cpu_avg_pct": 57.03691304347826,
+          "stack_mem_max_mib": 251.01
+        },
+        {
+          "achieved_rps": 543.5642857142857,
+          "dropped_iterations": 0,
+          "error_rate": 0,
+          "gw_cpu_avg_pct": 32.848565217391304,
+          "gw_mem_max_mib": 41.4,
+          "p50_ms": 0.632654,
+          "p95_ms": 4.073429999999993,
+          "p99_ms": 21.465452799999994,
+          "rps_per_stack_cpu_pct": 9.576728533849964,
+          "stack_cpu_avg_pct": 56.75886956521739,
+          "stack_mem_max_mib": 250.76
+        }
+      ],
+      "profile": "small",
+      "profile_values": {
+        "FAKE_CPUS": "0.5",
+        "FAKE_CPUSET": "2",
+        "FAKE_MEM": "256m",
+        "GATEWAY_CPUS": "1",
+        "GATEWAY_CPUSET": "0",
+        "GATEWAY_DB_MAX_CONNECTIONS": "8",
+        "GATEWAY_MEM": "512m",
+        "K6_CPUS": "1",
+        "K6_CPUSET": "3",
+        "K6_MEM": "2g",
+        "MON_CPUSET": "2",
+        "PG_CPUS": "1",
+        "PG_CPUSET": "1",
+        "PG_MAX_CONNECTIONS": "100",
+        "PG_MEM": "1g",
+        "PG_SHARED_BUFFERS": "128MB"
+      },
+      "repetitions": 3,
+      "run": "20261207T221525Z_03-ramp-to-break_agentgateway_small_governance",
+      "scenario": "03-ramp-to-break.js",
+      "slo_passed": true,
+      "spread": {
+        "achieved_rps": {
+          "max": 543.5642857142857,
+          "min": 543.5614285714286,
+          "n": 3
+        },
+        "dropped_iterations": {
+          "max": 0,
+          "min": 0,
+          "n": 3
+        },
+        "error_rate": {
+          "max": 0,
+          "min": 0,
+          "n": 3
+        },
+        "gw_cpu_avg_pct": {
+          "max": 32.848565217391304,
+          "min": 32.304155844155844,
+          "n": 3
+        },
+        "gw_mem_max_mib": {
+          "max": 41.82,
+          "min": 41.31,
+          "n": 3
+        },
+        "p50_ms": {
+          "max": 0.632654,
+          "min": 0.629853,
+          "n": 3
+        },
+        "p95_ms": {
+          "max": 4.073429999999993,
+          "min": 3.960225199999998,
+          "n": 3
+        },
+        "p99_ms": {
+          "max": 21.465452799999994,
+          "min": 20.64587428,
+          "n": 3
+        },
+        "rps_per_stack_cpu_pct": {
+          "max": 9.72657491843052,
+          "min": 9.530043908581378,
+          "n": 3
+        },
+        "stack_cpu_avg_pct": {
+          "max": 57.03691304347826,
+          "min": 55.88415584415584,
+          "n": 3
+        },
+        "stack_mem_max_mib": {
+          "max": 251.9,
+          "min": 250.76,
+          "n": 3
+        }
+      },
+      "started_utc": "2026-12-07T23:46:01Z",
+      "target": "agentgateway (governance)",
+      "target_provenance": {
+        "built_from_source": false,
+        "digest": "sha256:d6298255637ec9712b02287d7eb097dc419dd2093b0946567714b51838b9b695",
+        "image": "cr.agentgateway.dev/agentgateway@sha256:d6298255637ec9712b02287d7eb097dc419dd2093b0946567714b51838b9b695",
+        "local_build": false,
+        "pinned": true,
+        "version": "agentgateway v1.8.1 (cr.agentgateway.dev/agentgateway@sha256:d6298255\u2026), single Rust process, virtual-key auth, governance tier"
+      },
+      "tier": "governance"
+    },
+    {
+      "base_target": "bifrost",
+      "extended": {
+        "best_step_target": 600.0,
+        "cold_start_ms": 13765.0,
+        "gw_idle_mem_mib": 270.95,
+        "gw_image_mib": 113.4265718460083,
+        "net_p50_ms": 0.632358,
+        "net_p99_ms": 76.74820311999997,
+        "stack_idle_mem_mib": 270.95,
+        "stack_image_mib": 113.4265718460083
+      },
+      "finished_utc": "2026-12-07T14:26:35Z",
+      "harness": {
+        "branch": "main",
+        "commit": "d1d368ff494ea30237a0561b1ea294cfeba9aebf40fcceeed283ecda183a0f90",
+        "dirty": true
+      },
+      "host": {
+        "cpu_model": "Cortex-X925 / Cortex-A725",
+        "docker": "29.6.2",
+        "hostname": "thinkstationpgx-a688",
+        "kernel": "7.0.0-1027-nvidia",
+        "logical_cpus": 20,
+        "mem_total_mib": 124544
+      },
+      "k6_exit_code": 0,
+      "k6_exit_codes": [
+        0,
+        0
+      ],
+      "limits": {
+        "gateway_cpus": 1.0,
+        "gateway_cpuset": "0",
+        "gateway_mem_mib": 512,
+        "replicas": 1
+      },
+      "load_target": null,
+      "load_unit": "req/s",
+      "measured_on": {
+        "cpu_model": "Cortex-X925 / Cortex-A725",
+        "hostname": "thinkstationpgx-a688",
+        "profile": "small"
+      },
+      "median": {
+        "achieved_rps": 543.5521428571428,
+        "dropped_iterations": 0.0,
+        "error_rate": 0.0,
+        "gw_cpu_avg_pct": 38.64371588556371,
+        "gw_mem_max_mib": 480.35,
+        "p50_ms": 0.8953329999999999,
+        "p95_ms": 44.787106449999996,
+        "p99_ms": 78.22178211999997,
+        "rps_per_stack_cpu_pct": 14.065831018675162,
+        "stack_cpu_avg_pct": 38.64371588556371,
+        "stack_mem_max_mib": 480.35
+      },
+      "methodology_note": [
+        "The harness tree was dirty; the recorded commit does not describe the exact code that ran."
+      ],
+      "overhead_source": "not available (Bifrost OSS exposes no timing header)",
+      "params": {
+        "GENERATOR": "k6"
+      },
+      "per_repetition": [
+        {
+          "achieved_rps": 543.5628571428572,
+          "dropped_iterations": 0,
+          "error_rate": 0,
+          "gw_cpu_avg_pct": 38.74673913043478,
+          "gw_mem_max_mib": 511.8,
+          "p50_ms": 0.901533,
+          "p95_ms": 44.53872059999999,
+          "p99_ms": 77.44640263999999,
+          "rps_per_stack_cpu_pct": 14.02860909954354,
+          "stack_cpu_avg_pct": 38.74673913043478,
+          "stack_mem_max_mib": 511.8
+        },
+        {
+          "achieved_rps": 543.5414285714286,
+          "dropped_iterations": 0,
+          "error_rate": 0,
+          "gw_cpu_avg_pct": 38.54069264069264,
+          "gw_mem_max_mib": 448.9,
+          "p50_ms": 0.889133,
+          "p95_ms": 45.0354923,
+          "p99_ms": 78.99716159999994,
+          "rps_per_stack_cpu_pct": 14.103052937806783,
+          "stack_cpu_avg_pct": 38.54069264069264,
+          "stack_mem_max_mib": 448.9
+        }
+      ],
+      "profile": "small",
+      "profile_values": {
+        "FAKE_CPUS": "0.5",
+        "FAKE_CPUSET": "2",
+        "FAKE_MEM": "256m",
+        "GATEWAY_CPUS": "1",
+        "GATEWAY_CPUSET": "0",
+        "GATEWAY_DB_MAX_CONNECTIONS": "8",
+        "GATEWAY_MEM": "512m",
+        "K6_CPUS": "1",
+        "K6_CPUSET": "3",
+        "K6_MEM": "2g",
+        "MON_CPUSET": "2",
+        "PG_CPUS": "1",
+        "PG_CPUSET": "1",
+        "PG_MAX_CONNECTIONS": "100",
+        "PG_MEM": "1g",
+        "PG_SHARED_BUFFERS": "128MB"
+      },
+      "repetitions": 2,
+      "run": "20261207T122315Z_03-ramp-to-break_bifrost_small_relay",
+      "scenario": "03-ramp-to-break.js",
+      "slo_passed": true,
+      "spread": {
+        "achieved_rps": {
+          "max": 543.5628571428572,
+          "min": 543.5414285714286,
+          "n": 2
+        },
+        "dropped_iterations": {
+          "max": 0,
+          "min": 0,
+          "n": 2
+        },
+        "error_rate": {
+          "max": 0,
+          "min": 0,
+          "n": 2
+        },
+        "gw_cpu_avg_pct": {
+          "max": 38.74673913043478,
+          "min": 38.54069264069264,
+          "n": 2
+        },
+        "gw_mem_max_mib": {
+          "max": 511.8,
+          "min": 448.9,
+          "n": 2
+        },
+        "p50_ms": {
+          "max": 0.901533,
+          "min": 0.889133,
+          "n": 2
+        },
+        "p95_ms": {
+          "max": 45.0354923,
+          "min": 44.53872059999999,
+          "n": 2
+        },
+        "p99_ms": {
+          "max": 78.99716159999994,
+          "min": 77.44640263999999,
+          "n": 2
+        },
+        "rps_per_stack_cpu_pct": {
+          "max": 14.103052937806783,
+          "min": 14.02860909954354,
+          "n": 2
+        },
+        "stack_cpu_avg_pct": {
+          "max": 38.74673913043478,
+          "min": 38.54069264069264,
+          "n": 2
+        },
+        "stack_mem_max_mib": {
+          "max": 511.8,
+          "min": 448.9,
+          "n": 2
+        }
+      },
+      "started_utc": "2026-12-07T12:23:47Z",
+      "target": "bifrost",
+      "target_provenance": {
+        "built_from_source": false,
+        "digest": "sha256:5d36913face05d0c55119846fd4bba12f1f7f973b8db40a9df8ff606aad01bfc",
+        "image": "maximhq/bifrost@sha256:5d36913face05d0c55119846fd4bba12f1f7f973b8db40a9df8ff606aad01bfc",
+        "local_build": false,
+        "pinned": true,
+        "version": "bifrost v2.7.0 OSS (maximhq/bifrost@sha256:5d36913f\u2026), single process, virtual-key auth, SQLite config store, request logging off"
+      },
+      "tier": "relay"
+    },
+    {
+      "base_target": "gomodel",
+      "extended": {
+        "best_step_target": 800,
+        "cold_start_ms": 1137,
+        "gw_idle_mem_mib": 11.06,
+        "gw_image_mib": 17.778226852416992,
+        "net_p50_ms": 0.48066899999999996,
+        "net_p99_ms": 22.093189,
+        "sink_dropped_delta": 0.0,
+        "sink_queue_depth": 0,
+        "sink_stranded_spend": 0.0,
+        "stack_idle_mem_mib": 49.730000000000004,
+        "stack_image_mib": 161.4714641571045
+      },
+      "finished_utc": "2026-12-08T03:42:12Z",
+      "harness": {
+        "branch": "main",
+        "commit": "8635c2b8914d4db946372e9239ca4cfc9cc5eb9a897e170241dc8abffdabeba5",
+        "dirty": true
+      },
+      "host": {
+        "cpu_model": "Cortex-X925 / Cortex-A725",
+        "docker": "29.6.2",
+        "hostname": "thinkstationpgx-a688",
+        "kernel": "7.0.0-1027-nvidia",
+        "logical_cpus": 20,
+        "mem_total_mib": 124544
+      },
+      "k6_exit_code": 0,
+      "k6_exit_codes": [
+        0,
+        0,
+        0
+      ],
+      "limits": {
+        "gateway_cpus": 1.0,
+        "gateway_cpuset": "0",
+        "gateway_mem_mib": 512,
+        "replicas": 1
+      },
+      "load_target": null,
+      "load_unit": "req/s",
+      "measured_on": {
+        "cpu_model": "Cortex-X925 / Cortex-A725",
+        "hostname": "thinkstationpgx-a688",
+        "profile": "small"
+      },
+      "median": {
+        "achieved_rps": 543.5657142857143,
+        "dropped_iterations": 0,
+        "error_rate": 0,
+        "gw_cpu_avg_pct": 31.11195652173913,
+        "gw_mem_max_mib": 52.42,
+        "p50_ms": 0.743644,
+        "p95_ms": 5.869248999999999,
+        "p99_ms": 23.566768,
+        "rps_per_stack_cpu_pct": 11.70559767926713,
+        "stack_cpu_avg_pct": 46.43639130434783,
+        "stack_mem_max_mib": 299.2
+      },
+      "methodology_note": [
+        "The harness tree was dirty; the recorded commit does not describe the exact code that ran."
+      ],
+      "overhead_source": "not available (GoModel exposes Prometheus metrics, no timing header)",
+      "params": {
+        "GENERATOR": "k6"
+      },
+      "per_repetition": [
+        {
+          "achieved_rps": 543.5657142857143,
+          "dropped_iterations": 0,
+          "error_rate": 0,
+          "gw_cpu_avg_pct": 31.34978260869565,
+          "gw_mem_max_mib": 54.62,
+          "p50_ms": 0.7475565,
+          "p95_ms": 5.869248999999999,
+          "p99_ms": 23.499438999999995,
+          "rps_per_stack_cpu_pct": 11.57597938193422,
+          "stack_cpu_avg_pct": 46.956347826086954,
+          "stack_mem_max_mib": 298.09000000000003
+        },
+        {
+          "achieved_rps": 543.5657142857143,
+          "dropped_iterations": 0,
+          "error_rate": 0,
+          "gw_cpu_avg_pct": 31.102347826086955,
+          "gw_mem_max_mib": 52.42,
+          "p50_ms": 0.741805,
+          "p95_ms": 5.72542699999999,
+          "p99_ms": 23.566768,
+          "rps_per_stack_cpu_pct": 11.728746875797007,
+          "stack_cpu_avg_pct": 46.34473913043478,
+          "stack_mem_max_mib": 299.2
+        },
+        {
+          "achieved_rps": 543.5657142857143,
+          "dropped_iterations": 0,
+          "error_rate": 0,
+          "gw_cpu_avg_pct": 31.11195652173913,
+          "gw_mem_max_mib": 51.81,
+          "p50_ms": 0.743644,
+          "p95_ms": 5.870950999999998,
+          "p99_ms": 23.791360749999996,
+          "rps_per_stack_cpu_pct": 11.70559767926713,
+          "stack_cpu_avg_pct": 46.43639130434783,
+          "stack_mem_max_mib": 299.44
+        }
+      ],
+      "profile": "small",
+      "profile_values": {
+        "FAKE_CPUS": "0.5",
+        "FAKE_CPUSET": "2",
+        "FAKE_MEM": "256m",
+        "GATEWAY_CPUS": "1",
+        "GATEWAY_CPUSET": "0",
+        "GATEWAY_DB_MAX_CONNECTIONS": "8",
+        "GATEWAY_MEM": "512m",
+        "K6_CPUS": "1",
+        "K6_CPUSET": "3",
+        "K6_MEM": "2g",
+        "MON_CPUSET": "2",
+        "PG_CPUS": "1",
+        "PG_CPUSET": "1",
+        "PG_MAX_CONNECTIONS": "100",
+        "PG_MEM": "1g",
+        "PG_SHARED_BUFFERS": "128MB"
+      },
+      "repetitions": 3,
+      "run": "20261207T221525Z_03-ramp-to-break_gomodel_small_governance",
+      "scenario": "03-ramp-to-break.js",
+      "slo_passed": true,
+      "spread": {
+        "achieved_rps": {
+          "max": 543.5657142857143,
+          "min": 543.5657142857143,
+          "n": 3
+        },
+        "dropped_iterations": {
+          "max": 0,
+          "min": 0,
+          "n": 3
+        },
+        "error_rate": {
+          "max": 0,
+          "min": 0,
+          "n": 3
+        },
+        "gw_cpu_avg_pct": {
+          "max": 31.34978260869565,
+          "min": 31.102347826086955,
+          "n": 3
+        },
+        "gw_mem_max_mib": {
+          "max": 54.62,
+          "min": 51.81,
+          "n": 3
+        },
+        "p50_ms": {
+          "max": 0.7475565,
+          "min": 0.741805,
+          "n": 3
+        },
+        "p95_ms": {
+          "max": 5.870950999999998,
+          "min": 5.72542699999999,
+          "n": 3
+        },
+        "p99_ms": {
+          "max": 23.791360749999996,
+          "min": 23.499438999999995,
+          "n": 3
+        },
+        "rps_per_stack_cpu_pct": {
+          "max": 11.728746875797007,
+          "min": 11.57597938193422,
+          "n": 3
+        },
+        "stack_cpu_avg_pct": {
+          "max": 46.956347826086954,
+          "min": 46.34473913043478,
+          "n": 3
+        },
+        "stack_mem_max_mib": {
+          "max": 299.44,
+          "min": 298.09000000000003,
+          "n": 3
+        }
+      },
+      "started_utc": "2026-12-08T00:03:51Z",
+      "target": "gomodel",
+      "target_provenance": {
+        "built_from_source": false,
+        "digest": "sha256:4ba44c41dc55d44afbae68cac1108e5217f011d0ac1bdcda28189346a7122541",
+        "image": "enterpilot/gomodel@sha256:4ba44c41dc55d44afbae68cac1108e5217f011d0ac1bdcda28189346a7122541",
+        "local_build": false,
+        "pinned": true,
+        "version": "GoModel v0.2.9 (enterpilot/gomodel@sha256:4ba44c41\u2026), single Go binary, Postgres usage+metadata logs on, bodies off"
+      },
+      "tier": "governance"
+    },
+    {
       "base_target": "gomodel",
       "extended": {
         "best_step_target": 800,
@@ -601,6 +1185,204 @@
     {
       "base_target": "litellm",
       "extended": {
+        "accounting_loss_rate": 0.5682914252782917,
+        "cold_start_ms": 27015,
+        "gw_idle_mem_mib": 1314.816,
+        "gw_image_mib": 695.7797050476074,
+        "net_p50_ms": 60191.778125000004,
+        "net_p99_ms": 119999.58505661,
+        "stack_idle_mem_mib": 1362.676,
+        "stack_image_mib": 839.4729423522949
+      },
+      "finished_utc": "2026-12-08T02:52:48Z",
+      "harness": {
+        "branch": "main",
+        "commit": "8635c2b8914d4db946372e9239ca4cfc9cc5eb9a897e170241dc8abffdabeba5",
+        "dirty": true
+      },
+      "host": {
+        "cpu_model": "Cortex-X925 / Cortex-A725",
+        "docker": "29.6.2",
+        "hostname": "thinkstationpgx-a688",
+        "kernel": "7.0.0-1027-nvidia",
+        "logical_cpus": 20,
+        "mem_total_mib": 124544
+      },
+      "k6_exit_code": 0,
+      "k6_exit_codes": [
+        0,
+        0,
+        0
+      ],
+      "limits": {
+        "gateway_cpus": 1.0,
+        "gateway_cpuset": "0",
+        "gateway_mem_mib": 5120,
+        "replicas": 1
+      },
+      "load_target": null,
+      "load_unit": "req/s",
+      "measured_on": {
+        "cpu_model": "Cortex-X925 / Cortex-A725",
+        "hostname": "thinkstationpgx-a688",
+        "profile": "small"
+      },
+      "median": {
+        "achieved_rps": 56.642857142857146,
+        "dropped_iterations": 338592,
+        "error_rate": 0.2003184940460628,
+        "gw_cpu_avg_pct": 100.47077922077922,
+        "gw_mem_max_mib": 2585.6,
+        "p50_ms": 60192.0411,
+        "p95_ms": 120000.60321895,
+        "p99_ms": 120001.05863561,
+        "rps_per_stack_cpu_pct": 0.5473019097111842,
+        "stack_cpu_avg_pct": 103.35822510822511,
+        "stack_mem_max_mib": 2771.708
+      },
+      "methodology_note": [
+        "The harness tree was dirty; the recorded commit does not describe the exact code that ran."
+      ],
+      "overhead_source": "x-litellm-overhead-duration-ms (all processing outside the provider call)",
+      "params": {
+        "GENERATOR": "k6"
+      },
+      "per_repetition": [
+        {
+          "achieved_rps": 56.642857142857146,
+          "dropped_iterations": 338592,
+          "error_rate": 0.19477931904161414,
+          "gw_cpu_avg_pct": 100.48584415584416,
+          "gw_mem_max_mib": 2536.448,
+          "p50_ms": 67873.0523265,
+          "p95_ms": 120000.60321895,
+          "p99_ms": 120001.05863561,
+          "rps_per_stack_cpu_pct": 0.5473019097111842,
+          "stack_cpu_avg_pct": 103.49471861471862,
+          "stack_mem_max_mib": 2766.1479999999997
+        },
+        {
+          "achieved_rps": 56.34428571428571,
+          "dropped_iterations": 338643,
+          "error_rate": 0.2215968154965645,
+          "gw_cpu_avg_pct": 100.46900432900433,
+          "gw_mem_max_mib": 2585.6,
+          "p50_ms": 60192.0411,
+          "p95_ms": 120000.666924,
+          "p99_ms": 120001.1110926,
+          "rps_per_stack_cpu_pct": 0.5470599509578518,
+          "stack_cpu_avg_pct": 102.99471861471862,
+          "stack_mem_max_mib": 2771.708
+        },
+        {
+          "achieved_rps": 60.104285714285716,
+          "dropped_iterations": 336235,
+          "error_rate": 0.2003184940460628,
+          "gw_cpu_avg_pct": 100.47077922077922,
+          "gw_mem_max_mib": 2742.272,
+          "p50_ms": 54176.401962,
+          "p95_ms": 120000.5925126,
+          "p99_ms": 120001.0498864,
+          "rps_per_stack_cpu_pct": 0.5815142979801682,
+          "stack_cpu_avg_pct": 103.35822510822511,
+          "stack_mem_max_mib": 2958.272
+        }
+      ],
+      "profile": "small",
+      "profile_values": {
+        "FAKE_CPUS": "0.5",
+        "FAKE_CPUSET": "2",
+        "FAKE_MEM": "256m",
+        "GATEWAY_CPUS": "1",
+        "GATEWAY_CPUSET": "0",
+        "GATEWAY_DB_MAX_CONNECTIONS": "8",
+        "GATEWAY_MEM": "512m",
+        "K6_CPUS": "1",
+        "K6_CPUSET": "3",
+        "K6_MEM": "2g",
+        "MON_CPUSET": "2",
+        "PG_CPUS": "1",
+        "PG_CPUSET": "1",
+        "PG_MAX_CONNECTIONS": "100",
+        "PG_MEM": "1g",
+        "PG_SHARED_BUFFERS": "128MB"
+      },
+      "repetitions": 3,
+      "run": "20261207T221525Z_03-ramp-to-break_litellm_small_governance",
+      "scenario": "03-ramp-to-break.js",
+      "slo_passed": true,
+      "spread": {
+        "achieved_rps": {
+          "max": 60.104285714285716,
+          "min": 56.34428571428571,
+          "n": 3
+        },
+        "dropped_iterations": {
+          "max": 338643,
+          "min": 336235,
+          "n": 3
+        },
+        "error_rate": {
+          "max": 0.2215968154965645,
+          "min": 0.19477931904161414,
+          "n": 3
+        },
+        "gw_cpu_avg_pct": {
+          "max": 100.48584415584416,
+          "min": 100.46900432900433,
+          "n": 3
+        },
+        "gw_mem_max_mib": {
+          "max": 2742.272,
+          "min": 2536.448,
+          "n": 3
+        },
+        "p50_ms": {
+          "max": 67873.0523265,
+          "min": 54176.401962,
+          "n": 3
+        },
+        "p95_ms": {
+          "max": 120000.666924,
+          "min": 120000.5925126,
+          "n": 3
+        },
+        "p99_ms": {
+          "max": 120001.1110926,
+          "min": 120001.0498864,
+          "n": 3
+        },
+        "rps_per_stack_cpu_pct": {
+          "max": 0.5815142979801682,
+          "min": 0.5470599509578518,
+          "n": 3
+        },
+        "stack_cpu_avg_pct": {
+          "max": 103.49471861471862,
+          "min": 102.99471861471862,
+          "n": 3
+        },
+        "stack_mem_max_mib": {
+          "max": 2958.272,
+          "min": 2766.1479999999997,
+          "n": 3
+        }
+      },
+      "started_utc": "2026-12-07T23:14:17Z",
+      "target": "litellm",
+      "target_provenance": {
+        "built_from_source": false,
+        "digest": "sha256:7e26f198655a9c3f5e920a3de3f99cb6a12d8e9ace2fa6259a95909f1f208dcd",
+        "image": "litellm/litellm@sha256:7e26f198655a9c3f5e920a3de3f99cb6a12d8e9ace2fa6259a95909f1f208dcd",
+        "local_build": false,
+        "pinned": true,
+        "version": "litellm v1.112.0 (litellm/litellm@sha256:7e26f198655a\u2026), workers=1, spend logs on"
+      },
+      "tier": "governance"
+    },
+    {
+      "base_target": "litellm",
+      "extended": {
         "cold_start_ms": 27063,
         "gw_idle_mem_mib": 1316.864,
         "gw_image_mib": 695.7797050476074,
@@ -794,6 +1576,204 @@
         "version": "litellm v1.112.0 (litellm/litellm@sha256:7e26f198655a\u2026), workers=1, spend logs off"
       },
       "tier": "relay"
+    },
+    {
+      "base_target": "new-api",
+      "extended": {
+        "best_step_target": 400,
+        "cold_start_ms": 1337,
+        "gw_idle_mem_mib": 60.64,
+        "gw_image_mib": 74.51366233825684,
+        "net_p50_ms": 5.254506500000001,
+        "net_p99_ms": 4435.166606799999,
+        "stack_idle_mem_mib": 100.44,
+        "stack_image_mib": 218.20689964294434
+      },
+      "finished_utc": "2026-12-08T03:08:07Z",
+      "harness": {
+        "branch": "main",
+        "commit": "8635c2b8914d4db946372e9239ca4cfc9cc5eb9a897e170241dc8abffdabeba5",
+        "dirty": true
+      },
+      "host": {
+        "cpu_model": "Cortex-X925 / Cortex-A725",
+        "docker": "29.6.2",
+        "hostname": "thinkstationpgx-a688",
+        "kernel": "7.0.0-1027-nvidia",
+        "logical_cpus": 20,
+        "mem_total_mib": 124544
+      },
+      "k6_exit_code": 0,
+      "k6_exit_codes": [
+        0,
+        0,
+        0
+      ],
+      "limits": {
+        "gateway_cpus": 1.0,
+        "gateway_cpuset": "0",
+        "gateway_mem_mib": 1024,
+        "replicas": 1
+      },
+      "load_target": null,
+      "load_unit": "req/s",
+      "measured_on": {
+        "cpu_model": "Cortex-X925 / Cortex-A725",
+        "hostname": "thinkstationpgx-a688",
+        "profile": "small"
+      },
+      "median": {
+        "achieved_rps": 516.9271428571428,
+        "dropped_iterations": 18647,
+        "error_rate": 0.1014180945322611,
+        "gw_cpu_avg_pct": 61.25078260869565,
+        "gw_mem_max_mib": 364.3,
+        "p50_ms": 5.517481500000001,
+        "p95_ms": 2851.316321599999,
+        "p99_ms": 4436.640185799999,
+        "rps_per_stack_cpu_pct": 4.252264500603272,
+        "stack_cpu_avg_pct": 121.48552173913043,
+        "stack_mem_max_mib": 752.1
+      },
+      "methodology_note": [
+        "The harness tree was dirty; the recorded commit does not describe the exact code that ran."
+      ],
+      "overhead_source": "not available (New API exposes no timing header)",
+      "params": {
+        "GENERATOR": "k6"
+      },
+      "per_repetition": [
+        {
+          "achieved_rps": 518.3828571428571,
+          "dropped_iterations": 17627,
+          "error_rate": 0.10066470452065214,
+          "gw_cpu_avg_pct": 61.34385281385281,
+          "gw_mem_max_mib": 402.6,
+          "p50_ms": 4.8738410000000005,
+          "p95_ms": 2821.1657766499998,
+          "p99_ms": 4311.061631029999,
+          "rps_per_stack_cpu_pct": 4.272163644964976,
+          "stack_cpu_avg_pct": 121.33965367965368,
+          "stack_mem_max_mib": 796.0999999999999
+        },
+        {
+          "achieved_rps": 516.5885714285714,
+          "dropped_iterations": 18883,
+          "error_rate": 0.1014180945322611,
+          "gw_cpu_avg_pct": 61.25078260869565,
+          "gw_mem_max_mib": 359.7,
+          "p50_ms": 5.517481500000001,
+          "p95_ms": 2906.07802945,
+          "p99_ms": 4496.08124197,
+          "rps_per_stack_cpu_pct": 4.252264500603272,
+          "stack_cpu_avg_pct": 121.48552173913043,
+          "stack_mem_max_mib": 751.9
+        },
+        {
+          "achieved_rps": 516.9271428571428,
+          "dropped_iterations": 18647,
+          "error_rate": 0.10183253235465622,
+          "gw_cpu_avg_pct": 61.10597402597403,
+          "gw_mem_max_mib": 364.3,
+          "p50_ms": 5.758417,
+          "p95_ms": 2851.316321599999,
+          "p99_ms": 4436.640185799999,
+          "rps_per_stack_cpu_pct": 4.249708168852078,
+          "stack_cpu_avg_pct": 121.6382683982684,
+          "stack_mem_max_mib": 752.1
+        }
+      ],
+      "profile": "small",
+      "profile_values": {
+        "FAKE_CPUS": "0.5",
+        "FAKE_CPUSET": "2",
+        "FAKE_MEM": "256m",
+        "GATEWAY_CPUS": "1",
+        "GATEWAY_CPUSET": "0",
+        "GATEWAY_DB_MAX_CONNECTIONS": "8",
+        "GATEWAY_MEM": "512m",
+        "K6_CPUS": "1",
+        "K6_CPUSET": "3",
+        "K6_MEM": "2g",
+        "MON_CPUSET": "2",
+        "PG_CPUS": "1",
+        "PG_CPUSET": "1",
+        "PG_MAX_CONNECTIONS": "100",
+        "PG_MEM": "1g",
+        "PG_SHARED_BUFFERS": "128MB"
+      },
+      "repetitions": 3,
+      "run": "20261207T221525Z_03-ramp-to-break_new-api_small_governance",
+      "scenario": "03-ramp-to-break.js",
+      "slo_passed": true,
+      "spread": {
+        "achieved_rps": {
+          "max": 518.3828571428571,
+          "min": 516.5885714285714,
+          "n": 3
+        },
+        "dropped_iterations": {
+          "max": 18883,
+          "min": 17627,
+          "n": 3
+        },
+        "error_rate": {
+          "max": 0.10183253235465622,
+          "min": 0.10066470452065214,
+          "n": 3
+        },
+        "gw_cpu_avg_pct": {
+          "max": 61.34385281385281,
+          "min": 61.10597402597403,
+          "n": 3
+        },
+        "gw_mem_max_mib": {
+          "max": 402.6,
+          "min": 359.7,
+          "n": 3
+        },
+        "p50_ms": {
+          "max": 5.758417,
+          "min": 4.8738410000000005,
+          "n": 3
+        },
+        "p95_ms": {
+          "max": 2906.07802945,
+          "min": 2821.1657766499998,
+          "n": 3
+        },
+        "p99_ms": {
+          "max": 4496.08124197,
+          "min": 4311.061631029999,
+          "n": 3
+        },
+        "rps_per_stack_cpu_pct": {
+          "max": 4.272163644964976,
+          "min": 4.249708168852078,
+          "n": 3
+        },
+        "stack_cpu_avg_pct": {
+          "max": 121.6382683982684,
+          "min": 121.33965367965368,
+          "n": 3
+        },
+        "stack_mem_max_mib": {
+          "max": 796.0999999999999,
+          "min": 751.9,
+          "n": 3
+        }
+      },
+      "started_utc": "2026-12-07T22:15:48Z",
+      "target": "new-api",
+      "target_provenance": {
+        "built_from_source": false,
+        "digest": "sha256:3015ce453f9a0cc1b4f332e145b5006a813f0b9a03e7c7573fde9a6ae528f015",
+        "image": "calciumion/new-api@sha256:3015ce453f9a0cc1b4f332e145b5006a813f0b9a03e7c7573fde9a6ae528f015",
+        "local_build": false,
+        "pinned": true,
+        "version": "new-api v1.0.0-rc.52 (calciumion/new-api@sha256:3015ce453f9a\u2026)"
+      },
+      "tier": "governance"
     }
   ],
   "scenario": "03-ramp-to-break.js"
