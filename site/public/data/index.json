@@ -1,18 +1,20 @@
 {
   "baselines": {
     "small": {
-      "p50_ms": 0.248431,
-      "p99_ms": 1.392365,
-      "run": "20261205T120513Z_00-baseline-fake_baseline_small"
+      "p50_ms": 0.262975,
+      "p99_ms": 1.473579,
+      "run": "20261208T104215Z_00-baseline-fake_baseline_small"
     }
   },
   "cells": [
     {
       "path": "01-chat-nonstream.js/small.json",
       "profile": "small",
-      "runs": 10,
+      "runs": 12,
       "scenario": "01-chat-nonstream.js",
       "targets": [
+        "agentgateway",
+        "agentgateway (governance)",
         "bifrost",
         "bifrost (governance)",
         "einfachllm",
@@ -28,9 +30,10 @@
     {
       "path": "02-chat-stream.js/small.json",
       "profile": "small",
-      "runs": 10,
+      "runs": 11,
       "scenario": "02-chat-stream.js",
       "targets": [
+        "agentgateway",
         "bifrost",
         "bifrost (governance)",
         "einfachllm",
@@ -41,6 +44,34 @@
         "litellm (relay)",
         "new-api",
         "portkey"
+      ]
+    },
+    {
+      "path": "03-ramp-to-break.js/capacity.json",
+      "profile": "capacity",
+      "runs": 8,
+      "scenario": "03-ramp-to-break.js",
+      "targets": [
+        "bifrost",
+        "bifrost (governance)",
+        "einfachllm",
+        "gomodel",
+        "gomodel (relay)",
+        "kong",
+        "litellm",
+        "new-api"
+      ]
+    },
+    {
+      "path": "03-ramp-to-break.js/small.json",
+      "profile": "small",
+      "runs": 4,
+      "scenario": "03-ramp-to-break.js",
+      "targets": [
+        "agentgateway",
+        "gomodel (relay)",
+        "kong",
+        "litellm (relay)"
       ]
     },
     {
@@ -74,6 +105,79 @@
         "litellm",
         "new-api",
         "portkey"
+      ]
+    },
+    {
+      "path": "10-responses-nonstream.js/small.json",
+      "profile": "small",
+      "runs": 6,
+      "scenario": "10-responses-nonstream.js",
+      "targets": [
+        "agentgateway (governance)",
+        "bifrost (governance)",
+        "einfachllm",
+        "gomodel",
+        "litellm",
+        "new-api"
+      ]
+    },
+    {
+      "path": "11-responses-stream.js/small.json",
+      "profile": "small",
+      "runs": 6,
+      "scenario": "11-responses-stream.js",
+      "targets": [
+        "agentgateway (governance)",
+        "bifrost (governance)",
+        "einfachllm",
+        "gomodel",
+        "litellm",
+        "new-api"
+      ]
+    },
+    {
+      "path": "14-budget-limits.js/small.json",
+      "profile": "small",
+      "runs": 1,
+      "scenario": "14-budget-limits.js",
+      "targets": [
+        "einfachllm"
+      ]
+    },
+    {
+      "path": "15-team-budget.js/small.json",
+      "profile": "small",
+      "runs": 1,
+      "scenario": "15-team-budget.js",
+      "targets": [
+        "einfachllm"
+      ]
+    },
+    {
+      "path": "15-team-budget.js/x5-2c-big.json",
+      "profile": "x5-2c-big",
+      "runs": 1,
+      "scenario": "15-team-budget.js",
+      "targets": [
+        "einfachllm"
+      ]
+    },
+    {
+      "path": "16-sink-capacity.js/small.json",
+      "profile": "small",
+      "runs": 1,
+      "scenario": "16-sink-capacity.js",
+      "targets": [
+        "einfachllm"
+      ]
+    },
+    {
+      "path": "16-sink-capacity.js/x5-2c-big.json",
+      "profile": "x5-2c-big",
+      "runs": 1,
+      "scenario": "16-sink-capacity.js",
+      "targets": [
+        "einfachllm"
       ]
     }
   ],
@@ -147,5 +251,1606 @@
     }
   ],
   "metrics_note": "Performance figures for the measured build of each target. A metric the build does not expose is recorded as 'not available', never as zero.",
-  "skipped": []
+  "skipped": [
+    {
+      "reason": "no repetitions",
+      "run": "results/capacity/bifrost/20261205T232619Z_03-ramp-to-break_bifrost_capacity_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/capacity/bifrost/20261205T235601Z_03-ramp-to-break_bifrost_capacity_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/capacity/einfachllm/20261205T235601Z_03-ramp-to-break_einfachllm_capacity_governance/r1"
+    },
+    {
+      "reason": "r1 measured a build from source or a local build, not a published image pinned by digest (METHODOLOGY.md rule 1)",
+      "run": "results/capacity/einfachllm/20261206T092255Z_03-ramp-to-break_einfachllm_capacity_governance"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/capacity/einfachllm/20261206T092255Z_03-ramp-to-break_einfachllm_capacity_governance/r1"
+    },
+    {
+      "reason": "r1 measured a build from source or a local build, not a published image pinned by digest (METHODOLOGY.md rule 1)",
+      "run": "results/capacity/einfachllm/20261206T192041Z_03-ramp-to-break_einfachllm_capacity_governance"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/capacity/einfachllm/20261206T192041Z_03-ramp-to-break_einfachllm_capacity_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/capacity/gomodel/20261205T232619Z_03-ramp-to-break_gomodel_capacity_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/capacity/gomodel/20261205T235601Z_03-ramp-to-break_gomodel_capacity_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/capacity/kong/20261205T232619Z_03-ramp-to-break_kong_capacity_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/capacity/litellm/20261205T235601Z_03-ramp-to-break_litellm_capacity_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/capacity/new-api/20261205T235601Z_03-ramp-to-break_new-api_capacity_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/capacity/portkey/20261205T232619Z_03-ramp-to-break_portkey_capacity_relay/r1"
+    },
+    {
+      "reason": "r1 measured a build from source or a local build, not a published image pinned by digest (METHODOLOGY.md rule 1)",
+      "run": "results/r5-high/einfachllm/20261206T193358Z_03-ramp-to-break_einfachllm_r5-high_governance_x5"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/r5-high/einfachllm/20261206T193358Z_03-ramp-to-break_einfachllm_r5-high_governance_x5/r1"
+    },
+    {
+      "reason": "r1 measured a build from source or a local build, not a published image pinned by digest (METHODOLOGY.md rule 1)",
+      "run": "results/r5-high/einfachllm/20261206T195317Z_05-soak_einfachllm_r5-high_governance_x5"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/r5-high/einfachllm/20261206T195317Z_05-soak_einfachllm_r5-high_governance_x5/r1"
+    },
+    {
+      "reason": "r1 measured a build from source or a local build, not a published image pinned by digest (METHODOLOGY.md rule 1)",
+      "run": "results/r5-high/einfachllm/20261206T200923Z_05-soak_einfachllm_r5-high_governance_x5"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/r5-high/einfachllm/20261206T200923Z_05-soak_einfachllm_r5-high_governance_x5/r1"
+    },
+    {
+      "reason": "r1 measured a build from source or a local build, not a published image pinned by digest (METHODOLOGY.md rule 1)",
+      "run": "results/r5-high/einfachllm/20261206T214441Z_05-soak_einfachllm_r5-high_governance_x5"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/r5-high/einfachllm/20261206T214441Z_05-soak_einfachllm_r5-high_governance_x5/r1"
+    },
+    {
+      "reason": "r1 measured a build from source or a local build, not a published image pinned by digest (METHODOLOGY.md rule 1)",
+      "run": "results/r5-high/einfachllm/20261206T214856Z_05-soak_einfachllm_r5-high_governance_x5"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/r5-high/einfachllm/20261206T214856Z_05-soak_einfachllm_r5-high_governance_x5/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/agentgateway/20261207T154233Z_01-chat-nonstream_agentgateway_small_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/agentgateway/20261207T154233Z_01-chat-nonstream_agentgateway_small_relay/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/agentgateway/20261207T154233Z_01-chat-nonstream_agentgateway_small_relay/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/agentgateway/20261207T154233Z_02-chat-stream_agentgateway_small_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/agentgateway/20261207T154233Z_02-chat-stream_agentgateway_small_relay/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/agentgateway/20261207T154233Z_02-chat-stream_agentgateway_small_relay/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/agentgateway/20261207T154233Z_03-ramp-to-break_agentgateway_small_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/agentgateway/20261207T154233Z_03-ramp-to-break_agentgateway_small_relay/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/agentgateway/20261207T154233Z_03-ramp-to-break_agentgateway_small_relay/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/agentgateway/20261207T154233Z_04-agentic-payloads_agentgateway_small_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/agentgateway/20261207T154233Z_04-agentic-payloads_agentgateway_small_relay/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/agentgateway/20261207T154233Z_04-agentic-payloads_agentgateway_small_relay/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/agentgateway/20261207T221525Z_01-chat-nonstream_agentgateway_small_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/agentgateway/20261207T221525Z_01-chat-nonstream_agentgateway_small_governance/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/agentgateway/20261207T221525Z_01-chat-nonstream_agentgateway_small_governance/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/agentgateway/20261207T221525Z_02-chat-stream_agentgateway_small_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/agentgateway/20261207T221525Z_02-chat-stream_agentgateway_small_governance/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/agentgateway/20261207T221525Z_02-chat-stream_agentgateway_small_governance/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/agentgateway/20261207T221525Z_03-ramp-to-break_agentgateway_small_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/agentgateway/20261207T221525Z_03-ramp-to-break_agentgateway_small_governance/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/agentgateway/20261207T221525Z_03-ramp-to-break_agentgateway_small_governance/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/agentgateway/20261207T221525Z_04-agentic-payloads_agentgateway_small_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/agentgateway/20261207T221525Z_04-agentic-payloads_agentgateway_small_governance/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/agentgateway/20261207T221525Z_04-agentic-payloads_agentgateway_small_governance/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/agentgateway/20261208T114840Z_10-responses-nonstream_agentgateway_small_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/agentgateway/20261208T114840Z_10-responses-nonstream_agentgateway_small_governance/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/agentgateway/20261208T114840Z_10-responses-nonstream_agentgateway_small_governance/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/agentgateway/20261208T114840Z_11-responses-stream_agentgateway_small_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/agentgateway/20261208T114840Z_11-responses-stream_agentgateway_small_governance/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/agentgateway/20261208T114840Z_11-responses-stream_agentgateway_small_governance/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/baseline/20261205T093149Z_00-baseline-fake_baseline_small/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/baseline/20261205T093149Z_00-baseline-fake_baseline_small/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/baseline/20261205T093149Z_00-baseline-fake_baseline_small/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/baseline/20261205T120513Z_00-baseline-fake_baseline_small/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/baseline/20261205T120513Z_00-baseline-fake_baseline_small/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/baseline/20261205T120513Z_00-baseline-fake_baseline_small/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/baseline/20261207T122315Z_00-baseline-fake_baseline_small/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/baseline/20261207T122315Z_00-baseline-fake_baseline_small/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/baseline/20261207T154233Z_00-baseline-fake_baseline_small/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/baseline/20261207T154233Z_00-baseline-fake_baseline_small/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/baseline/20261207T154233Z_00-baseline-fake_baseline_small/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/baseline/20261207T221525Z_00-baseline-fake_baseline_small/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/baseline/20261207T221525Z_00-baseline-fake_baseline_small/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/baseline/20261207T221525Z_00-baseline-fake_baseline_small/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/baseline/20261208T104215Z_00-baseline-fake_baseline_small/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/baseline/20261208T104215Z_00-baseline-fake_baseline_small/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/baseline/20261208T104215Z_00-baseline-fake_baseline_small/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/bifrost/20261205T093149Z_01-chat-nonstream_bifrost_small_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/bifrost/20261205T093149Z_01-chat-nonstream_bifrost_small_relay/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/bifrost/20261205T093149Z_01-chat-nonstream_bifrost_small_relay/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/bifrost/20261205T093149Z_02-chat-stream_bifrost_small_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/bifrost/20261205T093149Z_02-chat-stream_bifrost_small_relay/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/bifrost/20261205T093149Z_02-chat-stream_bifrost_small_relay/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/bifrost/20261205T093149Z_04-agentic-payloads_bifrost_small_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/bifrost/20261205T093149Z_04-agentic-payloads_bifrost_small_relay/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/bifrost/20261205T093149Z_04-agentic-payloads_bifrost_small_relay/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/bifrost/20261205T120513Z_01-chat-nonstream_bifrost_small_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/bifrost/20261205T120513Z_01-chat-nonstream_bifrost_small_governance/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/bifrost/20261205T120513Z_01-chat-nonstream_bifrost_small_governance/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/bifrost/20261205T120513Z_02-chat-stream_bifrost_small_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/bifrost/20261205T120513Z_02-chat-stream_bifrost_small_governance/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/bifrost/20261205T120513Z_02-chat-stream_bifrost_small_governance/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/bifrost/20261205T120513Z_04-agentic-payloads_bifrost_small_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/bifrost/20261205T120513Z_04-agentic-payloads_bifrost_small_governance/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/bifrost/20261205T120513Z_04-agentic-payloads_bifrost_small_governance/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/bifrost/20261207T122315Z_01-chat-nonstream_bifrost_small_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/bifrost/20261207T122315Z_01-chat-nonstream_bifrost_small_relay/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/bifrost/20261207T122315Z_02-chat-stream_bifrost_small_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/bifrost/20261207T122315Z_03-ramp-to-break_bifrost_small_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/bifrost/20261207T122315Z_03-ramp-to-break_bifrost_small_relay/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/bifrost/20261207T122315Z_04-agentic-payloads_bifrost_small_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/bifrost/20261207T122315Z_04-agentic-payloads_bifrost_small_relay/r2"
+    },
+    {
+      "reason": "superseded by newer run 20261207T154233Z_01-chat-nonstream_bifrost_small_relay",
+      "run": "20261205T093149Z_01-chat-nonstream_bifrost_small_relay"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/bifrost/20261207T154233Z_01-chat-nonstream_bifrost_small_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/bifrost/20261207T154233Z_01-chat-nonstream_bifrost_small_relay/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/bifrost/20261207T154233Z_01-chat-nonstream_bifrost_small_relay/r3"
+    },
+    {
+      "reason": "superseded by newer run 20261207T154233Z_02-chat-stream_bifrost_small_relay",
+      "run": "20261205T093149Z_02-chat-stream_bifrost_small_relay"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/bifrost/20261207T154233Z_02-chat-stream_bifrost_small_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/bifrost/20261207T154233Z_02-chat-stream_bifrost_small_relay/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/bifrost/20261207T154233Z_02-chat-stream_bifrost_small_relay/r3"
+    },
+    {
+      "reason": "r2 has no summary.json (interrupted repetition)",
+      "run": "results/small/bifrost/20261207T154233Z_03-ramp-to-break_bifrost_small_relay"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/bifrost/20261207T154233Z_03-ramp-to-break_bifrost_small_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/bifrost/20261207T154233Z_03-ramp-to-break_bifrost_small_relay/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/bifrost/20261207T154233Z_04-agentic-payloads_bifrost_small_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/bifrost/20261207T154233Z_04-agentic-payloads_bifrost_small_relay/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/bifrost/20261207T154233Z_04-agentic-payloads_bifrost_small_relay/r3"
+    },
+    {
+      "reason": "superseded by newer run 20261207T221525Z_01-chat-nonstream_bifrost_small_governance",
+      "run": "20261205T120513Z_01-chat-nonstream_bifrost_small_governance"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/bifrost/20261207T221525Z_01-chat-nonstream_bifrost_small_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/bifrost/20261207T221525Z_01-chat-nonstream_bifrost_small_governance/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/bifrost/20261207T221525Z_01-chat-nonstream_bifrost_small_governance/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/bifrost/20261207T221525Z_02-chat-stream_bifrost_small_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/bifrost/20261207T221525Z_02-chat-stream_bifrost_small_governance/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/bifrost/20261207T221525Z_02-chat-stream_bifrost_small_governance/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/bifrost/20261207T221525Z_04-agentic-payloads_bifrost_small_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/bifrost/20261207T221525Z_04-agentic-payloads_bifrost_small_governance/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/bifrost/20261207T221525Z_04-agentic-payloads_bifrost_small_governance/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/bifrost/20261208T114840Z_10-responses-nonstream_bifrost_small_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/bifrost/20261208T114840Z_10-responses-nonstream_bifrost_small_governance/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/bifrost/20261208T114840Z_10-responses-nonstream_bifrost_small_governance/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/bifrost/20261208T114840Z_11-responses-stream_bifrost_small_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/bifrost/20261208T114840Z_11-responses-stream_bifrost_small_governance/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/bifrost/20261208T114840Z_11-responses-stream_bifrost_small_governance/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/einfachllm/20261205T120513Z_01-chat-nonstream_einfachllm_small_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/einfachllm/20261205T120513Z_01-chat-nonstream_einfachllm_small_governance/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/einfachllm/20261205T120513Z_01-chat-nonstream_einfachllm_small_governance/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/einfachllm/20261205T120513Z_02-chat-stream_einfachllm_small_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/einfachllm/20261205T120513Z_02-chat-stream_einfachllm_small_governance/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/einfachllm/20261205T120513Z_02-chat-stream_einfachllm_small_governance/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/einfachllm/20261205T120513Z_04-agentic-payloads_einfachllm_small_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/einfachllm/20261205T120513Z_04-agentic-payloads_einfachllm_small_governance/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/einfachllm/20261205T120513Z_04-agentic-payloads_einfachllm_small_governance/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/einfachllm/20261205T203600Z_14-budget-limits_einfachllm_small_governance/r1"
+    },
+    {
+      "reason": "superseded by newer run 20261205T203850Z_14-budget-limits_einfachllm_small_governance",
+      "run": "20261205T203600Z_14-budget-limits_einfachllm_small_governance"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/einfachllm/20261205T203850Z_14-budget-limits_einfachllm_small_governance/r1"
+    },
+    {
+      "reason": "superseded by newer run 20261205T204124Z_14-budget-limits_einfachllm_small_governance",
+      "run": "20261205T203850Z_14-budget-limits_einfachllm_small_governance"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/einfachllm/20261205T204124Z_14-budget-limits_einfachllm_small_governance/r1"
+    },
+    {
+      "reason": "superseded by newer run 20261205T204355Z_14-budget-limits_einfachllm_small_governance",
+      "run": "20261205T204124Z_14-budget-limits_einfachllm_small_governance"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/einfachllm/20261205T204355Z_14-budget-limits_einfachllm_small_governance/r1"
+    },
+    {
+      "reason": "superseded by newer run 20261205T204714Z_14-budget-limits_einfachllm_small_governance",
+      "run": "20261205T204355Z_14-budget-limits_einfachllm_small_governance"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/einfachllm/20261205T204714Z_14-budget-limits_einfachllm_small_governance/r1"
+    },
+    {
+      "reason": "superseded by newer run 20261205T204920Z_14-budget-limits_einfachllm_small_governance_x3",
+      "run": "20261205T204714Z_14-budget-limits_einfachllm_small_governance"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/einfachllm/20261205T204920Z_14-budget-limits_einfachllm_small_governance_x3/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/einfachllm/20261205T212052Z_15-team-budget_einfachllm_small_governance/r1"
+    },
+    {
+      "reason": "superseded by newer run 20261205T212150Z_15-team-budget_einfachllm_small_governance",
+      "run": "20261205T212052Z_15-team-budget_einfachllm_small_governance"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/einfachllm/20261205T212150Z_15-team-budget_einfachllm_small_governance/r1"
+    },
+    {
+      "reason": "superseded by newer run 20261205T212317Z_15-team-budget_einfachllm_small_governance",
+      "run": "20261205T212150Z_15-team-budget_einfachllm_small_governance"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/einfachllm/20261205T212317Z_15-team-budget_einfachllm_small_governance/r1"
+    },
+    {
+      "reason": "superseded by newer run 20261205T212440Z_15-team-budget_einfachllm_small_governance",
+      "run": "20261205T212317Z_15-team-budget_einfachllm_small_governance"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/einfachllm/20261205T212440Z_15-team-budget_einfachllm_small_governance/r1"
+    },
+    {
+      "reason": "superseded by newer run 20261205T212604Z_15-team-budget_einfachllm_small_governance",
+      "run": "20261205T212440Z_15-team-budget_einfachllm_small_governance"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/einfachllm/20261205T212604Z_15-team-budget_einfachllm_small_governance/r1"
+    },
+    {
+      "reason": "superseded by newer run 20261205T212947Z_15-team-budget_einfachllm_small_governance",
+      "run": "20261205T212604Z_15-team-budget_einfachllm_small_governance"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/einfachllm/20261205T212947Z_15-team-budget_einfachllm_small_governance/r1"
+    },
+    {
+      "reason": "superseded by newer run 20261205T213054Z_15-team-budget_einfachllm_small_governance_x3",
+      "run": "20261205T212947Z_15-team-budget_einfachllm_small_governance"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/einfachllm/20261205T213054Z_15-team-budget_einfachllm_small_governance_x3/r1"
+    },
+    {
+      "reason": "superseded by newer run 20261205T221300Z_15-team-budget_einfachllm_small_governance",
+      "run": "20261205T213054Z_15-team-budget_einfachllm_small_governance_x3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/einfachllm/20261205T221300Z_15-team-budget_einfachllm_small_governance/r1"
+    },
+    {
+      "reason": "superseded by newer run 20261205T221629Z_15-team-budget_einfachllm_small_governance",
+      "run": "20261205T221300Z_15-team-budget_einfachllm_small_governance"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/einfachllm/20261205T221629Z_15-team-budget_einfachllm_small_governance/r1"
+    },
+    {
+      "reason": "superseded by newer run 20261205T222657Z_14-budget-limits_einfachllm_small_governance",
+      "run": "20261205T204920Z_14-budget-limits_einfachllm_small_governance_x3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/einfachllm/20261205T222657Z_14-budget-limits_einfachllm_small_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/einfachllm/20261205T223838Z_16-sink-capacity_einfachllm_small_governance/r1"
+    },
+    {
+      "reason": "superseded by newer run 20261208T104215Z_01-chat-nonstream_einfachllm_small_governance",
+      "run": "20261205T120513Z_01-chat-nonstream_einfachllm_small_governance"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/einfachllm/20261208T104215Z_01-chat-nonstream_einfachllm_small_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/einfachllm/20261208T104215Z_01-chat-nonstream_einfachllm_small_governance/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/einfachllm/20261208T104215Z_01-chat-nonstream_einfachllm_small_governance/r3"
+    },
+    {
+      "reason": "superseded by newer run 20261208T104215Z_02-chat-stream_einfachllm_small_governance",
+      "run": "20261205T120513Z_02-chat-stream_einfachllm_small_governance"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/einfachllm/20261208T104215Z_02-chat-stream_einfachllm_small_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/einfachllm/20261208T104215Z_02-chat-stream_einfachllm_small_governance/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/einfachllm/20261208T104215Z_02-chat-stream_einfachllm_small_governance/r3"
+    },
+    {
+      "reason": "superseded by newer run 20261208T104215Z_04-agentic-payloads_einfachllm_small_governance",
+      "run": "20261205T120513Z_04-agentic-payloads_einfachllm_small_governance"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/einfachllm/20261208T104215Z_04-agentic-payloads_einfachllm_small_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/einfachllm/20261208T104215Z_04-agentic-payloads_einfachllm_small_governance/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/einfachllm/20261208T104215Z_04-agentic-payloads_einfachllm_small_governance/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/einfachllm/20261208T114840Z_10-responses-nonstream_einfachllm_small_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/einfachllm/20261208T114840Z_10-responses-nonstream_einfachllm_small_governance/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/einfachllm/20261208T114840Z_10-responses-nonstream_einfachllm_small_governance/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/einfachllm/20261208T114840Z_11-responses-stream_einfachllm_small_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/einfachllm/20261208T114840Z_11-responses-stream_einfachllm_small_governance/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/einfachllm/20261208T114840Z_11-responses-stream_einfachllm_small_governance/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261205T093149Z_01-chat-nonstream_gomodel_small_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261205T093149Z_01-chat-nonstream_gomodel_small_relay/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261205T093149Z_01-chat-nonstream_gomodel_small_relay/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261205T093149Z_02-chat-stream_gomodel_small_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261205T093149Z_02-chat-stream_gomodel_small_relay/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261205T093149Z_02-chat-stream_gomodel_small_relay/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261205T093149Z_04-agentic-payloads_gomodel_small_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261205T093149Z_04-agentic-payloads_gomodel_small_relay/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261205T093149Z_04-agentic-payloads_gomodel_small_relay/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261205T120513Z_01-chat-nonstream_gomodel_small_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261205T120513Z_01-chat-nonstream_gomodel_small_governance/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261205T120513Z_01-chat-nonstream_gomodel_small_governance/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261205T120513Z_02-chat-stream_gomodel_small_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261205T120513Z_02-chat-stream_gomodel_small_governance/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261205T120513Z_02-chat-stream_gomodel_small_governance/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261205T120513Z_04-agentic-payloads_gomodel_small_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261205T120513Z_04-agentic-payloads_gomodel_small_governance/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261205T120513Z_04-agentic-payloads_gomodel_small_governance/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261205T145123Z_08-messages-nonstream_gomodel_small_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261205T145123Z_08-messages-nonstream_gomodel_small_governance/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261205T145123Z_08-messages-nonstream_gomodel_small_governance/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261207T122315Z_01-chat-nonstream_gomodel_small_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261207T122315Z_01-chat-nonstream_gomodel_small_relay/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261207T122315Z_02-chat-stream_gomodel_small_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261207T122315Z_02-chat-stream_gomodel_small_relay/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261207T122315Z_03-ramp-to-break_gomodel_small_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261207T122315Z_03-ramp-to-break_gomodel_small_relay/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261207T122315Z_04-agentic-payloads_gomodel_small_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261207T122315Z_04-agentic-payloads_gomodel_small_relay/r2"
+    },
+    {
+      "reason": "superseded by newer run 20261207T154233Z_01-chat-nonstream_gomodel_small_relay",
+      "run": "20261205T093149Z_01-chat-nonstream_gomodel_small_relay"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261207T154233Z_01-chat-nonstream_gomodel_small_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261207T154233Z_01-chat-nonstream_gomodel_small_relay/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261207T154233Z_01-chat-nonstream_gomodel_small_relay/r3"
+    },
+    {
+      "reason": "superseded by newer run 20261207T154233Z_02-chat-stream_gomodel_small_relay",
+      "run": "20261205T093149Z_02-chat-stream_gomodel_small_relay"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261207T154233Z_02-chat-stream_gomodel_small_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261207T154233Z_02-chat-stream_gomodel_small_relay/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261207T154233Z_02-chat-stream_gomodel_small_relay/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261207T154233Z_03-ramp-to-break_gomodel_small_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261207T154233Z_03-ramp-to-break_gomodel_small_relay/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261207T154233Z_03-ramp-to-break_gomodel_small_relay/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261207T154233Z_04-agentic-payloads_gomodel_small_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261207T154233Z_04-agentic-payloads_gomodel_small_relay/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261207T154233Z_04-agentic-payloads_gomodel_small_relay/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261207T221525Z_01-chat-nonstream_gomodel_small_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261207T221525Z_01-chat-nonstream_gomodel_small_governance/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261207T221525Z_01-chat-nonstream_gomodel_small_governance/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261207T221525Z_02-chat-stream_gomodel_small_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261207T221525Z_02-chat-stream_gomodel_small_governance/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261207T221525Z_02-chat-stream_gomodel_small_governance/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261207T221525Z_03-ramp-to-break_gomodel_small_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261207T221525Z_03-ramp-to-break_gomodel_small_governance/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261207T221525Z_03-ramp-to-break_gomodel_small_governance/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261207T221525Z_04-agentic-payloads_gomodel_small_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261207T221525Z_04-agentic-payloads_gomodel_small_governance/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261207T221525Z_04-agentic-payloads_gomodel_small_governance/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261208T114840Z_10-responses-nonstream_gomodel_small_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261208T114840Z_10-responses-nonstream_gomodel_small_governance/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261208T114840Z_10-responses-nonstream_gomodel_small_governance/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261208T114840Z_11-responses-stream_gomodel_small_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261208T114840Z_11-responses-stream_gomodel_small_governance/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/gomodel/20261208T114840Z_11-responses-stream_gomodel_small_governance/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/kong/20261205T093149Z_01-chat-nonstream_kong_small_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/kong/20261205T093149Z_01-chat-nonstream_kong_small_relay/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/kong/20261205T093149Z_01-chat-nonstream_kong_small_relay/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/kong/20261205T093149Z_02-chat-stream_kong_small_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/kong/20261205T093149Z_02-chat-stream_kong_small_relay/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/kong/20261205T093149Z_02-chat-stream_kong_small_relay/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/kong/20261205T093149Z_04-agentic-payloads_kong_small_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/kong/20261205T093149Z_04-agentic-payloads_kong_small_relay/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/kong/20261205T093149Z_04-agentic-payloads_kong_small_relay/r3"
+    },
+    {
+      "reason": "superseded by newer run 20261205T200522Z_04-agentic-payloads_kong_small_relay",
+      "run": "20261205T093149Z_04-agentic-payloads_kong_small_relay"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/kong/20261205T200522Z_04-agentic-payloads_kong_small_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/kong/20261205T200522Z_04-agentic-payloads_kong_small_relay/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/kong/20261205T200522Z_04-agentic-payloads_kong_small_relay/r3"
+    },
+    {
+      "reason": "superseded by newer run 20261207T154233Z_01-chat-nonstream_kong_small_relay",
+      "run": "20261205T093149Z_01-chat-nonstream_kong_small_relay"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/kong/20261207T154233Z_01-chat-nonstream_kong_small_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/kong/20261207T154233Z_01-chat-nonstream_kong_small_relay/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/kong/20261207T154233Z_01-chat-nonstream_kong_small_relay/r3"
+    },
+    {
+      "reason": "superseded by newer run 20261207T154233Z_02-chat-stream_kong_small_relay",
+      "run": "20261205T093149Z_02-chat-stream_kong_small_relay"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/kong/20261207T154233Z_02-chat-stream_kong_small_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/kong/20261207T154233Z_02-chat-stream_kong_small_relay/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/kong/20261207T154233Z_02-chat-stream_kong_small_relay/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/kong/20261207T154233Z_03-ramp-to-break_kong_small_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/kong/20261207T154233Z_03-ramp-to-break_kong_small_relay/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/kong/20261207T154233Z_03-ramp-to-break_kong_small_relay/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/kong/20261207T154233Z_04-agentic-payloads_kong_small_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/kong/20261207T154233Z_04-agentic-payloads_kong_small_relay/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/kong/20261207T154233Z_04-agentic-payloads_kong_small_relay/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/litellm/20261205T093149Z_01-chat-nonstream_litellm_small_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/litellm/20261205T093149Z_01-chat-nonstream_litellm_small_relay/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/litellm/20261205T093149Z_01-chat-nonstream_litellm_small_relay/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/litellm/20261205T093149Z_02-chat-stream_litellm_small_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/litellm/20261205T093149Z_02-chat-stream_litellm_small_relay/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/litellm/20261205T093149Z_02-chat-stream_litellm_small_relay/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/litellm/20261205T093149Z_04-agentic-payloads_litellm_small_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/litellm/20261205T093149Z_04-agentic-payloads_litellm_small_relay/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/litellm/20261205T093149Z_04-agentic-payloads_litellm_small_relay/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/litellm/20261205T120513Z_01-chat-nonstream_litellm_small_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/litellm/20261205T120513Z_01-chat-nonstream_litellm_small_governance/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/litellm/20261205T120513Z_01-chat-nonstream_litellm_small_governance/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/litellm/20261205T120513Z_02-chat-stream_litellm_small_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/litellm/20261205T120513Z_02-chat-stream_litellm_small_governance/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/litellm/20261205T120513Z_02-chat-stream_litellm_small_governance/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/litellm/20261205T120513Z_04-agentic-payloads_litellm_small_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/litellm/20261205T120513Z_04-agentic-payloads_litellm_small_governance/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/litellm/20261205T120513Z_04-agentic-payloads_litellm_small_governance/r3"
+    },
+    {
+      "reason": "superseded by newer run 20261207T154233Z_01-chat-nonstream_litellm_small_relay",
+      "run": "20261205T093149Z_01-chat-nonstream_litellm_small_relay"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/litellm/20261207T154233Z_01-chat-nonstream_litellm_small_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/litellm/20261207T154233Z_01-chat-nonstream_litellm_small_relay/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/litellm/20261207T154233Z_01-chat-nonstream_litellm_small_relay/r3"
+    },
+    {
+      "reason": "superseded by newer run 20261207T154233Z_02-chat-stream_litellm_small_relay",
+      "run": "20261205T093149Z_02-chat-stream_litellm_small_relay"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/litellm/20261207T154233Z_02-chat-stream_litellm_small_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/litellm/20261207T154233Z_02-chat-stream_litellm_small_relay/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/litellm/20261207T154233Z_02-chat-stream_litellm_small_relay/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/litellm/20261207T154233Z_03-ramp-to-break_litellm_small_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/litellm/20261207T154233Z_03-ramp-to-break_litellm_small_relay/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/litellm/20261207T154233Z_03-ramp-to-break_litellm_small_relay/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/litellm/20261207T154233Z_04-agentic-payloads_litellm_small_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/litellm/20261207T154233Z_04-agentic-payloads_litellm_small_relay/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/litellm/20261207T154233Z_04-agentic-payloads_litellm_small_relay/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/litellm/20261207T221525Z_01-chat-nonstream_litellm_small_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/litellm/20261207T221525Z_01-chat-nonstream_litellm_small_governance/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/litellm/20261207T221525Z_01-chat-nonstream_litellm_small_governance/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/litellm/20261207T221525Z_02-chat-stream_litellm_small_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/litellm/20261207T221525Z_02-chat-stream_litellm_small_governance/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/litellm/20261207T221525Z_02-chat-stream_litellm_small_governance/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/litellm/20261207T221525Z_03-ramp-to-break_litellm_small_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/litellm/20261207T221525Z_03-ramp-to-break_litellm_small_governance/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/litellm/20261207T221525Z_03-ramp-to-break_litellm_small_governance/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/litellm/20261207T221525Z_04-agentic-payloads_litellm_small_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/litellm/20261207T221525Z_04-agentic-payloads_litellm_small_governance/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/litellm/20261207T221525Z_04-agentic-payloads_litellm_small_governance/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/litellm/20261208T114840Z_10-responses-nonstream_litellm_small_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/litellm/20261208T114840Z_10-responses-nonstream_litellm_small_governance/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/litellm/20261208T114840Z_10-responses-nonstream_litellm_small_governance/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/litellm/20261208T114840Z_11-responses-stream_litellm_small_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/litellm/20261208T114840Z_11-responses-stream_litellm_small_governance/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/litellm/20261208T114840Z_11-responses-stream_litellm_small_governance/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/new-api/20261205T120513Z_01-chat-nonstream_new-api_small_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/new-api/20261205T120513Z_01-chat-nonstream_new-api_small_governance/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/new-api/20261205T120513Z_01-chat-nonstream_new-api_small_governance/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/new-api/20261205T120513Z_02-chat-stream_new-api_small_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/new-api/20261205T120513Z_02-chat-stream_new-api_small_governance/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/new-api/20261205T120513Z_02-chat-stream_new-api_small_governance/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/new-api/20261205T120513Z_04-agentic-payloads_new-api_small_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/new-api/20261205T120513Z_04-agentic-payloads_new-api_small_governance/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/new-api/20261205T120513Z_04-agentic-payloads_new-api_small_governance/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/new-api/20261207T221525Z_01-chat-nonstream_new-api_small_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/new-api/20261207T221525Z_01-chat-nonstream_new-api_small_governance/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/new-api/20261207T221525Z_01-chat-nonstream_new-api_small_governance/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/new-api/20261207T221525Z_02-chat-stream_new-api_small_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/new-api/20261207T221525Z_02-chat-stream_new-api_small_governance/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/new-api/20261207T221525Z_02-chat-stream_new-api_small_governance/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/new-api/20261207T221525Z_03-ramp-to-break_new-api_small_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/new-api/20261207T221525Z_03-ramp-to-break_new-api_small_governance/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/new-api/20261207T221525Z_03-ramp-to-break_new-api_small_governance/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/new-api/20261207T221525Z_04-agentic-payloads_new-api_small_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/new-api/20261207T221525Z_04-agentic-payloads_new-api_small_governance/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/new-api/20261207T221525Z_04-agentic-payloads_new-api_small_governance/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/new-api/20261208T114840Z_10-responses-nonstream_new-api_small_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/new-api/20261208T114840Z_10-responses-nonstream_new-api_small_governance/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/new-api/20261208T114840Z_10-responses-nonstream_new-api_small_governance/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/new-api/20261208T114840Z_11-responses-stream_new-api_small_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/new-api/20261208T114840Z_11-responses-stream_new-api_small_governance/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/new-api/20261208T114840Z_11-responses-stream_new-api_small_governance/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/portkey/20261205T092736Z_01-chat-nonstream_portkey_small_relay/r1"
+    },
+    {
+      "reason": "superseded by newer run 20261205T093149Z_01-chat-nonstream_portkey_small_relay",
+      "run": "20261205T092736Z_01-chat-nonstream_portkey_small_relay"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/portkey/20261205T093149Z_01-chat-nonstream_portkey_small_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/portkey/20261205T093149Z_01-chat-nonstream_portkey_small_relay/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/portkey/20261205T093149Z_01-chat-nonstream_portkey_small_relay/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/portkey/20261205T093149Z_02-chat-stream_portkey_small_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/portkey/20261205T093149Z_02-chat-stream_portkey_small_relay/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/portkey/20261205T093149Z_02-chat-stream_portkey_small_relay/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/portkey/20261205T093149Z_04-agentic-payloads_portkey_small_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/portkey/20261205T093149Z_04-agentic-payloads_portkey_small_relay/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/portkey/20261205T093149Z_04-agentic-payloads_portkey_small_relay/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/portkey/20261207T122315Z_01-chat-nonstream_portkey_small_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/portkey/20261207T122315Z_01-chat-nonstream_portkey_small_relay/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/portkey/20261207T122315Z_02-chat-stream_portkey_small_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/portkey/20261207T122315Z_02-chat-stream_portkey_small_relay/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/portkey/20261207T122315Z_03-ramp-to-break_portkey_small_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/portkey/20261207T122315Z_04-agentic-payloads_portkey_small_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/portkey/20261207T122315Z_04-agentic-payloads_portkey_small_relay/r2"
+    },
+    {
+      "reason": "superseded by newer run 20261207T154233Z_01-chat-nonstream_portkey_small_relay",
+      "run": "20261205T093149Z_01-chat-nonstream_portkey_small_relay"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/portkey/20261207T154233Z_01-chat-nonstream_portkey_small_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/portkey/20261207T154233Z_01-chat-nonstream_portkey_small_relay/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/portkey/20261207T154233Z_01-chat-nonstream_portkey_small_relay/r3"
+    },
+    {
+      "reason": "superseded by newer run 20261207T154233Z_02-chat-stream_portkey_small_relay",
+      "run": "20261205T093149Z_02-chat-stream_portkey_small_relay"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/portkey/20261207T154233Z_02-chat-stream_portkey_small_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/portkey/20261207T154233Z_02-chat-stream_portkey_small_relay/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/portkey/20261207T154233Z_02-chat-stream_portkey_small_relay/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/portkey/20261207T154233Z_04-agentic-payloads_portkey_small_relay/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/portkey/20261207T154233Z_04-agentic-payloads_portkey_small_relay/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small/portkey/20261207T154233Z_04-agentic-payloads_portkey_small_relay/r3"
+    },
+    {
+      "reason": "r1 measured a build from source or a local build, not a published image pinned by digest (METHODOLOGY.md rule 1)",
+      "run": "results/small-ramp/bifrost/20261208T193704Z_03-ramp-to-break_bifrost_small-ramp_governance"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small-ramp/bifrost/20261208T193704Z_03-ramp-to-break_bifrost_small-ramp_governance/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small-ramp/bifrost/20261208T193704Z_03-ramp-to-break_bifrost_small-ramp_governance/r2"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/small-ramp/bifrost/20261208T193704Z_03-ramp-to-break_bifrost_small-ramp_governance/r3"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/x5-2c-big/einfachllm/20261205T214559Z_15-team-budget_einfachllm_x5-2c-big_governance_x5/r1"
+    },
+    {
+      "reason": "superseded by newer run 20261205T221733Z_15-team-budget_einfachllm_x5-2c-big_governance_x5",
+      "run": "20261205T214559Z_15-team-budget_einfachllm_x5-2c-big_governance_x5"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/x5-2c-big/einfachllm/20261205T221733Z_15-team-budget_einfachllm_x5-2c-big_governance_x5/r1"
+    },
+    {
+      "reason": "superseded by newer run 20261205T222109Z_15-team-budget_einfachllm_x5-2c-big_governance_x5",
+      "run": "20261205T221733Z_15-team-budget_einfachllm_x5-2c-big_governance_x5"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/x5-2c-big/einfachllm/20261205T222109Z_15-team-budget_einfachllm_x5-2c-big_governance_x5/r1"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/x5-2c-big/einfachllm/20261205T224007Z_16-sink-capacity_einfachllm_x5-2c-big_governance_x5/r1"
+    },
+    {
+      "reason": "superseded by newer run 20261205T224239Z_16-sink-capacity_einfachllm_x5-2c-big_governance_x5",
+      "run": "20261205T224007Z_16-sink-capacity_einfachllm_x5-2c-big_governance_x5"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/x5-2c-big/einfachllm/20261205T224239Z_16-sink-capacity_einfachllm_x5-2c-big_governance_x5/r1"
+    },
+    {
+      "reason": "r1 measured a build from source or a local build, not a published image pinned by digest (METHODOLOGY.md rule 1)",
+      "run": "results/x5-2c-big/einfachllm/20261206T090608Z_15-team-budget_einfachllm_x5-2c-big_governance_x5"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/x5-2c-big/einfachllm/20261206T090608Z_15-team-budget_einfachllm_x5-2c-big_governance_x5/r1"
+    },
+    {
+      "reason": "r1 measured a build from source or a local build, not a published image pinned by digest (METHODOLOGY.md rule 1)",
+      "run": "results/x5-2c-big/einfachllm/20261206T091209Z_15-team-budget_einfachllm_x5-2c-big_governance_x5"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/x5-2c-big/einfachllm/20261206T091209Z_15-team-budget_einfachllm_x5-2c-big_governance_x5/r1"
+    },
+    {
+      "reason": "r1 measured a build from source or a local build, not a published image pinned by digest (METHODOLOGY.md rule 1)",
+      "run": "results/x5-2c-big/einfachllm/20261206T091654Z_15-team-budget_einfachllm_x5-2c-big_governance_x5"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/x5-2c-big/einfachllm/20261206T091654Z_15-team-budget_einfachllm_x5-2c-big_governance_x5/r1"
+    },
+    {
+      "reason": "r1 measured a build from source or a local build, not a published image pinned by digest (METHODOLOGY.md rule 1)",
+      "run": "results/x5-2c-big/einfachllm/20261206T191851Z_15-team-budget_einfachllm_x5-2c-big_governance_x5"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/x5-2c-big/einfachllm/20261206T191851Z_15-team-budget_einfachllm_x5-2c-big_governance_x5/r1"
+    },
+    {
+      "reason": "r1 measured a build from source or a local build, not a published image pinned by digest (METHODOLOGY.md rule 1)",
+      "run": "results/x5-2c-big/einfachllm/20261206T214303Z_15-team-budget_einfachllm_x5-2c-big_governance_x5"
+    },
+    {
+      "reason": "no repetitions",
+      "run": "results/x5-2c-big/einfachllm/20261206T214303Z_15-team-budget_einfachllm_x5-2c-big_governance_x5/r1"
+    },
+    {
+      "reason": "superseded by newer run 20261205T145123Z_08-messages-nonstream_gomodel_small_governance",
+      "run": "20261205T145123Z_08-messages-nonstream_gomodel_small_governance"
+    }
+  ]
 }

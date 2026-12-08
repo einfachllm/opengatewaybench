@@ -1,0 +1,16 @@
+ Container einfachllm-loadtest-gateway-1 Running 
+ Container einfachllm-loadtest-postgres-1 Running 
+ Container einfachllm-loadtest-fake-llm-1 Running 
+ Container einfachllm-loadtest-k6-run-9e2758ca4251 Creating 
+ Container einfachllm-loadtest-k6-run-9e2758ca4251 Created 
+
+==== k6 summary (all phases; see report.md for the measured phase) ====
+http_reqs: rate=200.01 count=30002
+http_req_duration: p(95)=8.49 p(99)=22.29 p(99.9)=54.34 med=2.32 p(90)=5.39 count=30002 avg=3.41 min=1.94 max=72.41
+http_req_failed: passes=0 fails=30002 rate=0
+gateway_overhead_ms: avg=0 p(95)=0 p(99)=0 p(99.9)=0 min=0 med=0 max=0 p(90)=0 count=0
+stream_ttft_ms: max=67.18 p(90)=4.44 p(95)=7.08 p(99.9)=50.72 count=30002 avg=2.74 min=1.24 med=1.75 p(99)=20.5
+stream_tpot_ms: med=0.03 max=0.63 p(90)=0.04 p(95)=0.06 avg=0.03 min=0 p(99)=0.14 p(99.9)=0.23 count=30002
+vus_max: value=100 min=100 max=100
+check "status is 2xx": 30002 passed, 0 failed
+check "complete response": 30002 passed, 0 failed
