@@ -86,9 +86,6 @@ Each run directory is exactly the layout the harness produces:
 - `20261208T114840Z_11-responses-stream_gomodel_small_governance` — gomodel, small profile, 3 repetitions, 2026-12-08
 - `20261208T114840Z_11-responses-stream_litellm_small_governance` — litellm, small profile, 3 repetitions, 2026-12-08
 - `20261208T114840Z_11-responses-stream_new-api_small_governance` — new-api, small profile, 3 repetitions, 2026-12-08
-- `20261205T222657Z_14-budget-limits_einfachllm_small_governance` — einfachllm, small profile, 1 repetitions, 2026-12-05
-- `20261205T221629Z_15-team-budget_einfachllm_small_governance` — einfachllm, small profile, 1 repetitions, 2026-12-05
-- `20261205T223838Z_16-sink-capacity_einfachllm_small_governance` — einfachllm, small profile, 1 repetitions, 2026-12-05
 - `20261205T145123Z_08-messages-nonstream_gomodel_small_governance` — gomodel, small profile, 3 repetitions, 2026-12-05
 - `20261203T092942Z_08-messages-nonstream_einfachllm_small` — einfachllm, small profile, 3 repetitions, 2026-12-03
 - `20261203T093924Z_08-messages-nonstream_litellm_small` — litellm, small profile, 3 repetitions, 2026-12-03
@@ -96,6 +93,4 @@ Each run directory is exactly the layout the harness produces:
 - `20261203T100306Z_08-messages-nonstream_kong_small` — kong, small profile, 3 repetitions, 2026-12-03
 - `20261203T101200Z_08-messages-nonstream_new-api_small` — new-api, small profile, 3 repetitions, 2026-12-03
 - `20261203T102036Z_08-messages-nonstream_portkey_small` — portkey, small profile, 3 repetitions, 2026-12-03
-- `20261205T222109Z_15-team-budget_einfachllm_x5-2c-big_governance_x5` — einfachllm, x5-2c-big profile, 1 repetitions, 2026-12-05
-- `20261205T224239Z_16-sink-capacity_einfachllm_x5-2c-big_governance_x5` — einfachllm, x5-2c-big profile, 1 repetitions, 2026-12-05
 - `20261208T104215Z_00-baseline-fake_baseline_small` — baseline, small profile, 3 repetitions, 2026-12-08

@@ -34,9 +34,9 @@ Extended (`scenarios/extended/05..16`):
 | `11-responses-stream` | done (governance) | 3 reps, same six targets; litellm Python-only, as `10`. Not yet run in relay |
 | `12-failover-chaos` | never | |
 | `13-chat-stream-concurrency` | never | load unit is streams, not req/s |
-| `14-budget-limits` | partial | einfachllm only; 7 single-rep runs, needs 3 reps |
-| `15-team-budget` | partial | einfachllm only; 9 small + 3 x5 single-rep runs |
-| `16-sink-capacity` | partial | einfachllm only; 1 small + 2 x5 single-rep runs |
+| `14-budget-limits` | not published | einfachllm only — a single-column comparison is not a comparison, so it is in `SINGLE_TARGET_SCENARIOS` and stays off the site. Runs stay under `results/` |
+| `15-team-budget` | not published | einfachllm only, as `14`. Useful internally for the sink/budget story, not for a gateway comparison |
+| `16-sink-capacity` | not published | einfachllm only, as `14`/`15` |
 
 ## Targets
 

@@ -32,6 +32,9 @@ earlier runs, the entry says so.
 
 ### Added
 
+- The single-gateway scenarios (`14` budget, `15` team budget, `16` sink
+  capacity) are no longer published: one column is not a comparison. They stay
+  measured under `results/`.
 - `publish` now refuses to drop an already-published cell that is missing from
   the invocation, instead of deleting it silently. `OGB_PUBLISH_ALLOW_PRUNE=1`
   opts in to the removal.
