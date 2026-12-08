@@ -18,6 +18,7 @@ import {
   availableTiers,
   defaultTier,
   filterByTier,
+  metricsForRuns,
 } from './.vitepress/theme/lib'
 
 const selected = ref(0)
@@ -30,7 +31,8 @@ const effectiveTier = computed(() => {
   return tiers.includes(preferredTier.value) ? preferredTier.value : defaultTier(runs)
 })
 const filteredRuns = computed(() => filterByTier(data.value?.runs || [], effectiveTier.value))
-const tableMetrics = computed(() => metrics.filter((m) => m.key !== 'dropped_iterations'))
+const baseMetrics = metrics.filter((m) => m.key !== 'dropped_iterations')
+const tableMetrics = computed(() => metricsForRuns(baseMetrics, filteredRuns.value))
 
 function jumpToCell(index, tier) {
   selected.value = index

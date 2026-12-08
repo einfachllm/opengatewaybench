@@ -3,12 +3,25 @@
 // Bars are on a true linear scale from zero. A saturated gateway would squash
 // every other bar to nothing, so it is drawn off-scale (full width, hatched)
 // with its real value printed, and the scale is set by the others.
-import { computed, ref } from 'vue'
-import { type Run, type MetricDef, fmtMetric, targetColor, targetName, offeredRate, isSaturated } from '../lib'
+import { computed, ref, watch } from 'vue'
+import { type Run, type MetricDef, fmtMetric, targetColor, targetName, offeredRate, isSaturated, metricValue } from '../lib'
 
 const props = defineProps<{ runs: Run[]; metrics: MetricDef[] }>()
 
-const key = ref(props.metrics.find((m) => m.key === 'p99_ms')?.key || props.metrics[0]?.key)
+const defaultKey = (ms: MetricDef[]) =>
+  ms.find((m) => m.key === 'best_step_target')?.key ||
+  ms.find((m) => m.key === 'p99_ms')?.key ||
+  ms[0]?.key
+
+const key = ref(defaultKey(props.metrics))
+
+watch(
+  () => props.metrics.some((m) => m.key === 'best_step_target'),
+  () => {
+    key.value = defaultKey(props.metrics)
+  },
+)
+
 const metric = computed(() => props.metrics.find((m) => m.key === key.value) || props.metrics[0])
 const rate = computed(() => offeredRate(props.runs))
 
@@ -16,11 +29,14 @@ const rows = computed(() => {
   const m = metric.value
   if (!m) return []
   const items = props.runs
-    .map((r) => ({ run: r, value: typeof r.median?.[m.key] === 'number' ? (r.median[m.key] as number) : null }))
+    .map((r) => ({ run: r, value: metricValue(r, m.key) }))
     .sort((a, b) => {
+      if (a.value === null && b.value === null) return 0
       if (a.value === null) return 1
       if (b.value === null) return -1
-      return m.better === 'higher' ? b.value - a.value : a.value - b.value
+      const diff = m.better === 'higher' ? b.value - a.value : a.value - b.value
+      if (diff !== 0) return diff
+      return (metricValue(a.run, 'p99_ms') ?? Infinity) - (metricValue(b.run, 'p99_ms') ?? Infinity)
     })
   const onScale = items.filter((i) => i.value !== null && !isSaturated(i.run, rate.value)).map((i) => i.value as number)
   const max = Math.max(...onScale, 0)

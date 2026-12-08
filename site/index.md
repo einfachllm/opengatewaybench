@@ -6,7 +6,7 @@ title: Open Gateway Bench
 <script setup>
 import { ref, computed } from 'vue'
 import { cells, metrics, datasetFor } from './.vitepress/theme/data'
-import { cellLabel, availableTiers, defaultTier, filterByTier } from './.vitepress/theme/lib'
+import { cellLabel, availableTiers, defaultTier, filterByTier, metricsForRuns } from './.vitepress/theme/lib'
 
 const selected = ref(0)
 const cell = computed(() => cells[selected.value] || null)
@@ -21,7 +21,9 @@ const filteredRuns = computed(() => filterByTier(data.value?.runs || [], effecti
 
 // The home page shows the headline columns only; the full table is on /results.
 const HEADLINE = ['achieved_rps', 'p50_ms', 'p99_ms', 'error_rate', 'stack_cpu_avg_pct', 'stack_mem_max_mib']
-const headline = metrics.filter((m) => HEADLINE.includes(m.key))
+const baseHeadline = metrics.filter((m) => HEADLINE.includes(m.key))
+const headline = computed(() => metricsForRuns(baseHeadline, filteredRuns.value))
+const takeawayMetrics = computed(() => metricsForRuns(metrics, filteredRuns.value))
 </script>
 
 <div class="ogb-home">
@@ -51,7 +53,7 @@ const headline = metrics.filter((m) => HEADLINE.includes(m.key))
   </div>
   <TierSwitch :runs="data.runs" :model-value="effectiveTier" @update:model-value="preferredTier = $event" />
   <StatStrip :runs="filteredRuns" />
-  <Takeaways :runs="filteredRuns" :metrics="metrics" />
+  <Takeaways :runs="filteredRuns" :metrics="takeawayMetrics" />
   <Leaderboard :runs="filteredRuns" :metrics="headline" />
   <p class="ogb-more"><a href="./results">All metrics, chart and run details →</a></p>
 </section>
