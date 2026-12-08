@@ -9,34 +9,45 @@ import {
   targetColor,
   targetName,
   builtFromSource,
+  metricValue,
+  hasRampMetric,
 } from '../lib'
 
 const props = defineProps<{ runs: Run[]; metrics: MetricDef[] }>()
 
-const TILES = [
+const BASE_TILES = [
   { key: 'p99_ms', fallbackKey: 'p99_ms', title: 'Lowest latency' },
   { key: 'stack_cpu_avg_pct', fallbackKey: 'gw_cpu_avg_pct', title: 'Lowest stack CPU' },
   { key: 'stack_mem_max_mib', fallbackKey: 'gw_mem_max_mib', title: 'Lowest stack memory' },
 ]
 
-const tiles = computed(() =>
-  TILES.flatMap((t) => {
+const tiles = computed(() => {
+  const defs = hasRampMetric(props.runs)
+    ? [{ key: 'best_step_target', fallbackKey: 'best_step_target', title: 'Max sustainable rate' }, ...BASE_TILES]
+    : BASE_TILES
+  return defs.flatMap((t) => {
     const m =
-      props.metrics.find((x) => x.key === t.key && props.runs.some((r) => typeof r.median?.[x.key] === 'number')) ||
+      props.metrics.find((x) => x.key === t.key && props.runs.some((r) => metricValue(r, x.key) !== null)) ||
       props.metrics.find((x) => x.key === t.fallbackKey)
     if (!m) return []
     let best: Run | null = null
     for (const r of props.runs) {
       if (builtFromSource(r)) continue
-      const v = r.median?.[m.key]
-      if (typeof v !== 'number') continue
-      const bv = best?.median?.[m.key] as number | undefined
-      if (bv === undefined || (m.better === 'lower' ? v < bv : v > bv)) best = r
+      const v = metricValue(r, m.key)
+      if (v === null) continue
+      const bv = best ? metricValue(best, m.key) : null
+      const better =
+        bv === null ||
+        (m.better === 'lower' ? v < bv : v > bv) ||
+        (v === bv && (metricValue(r, 'p99_ms') ?? Infinity) < (best ? (metricValue(best, 'p99_ms') ?? Infinity) : Infinity))
+      if (better) best = r
     }
     if (!best) return []
-    return [{ ...t, metric: m, run: best, value: best.median[m.key] as number }]
-  }),
-)
+    const val = metricValue(best, m.key)
+    if (val === null) return []
+    return [{ ...t, metric: m, run: best, value: val }]
+  })
+})
 </script>
 
 <template>
@@ -54,7 +65,7 @@ const tiles = computed(() =>
         >{{ t.run.tier === 'governance' ? 'G' : 'R' }}</span>
         <span v-if="builtFromSource(t.run)" class="ogb-pill is-warn" title="Measured from a source build, not a pinned image">source build</span>
       </div>
-      <div class="ogb-tk-value ogb-mono">{{ fmtMetric(t.value, t.metric.unit) }}</div>
+      <div class="ogb-tk-value ogb-mono">{{ fmtMetric(t.value, t.metric.unit) }}<template v-if="t.metric.unit === 'req/s'"> req/s</template></div>
     </div>
   </div>
 </template>

@@ -189,6 +189,7 @@ export function targetColor(target: string): string {
 
 export function fmtNum(v: number | null | undefined, digits = 2): string {
   if (v === null || v === undefined || Number.isNaN(v)) return '–'
+  if (digits === 0) return Math.round(v).toLocaleString('en-US')
   if (v !== 0 && Math.abs(v) < 0.01) return v.toExponential(1)
   if (Math.abs(v) >= 1000) return v.toLocaleString('en-US', { maximumFractionDigits: 0 })
   return v.toFixed(digits).replace(/\.?0+$/, '') || '0'
@@ -226,13 +227,39 @@ export function relativeTo(value: number | null, best: number | null): string {
   return `${fmtNum(r, 1)}×`
 }
 
+export const BEST_STEP_METRIC: MetricDef = {
+  key: 'best_step_target',
+  label: 'Max sustainable',
+  unit: 'req/s',
+  better: 'higher',
+  hint: 'highest step within SLO',
+}
+
+/** Read a metric from run.median, falling back to run.extended (e.g. best_step_target). */
+export function metricValue(run: Run, key: string): number | null {
+  const v = run.median?.[key] ?? run.extended?.[key]
+  return typeof v === 'number' && !Number.isNaN(v) ? v : null
+}
+
+/** True when any run in the set records a stepped-ramp sustainable ceiling. */
+export function hasRampMetric(runs: Run[]): boolean {
+  return runs.some((r) => typeof r.extended?.best_step_target === 'number')
+}
+
+/** Prepend Max sustainable rate on stepped ramp scenarios so it leads the table and chart. */
+export function metricsForRuns(baseMetrics: MetricDef[], runs: Run[]): MetricDef[] {
+  if (!hasRampMetric(runs)) return baseMetrics
+  if (baseMetrics.some((m) => m.key === BEST_STEP_METRIC.key)) return baseMetrics
+  return [BEST_STEP_METRIC, ...baseMetrics]
+}
+
 export function bestBy(runs: Run[], metric: MetricDef): number | null {
   // A source build is not a published artifact (METHODOLOGY.md rule 1), so it
   // must never set the "best" value for a column.
   const vals = runs
     .filter((r) => !builtFromSource(r))
-    .map((r) => r.median?.[metric.key])
-    .filter((v): v is number => typeof v === 'number' && !Number.isNaN(v))
+    .map((r) => metricValue(r, metric.key))
+    .filter((v): v is number => v !== null)
   if (!vals.length) return null
   return metric.better === 'higher' ? Math.max(...vals) : Math.min(...vals)
 }
@@ -248,6 +275,14 @@ export function loadUnit(runs: Run[]): string {
   return runs.find((x) => x.load_unit)?.load_unit || 'req/s'
 }
 
+/** True when the run set is a stepped ramp rather than a fixed-rate scenario. */
+export function isRampScenario(runs: Run[]): boolean {
+  return (
+    hasRampMetric(runs) ||
+    runs.some((x) => x.load_target == null && !!(x.params?.START_RATE || x.params?.STEPS))
+  )
+}
+
 /** The load the generator offered: req/s, or a stream count for VUs. */
 export function offeredRate(runs: Run[]): number {
   const run = runs.find((x) => typeof x.load_target === 'number') || runs.find((x) => x.params?.RATE)
@@ -256,8 +291,16 @@ export function offeredRate(runs: Run[]): number {
   return loadUnit(runs) === 'VUs' ? 0 : DEFAULT_RATE
 }
 
-/** Human-readable offered load, e.g. `200 req/s` or `100 streams`. */
+/** Human-readable offered load, e.g. `200 req/s`, `100 streams`, or `ramp 500 → 7,500 req/s`. */
 export function offeredLoadLabel(runs: Run[]): string {
+  if (isRampScenario(runs)) {
+    const run = runs.find((x) => x.params?.START_RATE || x.params?.STEPS) || runs[0]
+    const start = Number(run?.params?.START_RATE) || 100
+    const step = Number(run?.params?.STEP_RATE) || 100
+    const steps = Number(run?.params?.STEPS) || 10
+    const peak = start + Math.max(0, steps - 1) * step
+    return `ramp ${fmtNum(start, 0)} → ${fmtNum(peak, 0)} req/s`
+  }
   const n = offeredRate(runs)
   return loadUnit(runs) === 'VUs' ? `${n} streams` : `${n} req/s`
 }
@@ -266,10 +309,14 @@ export function offeredLoadLabel(runs: Run[]): string {
  * A target saturated when it could not hold the offered load: for a rate
  * scenario that is delivering less than 90% of the offered rate; for a
  * closed-loop concurrency scenario there is no rate to fall short of, so the
- * run's SLO outcome is the signal.
+ * run's SLO outcome is the signal; for a stepped ramp it is failing even the
+ * first step within SLO (no `best_step_target`).
  */
 export function isSaturated(run: Run, rate: number): boolean {
   if ((run.load_unit || 'req/s') === 'VUs') return run.slo_passed === false
+  if (run.load_target == null && (run.params?.START_RATE || run.scenario?.includes('ramp'))) {
+    return typeof run.extended?.best_step_target !== 'number'
+  }
   const got = run.median?.achieved_rps
   return typeof got === 'number' && got < rate * 0.9
 }

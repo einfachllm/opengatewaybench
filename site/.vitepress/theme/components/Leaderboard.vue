@@ -2,7 +2,7 @@
 // Every gateway's medians side by side, sortable by any column. The best value
 // in each column is highlighted; a saturated gateway and a source build are
 // flagged in the row, because neither compares at face value.
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import {
   type Run,
   type MetricDef,
@@ -14,11 +14,22 @@ import {
   offeredLoadLabel,
   isSaturated,
   builtFromSource,
+  metricValue,
 } from '../lib'
 
 const props = defineProps<{ runs: Run[]; metrics: MetricDef[] }>()
 
-const sortKey = ref('p99_ms')
+const defaultSortKey = (ms: MetricDef[]) =>
+  ms.some((m) => m.key === 'best_step_target') ? 'best_step_target' : 'p99_ms'
+
+const sortKey = ref(defaultSortKey(props.metrics))
+
+watch(
+  () => props.metrics.some((m) => m.key === 'best_step_target'),
+  (hasRamp) => {
+    sortKey.value = hasRamp ? 'best_step_target' : 'p99_ms'
+  },
+)
 
 const active = computed<MetricDef | undefined>(
   () => props.metrics.find((m) => m.key === sortKey.value) || props.metrics[0],
@@ -26,10 +37,7 @@ const active = computed<MetricDef | undefined>(
 
 const rate = computed(() => offeredRate(props.runs))
 
-const value = (run: Run, m: MetricDef): number | null => {
-  const v = run.median?.[m.key]
-  return typeof v === 'number' && !Number.isNaN(v) ? v : null
-}
+const value = (run: Run, m: MetricDef): number | null => metricValue(run, m.key)
 
 // A column where every gateway ties (e.g. 0 errors) has no winner to show.
 const best = computed(() => {
@@ -47,9 +55,14 @@ const sorted = computed(() => {
   return [...props.runs].sort((a, b) => {
     const av = value(a, m)
     const bv = value(b, m)
+    if (av === null && bv === null) return 0
     if (av === null) return 1
     if (bv === null) return -1
-    return m.better === 'higher' ? bv - av : av - bv
+    const diff = m.better === 'higher' ? bv - av : av - bv
+    if (diff !== 0) return diff
+    const ap = metricValue(a, 'p99_ms') ?? Infinity
+    const bp = metricValue(b, 'p99_ms') ?? Infinity
+    return ap - bp
   })
 })
 
