@@ -75,6 +75,12 @@ invalidates earlier runs, the entry says so.
 
 ### Fixed
 
+- **Directory bind mounts were not made readable.** `make_bind_mounts_readable`
+  only chmod'ed the bind source itself, so `./targets/einfachllm/config:/app/config`
+  left the `600`-mode `einfachllm.yaml` unreadable to the container. The whole
+  governance tier failed with `could not read /app/config/einfachllm.yaml:
+  Permission denied (os error 13)` and the target never became healthy. It now
+  walks a directory bind and makes every regular file readable.
 - **Every kong cell failed** in the v0.4.0 campaign: `targets/kong/kong.yaml`
   was mode `600` in the checkout (a `0077` umask), so the Kong container could
   not read its declarative config. `run.sh` now makes the compose bind-mount
