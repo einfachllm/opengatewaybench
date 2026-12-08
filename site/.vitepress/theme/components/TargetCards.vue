@@ -33,8 +33,11 @@ function host(run: Run): string {
       <header class="ogb-tcard-title">
         <span class="ogb-dot" :style="{ background: targetColor(run.target) }" />
         <h3>{{ targetName(run.target) }}</h3>
-        <span v-if="run.tier === 'governance'" class="ogb-pill" title="Stateful governance tier: virtual-key auth + per-request usage/spend persistence">governance</span>
-        <span v-else-if="run.tier === 'relay'" class="ogb-pill is-muted" title="Stateless relay tier: no per-request database writes">relay</span>
+        <span v-if="run.tier" class="ogb-tag" :class="run.tier === 'governance' ? 'is-gov' : 'is-relay'"
+          :title="run.tier === 'governance'
+            ? 'G — governance tier: virtual-key auth + per-request usage/spend persistence'
+            : 'R — relay tier: no per-request database writes'"
+        >{{ run.tier === 'governance' ? 'G' : 'R' }}</span>
         <span v-if="run.ingress_mode === 'translated'" class="ogb-pill" title="Translates Anthropic Messages to the OpenAI upstream">translated</span>
         <span v-else-if="run.ingress_mode === 'passthrough'" class="ogb-pill is-muted" title="Relays the Anthropic Messages body unchanged">passthrough</span>
         <span v-if="isSaturated(run, rate)" class="ogb-pill is-bad">saturated</span>

@@ -120,15 +120,13 @@ const isBest = (run: Run, m: MetricDef) =>
               <span class="ogb-dot" :style="{ background: targetColor(run.target) }" />
               <span class="ogb-target-name">{{ targetName(run.target) }}</span>
               <span
-                v-if="run.tier === 'governance'"
-                class="ogb-pill"
-                title="Stateful governance tier: virtual-key auth + per-request usage/spend persistence"
-              >governance</span>
-              <span
-                v-else-if="run.tier === 'relay'"
-                class="ogb-pill is-muted"
-                title="Stateless relay tier: no per-request database writes"
-              >relay</span>
+                v-if="run.tier"
+                class="ogb-tag"
+                :class="run.tier === 'governance' ? 'is-gov' : 'is-relay'"
+                :title="run.tier === 'governance'
+                  ? 'G — governance tier: virtual-key auth + per-request usage/spend persistence'
+                  : 'R — relay tier: no per-request database writes'"
+              >{{ run.tier === 'governance' ? 'G' : 'R' }}</span>
               <span
                 v-if="run.ingress_mode === 'translated'"
                 class="ogb-pill"
@@ -203,6 +201,7 @@ const isBest = (run: Run, m: MetricDef) =>
       </p>
     </div>
     <p class="ogb-hint ogb-lb-foot">
+      <span class="ogb-tag is-gov">G</span> governance · <span class="ogb-tag is-relay">R</span> relay ·
       <span class="ogb-best-key">Green</span> = best in column. Median of {{ runs[0]?.repetitions ?? 3 }} runs at
       {{ offeredLoadLabel(runs) }}. <span class="ogb-desk-only">Click a column header to sort.</span><span class="ogb-phone-only">Tap a metric to rank by it.</span>
     </p>
@@ -474,24 +473,6 @@ const isBest = (run: Run, m: MetricDef) =>
 }
 .ogb-m-bar.is-off {
   background: repeating-linear-gradient(135deg, #ff6b6b 0 6px, rgba(255, 107, 107, 0.35) 6px 12px);
-}
-.ogb-tag {
-  display: inline-block;
-  margin-left: 4px;
-  padding: 0 5px;
-  border-radius: 4px;
-  font-size: 10.5px;
-  font-weight: 700;
-  line-height: 16px;
-  vertical-align: 1px;
-  border: 1px solid var(--ogb-border);
-  color: var(--ogb-text-dim);
-}
-.ogb-tag.is-gov {
-  border-color: #3b4a66;
-}
-.ogb-tag.is-relay {
-  border-style: dashed;
 }
 .ogb-tag.is-bad {
   color: var(--ogb-bad, #ff6b6b);

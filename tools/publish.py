@@ -283,6 +283,14 @@ def run_record(run_dir):
             "gateway_cpuset": gw.get("cpuset") or "",
         },
         "profile_values": profile_values,
+        # Where this cell was measured. A cell that does not sit on the same
+        # host/profile as the rest of its scenario is flagged so the page can
+        # say so instead of implying a like-for-like comparison.
+        "measured_on": {
+            "profile": first.get("profile") or "",
+            "hostname": host.get("hostname") or "",
+            "cpu_model": host.get("cpu_model") or "",
+        },
         "params": first.get("params") or {},
         "load_unit": load_unit,
         "load_target": load_target,
