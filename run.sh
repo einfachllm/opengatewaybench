@@ -368,9 +368,15 @@ build() {
 # healthy. Ask compose for the exact bind sources it will mount and grant
 # read access, so the harness does not depend on the caller's umask.
 make_bind_mounts_readable() {
-  local files
-  files="$(compose config --format json 2>/dev/null \
-    | python3 -c 'import json,sys
+  local paths
+  # Every bind source compose will mount, and -- for a DIRECTORY bind like
+  # ./targets/einfachllm/config:/app/config -- every regular file under it.
+  # Only touching the source itself missed the directory case: the directory was
+  # readable but the 600-mode config inside it was not, so einfachllm answered
+  # `could not read /app/config/einfachllm.yaml: Permission denied` and never
+  # turned healthy.
+  paths="$(compose config --format json 2>/dev/null \
+    | python3 -c 'import json, os, sys
 try:
     cfg = json.load(sys.stdin)
 except ValueError:
@@ -380,16 +386,31 @@ for svc in (cfg.get("services") or {}).values():
     for vol in svc.get("volumes") or []:
         if vol.get("type") == "bind" and vol.get("source"):
             seen.add(vol["source"])
-for path in sorted(seen):
-    print(path)' 2>/dev/null || true)"
-  [[ -n "$files" ]] || return 0
-  local path
+for src in sorted(seen):
+    print(src)
+    if os.path.isdir(src):
+        for root, _dirs, names in os.walk(src):
+            for name in names:
+                full = os.path.join(root, name)
+                if os.path.isfile(full) and not os.path.islink(full):
+                    print(full)' 2>/dev/null || true)"
+  [[ -n "$paths" ]] || return 0
+  local path mode
   while IFS= read -r path; do
-    [[ -f "$path" ]] || continue
-    # Group/other read is what a non-root container needs; keep write bits.
-    [[ -r "$path" && "$(stat -c '%a' "$path")" =~ [4-7][0-9][4-7]$ ]] && continue
-    chmod a+r "$path" 2>/dev/null || log "warning: could not make $path world-readable for the container"
-  done <<<"$files"
+    [[ -e "$path" ]] || continue
+    # A container that runs as a different, unprivileged UID needs group/other
+    # read on files and search on directories. Keep the owner's write bits.
+    if [[ -d "$path" ]]; then
+      mode="$(stat -c '%a' "$path")"
+      [[ "$mode" =~ [1-7]$ ]] || { chmod a+rx "$path" 2>/dev/null \
+        || log "warning: could not make directory $path searchable for the container"; }
+      continue
+    fi
+    mode="$(stat -c '%a' "$path")"
+    [[ "$mode" =~ [4-7]$ ]] && continue
+    chmod a+r "$path" 2>/dev/null \
+      || log "warning: could not make $path world-readable for the container"
+  done <<<"$paths"
 }
 
 wait_gateway() {
