@@ -32,6 +32,12 @@ const effectiveTier = computed(() => {
 const filteredRuns = computed(() => filterByTier(data.value?.runs || [], effectiveTier.value))
 const tableMetrics = computed(() => metrics.filter((m) => m.key !== 'dropped_iterations'))
 
+function jumpToCell(index, tier) {
+  selected.value = index
+  if (tier) preferredTier.value = tier
+  if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
 const names = (runs) => runs.map((r) => `<strong>${targetName(r.target)}</strong>`).join(', ')
 
 const notes = computed(() => {
@@ -118,6 +124,10 @@ Same load, same machine, same limits for every gateway. More test types will be 
   <summary>Run details per gateway</summary>
   <TargetCards :runs="filteredRuns" :metrics="tableMetrics" />
 </details>
+
+## Coverage
+
+<CoverageMatrix :selected-index="selected" @select="jumpToCell" />
 
 </template>
 

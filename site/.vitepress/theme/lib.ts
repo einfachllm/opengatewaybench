@@ -118,6 +118,34 @@ export function cellLabel(
   return dup ? `${base} · ${cell.profile}` : base
 }
 
+const SCENARIO_SHORT_NAMES: Record<string, string> = {
+  '00-baseline-fake': 'Baseline',
+  '01-chat-nonstream': 'Chat',
+  '02-chat-stream': 'Chat SSE',
+  '03-ramp-to-break': 'Ramp',
+  '04-agentic-payloads': 'Agentic',
+  '05-soak': 'Soak',
+  '06-multi-tenant': 'Multi-tenant',
+  '07-rate-limits': 'Rate limits',
+  '08-messages-nonstream': 'Messages',
+  '09-messages-stream': 'Messages SSE',
+  '10-responses-nonstream': 'Responses',
+  '11-responses-stream': 'Responses SSE',
+  '12-failover-chaos': 'Failover',
+  '13-chat-stream-concurrency': 'Concurrency',
+  '14-budget-limits': 'Budget',
+  '15-team-budget': 'Team budget',
+  '16-sink-capacity': 'Sink',
+}
+
+export function scenarioShortName(scenario: string): { code: string; name: string } {
+  const id = scenario.replace(/\.js$/, '')
+  const m = id.match(/^(\d+)-(.+)$/)
+  const code = m ? m[1] : ''
+  const name = SCENARIO_SHORT_NAMES[id] || (m ? m[2] : id)
+  return { code, name }
+}
+
 export type Tier = 'governance' | 'relay' | 'all'
 
 /** Available tier tabs for a cell. Only returns multiple tabs when both tiers are present. */
