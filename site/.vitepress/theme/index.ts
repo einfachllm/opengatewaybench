@@ -9,6 +9,7 @@ import TargetCards from './components/TargetCards.vue'
 import CaveatList from './components/CaveatList.vue'
 import StatStrip from './components/StatStrip.vue'
 import TierSwitch from './components/TierSwitch.vue'
+import CoverageMatrix from './components/CoverageMatrix.vue'
 
 export default {
   extends: DefaultTheme,
@@ -20,5 +21,6 @@ export default {
     app.component('CaveatList', CaveatList)
     app.component('StatStrip', StatStrip)
     app.component('TierSwitch', TierSwitch)
+    app.component('CoverageMatrix', CoverageMatrix)
   },
 } satisfies Theme
