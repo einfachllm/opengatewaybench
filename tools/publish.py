@@ -318,6 +318,16 @@ SINGLE_TARGET_SCENARIOS = {
     "16-sink-capacity.js",
 }
 
+# A cell whose step plan ends below every gateway's limit is not a ramp
+# measurement: best_step_target is just the last configured step. Exclude these
+# by (scenario, profile) until re-run with a plan that reaches a real knee.
+NON_RAMP_CELLS = {
+    # 03 on large used the default 100..1,000 req/s, so the fast gateways all
+    # "meet the SLO" at 1,000 simply because that was the last step. The
+    # capacity cell uses 500..7,500 and is the published ramp instead.
+    ("03-ramp-to-break.js", "large"),
+}
+
 
 # How a target accepts an Anthropic Messages request at the edge it exposes.
 # litellm is "rust" because with LITELLM_RUST_FIRST (v1.112.0) the messages
@@ -485,6 +495,11 @@ def main(argv):
         if rec["scenario"] in SINGLE_TARGET_SCENARIOS:
             skipped.append({"run": run, "reason": "single-target scenario, not published "
                                                   "(SINGLE_TARGET_SCENARIOS)"})
+            continue
+        if (rec["scenario"], rec["profile"]) in NON_RAMP_CELLS:
+            skipped.append({"run": run, "reason": "ramp never reached the gateway's limit, "
+                                                  "best_step_target is the last configured "
+                                                  "step (NON_RAMP_CELLS)"})
             continue
         if rec["base_target"] == "baseline" or rec["scenario"].startswith("00-"):
             bkey = rec["profile"]

@@ -50,23 +50,6 @@
     {
       "path": "03-ramp-to-break.js/capacity.json",
       "profile": "capacity",
-      "runs": 9,
-      "scenario": "03-ramp-to-break.js",
-      "targets": [
-        "bifrost",
-        "bifrost (governance)",
-        "einfachllm",
-        "gomodel",
-        "gomodel (relay)",
-        "kong",
-        "litellm",
-        "new-api",
-        "portkey"
-      ]
-    },
-    {
-      "path": "03-ramp-to-break.js/large.json",
-      "profile": "large",
       "runs": 12,
       "scenario": "03-ramp-to-break.js",
       "targets": [
@@ -235,5 +218,54 @@
     }
   ],
   "metrics_note": "Performance figures for the measured build of each target. A metric the build does not expose is recorded as 'not available', never as zero.",
-  "skipped": []
+  "skipped": [
+    {
+      "reason": "ramp never reached the gateway's limit, best_step_target is the last configured step (NON_RAMP_CELLS)",
+      "run": "site/public/raw/20261208T204249Z_03-ramp-to-break_agentgateway_large_relay"
+    },
+    {
+      "reason": "ramp never reached the gateway's limit, best_step_target is the last configured step (NON_RAMP_CELLS)",
+      "run": "site/public/raw/20261208T204249Z_03-ramp-to-break_bifrost_large_relay"
+    },
+    {
+      "reason": "ramp never reached the gateway's limit, best_step_target is the last configured step (NON_RAMP_CELLS)",
+      "run": "site/public/raw/20261208T204249Z_03-ramp-to-break_gomodel_large_relay"
+    },
+    {
+      "reason": "ramp never reached the gateway's limit, best_step_target is the last configured step (NON_RAMP_CELLS)",
+      "run": "site/public/raw/20261208T204249Z_03-ramp-to-break_kong_large_relay"
+    },
+    {
+      "reason": "ramp never reached the gateway's limit, best_step_target is the last configured step (NON_RAMP_CELLS)",
+      "run": "site/public/raw/20261208T204249Z_03-ramp-to-break_portkey_large_relay"
+    },
+    {
+      "reason": "ramp never reached the gateway's limit, best_step_target is the last configured step (NON_RAMP_CELLS)",
+      "run": "site/public/raw/20261208T234658Z_03-ramp-to-break_agentgateway_large_governance"
+    },
+    {
+      "reason": "ramp never reached the gateway's limit, best_step_target is the last configured step (NON_RAMP_CELLS)",
+      "run": "site/public/raw/20261208T234658Z_03-ramp-to-break_bifrost_large_governance"
+    },
+    {
+      "reason": "ramp never reached the gateway's limit, best_step_target is the last configured step (NON_RAMP_CELLS)",
+      "run": "site/public/raw/20261208T234658Z_03-ramp-to-break_gomodel_large_governance"
+    },
+    {
+      "reason": "ramp never reached the gateway's limit, best_step_target is the last configured step (NON_RAMP_CELLS)",
+      "run": "site/public/raw/20261208T234658Z_03-ramp-to-break_new-api_large_governance"
+    },
+    {
+      "reason": "ramp never reached the gateway's limit, best_step_target is the last configured step (NON_RAMP_CELLS)",
+      "run": "site/public/raw/20261209T094500Z_03-ramp-to-break_einfachllm_large_governance"
+    },
+    {
+      "reason": "ramp never reached the gateway's limit, best_step_target is the last configured step (NON_RAMP_CELLS)",
+      "run": "site/public/raw/20261209T094500Z_03-ramp-to-break_litellm_large_governance"
+    },
+    {
+      "reason": "ramp never reached the gateway's limit, best_step_target is the last configured step (NON_RAMP_CELLS)",
+      "run": "site/public/raw/20261209T094500Z_03-ramp-to-break_litellm_large_relay"
+    }
+  ]
 }

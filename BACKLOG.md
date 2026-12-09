@@ -76,3 +76,23 @@ Extended (`scenarios/extended/05..16`):
 2. Re-run `08` on the pinned digest, then `09..13`.
 3. `05` soak, `06`, `07` on the `capacity`/`r5` profiles.
 4. 3 reps for `14..16`; decide 0.4.0-vs-0.4.1 for the multi-pod story.
+
+## `large` 03 cell is not a knee measurement (2026-12-09)
+
+The `large` ramp used the default step plan (`START_RATE=100 STEP_RATE=100
+STEPS=10`), so its top step was 1,000 req/s. The fast gateways met the SLO all
+the way to that ceiling, so their `best_step_target` of 1,000 is just the last
+configured step, not a measured break point — identical values across nine
+gateways are the tell. `publish.py` therefore excludes `("03-ramp-to-break.js",
+"large")` via `NON_RAMP_CELLS`; the runs stay under `results/` and `site/raw/`
+as reference.
+
+The published ramp is the `capacity` cell, which uses `500/1000/8` (500..7,500
+req/s). Even there, the fastest gateways (agentgateway, bifrost, gomodel,
+einfachllm, kong) sustain the full 7,500 with p99 < 25 ms, so their knee is
+above the plan ceiling — `site/results.md` shows a "Knee not reached" caveat for
+them. Only litellm, new-api and portkey break inside the plan.
+
+One repetition per gateway on `capacity` is intentional. To measure knees for
+the fast gateways, raise the plan (e.g. `STEPS=20`) *and* the generator, since
+k6's 8 cores cap out around 7,500-8,000 req/s and would become the bottleneck.

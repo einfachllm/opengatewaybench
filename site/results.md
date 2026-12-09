@@ -51,6 +51,26 @@ const notes = computed(() => {
     const pending = loadUnit(runs) === 'VUs' ? 'Streams' : 'Requests'
     out.push({ severity: 'bad', title: 'Saturated', body: `${names(sat)} could not hold ${offeredLoadLabel(runs)} within the SLO. ${pending} queued and timed out.` })
   }
+  // A stepped ramp that ends while every target still meets the SLO reports
+  // the last configured step as "max sustainable" — that is the plan ceiling,
+  // not a measured knee. Say so instead of presenting a false ranking.
+  const rampCeil = (r) => {
+    const p = r.params || {}
+    const n = Number(p.STEPS), s = Number(p.STEP_RATE), a = Number(p.START_RATE)
+    return Number.isFinite(n) && Number.isFinite(s) && Number.isFinite(a) ? a + (n - 1) * s : null
+  }
+  const uncapped = runs.filter((r) => {
+    const best = r.extended?.best_step_target, ceil = rampCeil(r)
+    return typeof best === 'number' && ceil !== null && best >= ceil
+  })
+  if (uncapped.length && runs.some((r) => typeof r.extended?.best_step_target === 'number')) {
+    const ceil = rampCeil(uncapped[0])
+    out.push({
+      severity: 'warn',
+      title: 'Knee not reached',
+      body: `${names(uncapped)} sustained every step up to the plan ceiling of ${ceil} req/s. The knee is higher than the ramp measured — "max sustainable" here is an upper bound, not a break point.`,
+    })
+  }
   const src = runs.filter(builtFromSource)
   if (src.length) out.push({ severity: 'warn', title: 'Source build', body: `${names(src)} was built from source, not from a published image. Reference only.` })
   const translated = runs.filter((r) => r.ingress_mode === 'translated')
