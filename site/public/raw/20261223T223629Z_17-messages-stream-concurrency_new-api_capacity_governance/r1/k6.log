@@ -1,0 +1,18 @@
+ Container einfachllm-loadtest-fake-llm-1 Running 
+ Container einfachllm-loadtest-gateway-1 Running 
+ Container einfachllm-loadtest-postgres-1 Running 
+ Container einfachllm-loadtest-k6-run-1b2b1bd3de35 Creating 
+ Container einfachllm-loadtest-k6-run-1b2b1bd3de35 Created 
+
+==== k6 summary (all phases; see report.md for the measured phase) ====
+http_reqs: count=90893 rate=745.22
+http_req_duration: avg=3243.89 min=2413.6 med=2858.93 p(90)=4568 p(99)=6106.98 count=90893 max=10041.18 p(95)=5087.68 p(99.9)=7373.92
+http_req_failed: rate=0 passes=0 fails=90893
+gateway_overhead_ms: p(99.9)=0 count=0 avg=0 min=0 max=0 p(95)=0 p(99)=0 med=0 p(90)=0
+stream_ttft_ms: med=572.18 p(95)=2146.85 p(99.9)=4078.49 avg=842.89 max=5685.34 p(90)=1734.67 p(99)=2992.56 count=90893 min=322.45
+stream_tpot_ms: min=19.96 med=22.15 max=70.53 p(90)=28.55 p(95)=31.39 p(99)=37.82 p(99.9)=46.99 count=90893 avg=23.54
+vus_max: value=6500 min=1502 max=6500
+check "status is 2xx": 90893 passed, 0 failed
+check "complete answer": 90893 passed, 0 failed
+time="2026-12-23T22:41:56Z" level=error msg="thresholds on metrics 'http_req_duration{step:3,stage:hold}' were crossed; at least one has abortOnFail enabled, stopping test prematurely"
+

@@ -67,4 +67,15 @@ Each run directory is exactly the layout the harness produces:
 - `20261223T181427Z_12-failover-chaos_litellm_capacity_relay` — litellm (relay), capacity profile, 2 repetitions, 2026-12-23
 - `20261223T162741Z_12-failover-chaos_new-api_capacity_governance` — new-api, capacity profile, 2 repetitions, 2026-12-23
 - `20261223T181427Z_12-failover-chaos_portkey_capacity_relay` — portkey, capacity profile, 2 repetitions, 2026-12-23
+- `20261223T223629Z_17-messages-stream-concurrency_agentgateway_capacity_governance` — agentgateway (governance), capacity profile, 2 repetitions, 2026-12-23
+- `20261223T231511Z_17-messages-stream-concurrency_agentgateway_capacity_relay` — agentgateway, capacity profile, 2 repetitions, 2026-12-23
+- `20261223T223629Z_17-messages-stream-concurrency_bifrost_capacity_governance` — bifrost (governance), capacity profile, 2 repetitions, 2026-12-23
+- `20261223T231511Z_17-messages-stream-concurrency_bifrost_capacity_relay` — bifrost, capacity profile, 2 repetitions, 2026-12-23
+- `20261223T223629Z_17-messages-stream-concurrency_einfachllm_capacity_governance` — einfachllm, capacity profile, 2 repetitions, 2026-12-23
+- `20261223T223629Z_17-messages-stream-concurrency_gomodel_capacity_governance` — gomodel, capacity profile, 2 repetitions, 2026-12-23
+- `20261223T231511Z_17-messages-stream-concurrency_gomodel_capacity_relay` — gomodel (relay), capacity profile, 2 repetitions, 2026-12-23
+- `20261223T231511Z_17-messages-stream-concurrency_kong_capacity_relay` — kong, capacity profile, 2 repetitions, 2026-12-23
+- `20261223T223629Z_17-messages-stream-concurrency_litellm_capacity_governance` — litellm, capacity profile, 2 repetitions, 2026-12-23
+- `20261223T223629Z_17-messages-stream-concurrency_new-api_capacity_governance` — new-api, capacity profile, 2 repetitions, 2026-12-23
+- `20261223T231511Z_17-messages-stream-concurrency_portkey_capacity_relay` — portkey, capacity profile, 2 repetitions, 2026-12-23
 - `20261223T181427Z_00-baseline-fake_baseline_capacity` — baseline, capacity profile, 2 repetitions, 2026-12-23

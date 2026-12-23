@@ -8,6 +8,8 @@ export interface Run {
   per_repetition: Array<Record<string, number | null>>
   /** One entry per repetition in `best`; null means the first level failed. */
   ramp?: { levels: number[]; best: Array<number | null>; p99_ms: Array<number | null> }
+  /** Messages only: how the gateway handles the Anthropic format. */
+  ingress_mode?: 'translated' | 'passthrough' | 'rust'
   /** CPU and RAM while one fixed load was held, one entry per repetition. */
   resources?: {
     level: number
@@ -66,6 +68,12 @@ export function bestLevel(run?: Run): string {
   if (!passed.length) return `< ${num(levels[0])}`
   if (passed.length < best.length) return `< ${num(levels[0])}–${num(Math.max(...passed))}`
   return (passed.every((b) => b >= top) ? '≥ ' : '') + range(passed)
+}
+
+/** LiteLLM's Rust server ("rust") forwards Anthropic requests unchanged too. */
+export function ingressLabel(run?: Run): string {
+  if (!run?.ingress_mode) return ''
+  return run.ingress_mode === 'translated' ? 'translates' : 'passes through'
 }
 
 export function ms(v: number): string {

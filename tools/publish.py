@@ -388,7 +388,7 @@ def run_record(run_dir):
         rec["ramp"] = {
             "levels": [s.get("target") for s in steps],
             "best": [r.get("best_step_target") for r in enriched_reps],
-            "p99_ms": [enriched_med.get("step%d_p99_ms" % i) for i in range(len(steps))],
+            "p99_ms": [answered_p99(enriched_reps, i) for i in range(len(steps))],
         }
     if scenario_name == RESOURCE_SCENARIO:
         resources = resources_at_level(reps)
@@ -446,6 +446,16 @@ MESSAGES_MODE = {
     "kong": "passthrough",
     "portkey": "passthrough",
 }
+
+
+def answered_p99(reps, step):
+    """Mean p99 of one level over the repetitions that got answers there.
+
+    k6 reports 0 when no request succeeded; averaging that in would make a
+    crashed gateway look fast. None when no repetition got an answer.
+    """
+    values = [v for v in (r.get("step%d_p99_ms" % step) for r in reps) if v]
+    return sum(values) / len(values) if values else None
 
 
 def ingress_mode(target, scenario):

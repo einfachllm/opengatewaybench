@@ -10,6 +10,8 @@ export const cells: Array<{ scenario: string; profile: string; targets: string[]
 export const TESTS = [
   { id: '13-chat-stream-concurrency.js', name: 'Streaming', unit: 'open streams', limit: 'p99 ≤ 3 s',
     text: 'OpenAI chat completions with stream: true. The number is how many answers stream at the same time. One answer takes about 2.45 s without a gateway slowing it down.' },
+  { id: '17-messages-stream-concurrency.js', name: 'Messages', unit: 'open streams', limit: 'p99 ≤ 3 s',
+    text: 'The same streaming test through the Anthropic Messages API. Some gateways translate every request and answer between the Anthropic and OpenAI formats, others pass them through unchanged, which is less work.' },
   { id: '03-ramp-to-break.js', name: 'Ramp', unit: 'req/s', limit: 'p99 ≤ 25 ms',
     text: 'Small chat requests at a rising rate.' },
   { id: '04-agentic-payloads.js', name: 'Agentic', unit: 'req/s', limit: 'p99 ≤ 50 ms',

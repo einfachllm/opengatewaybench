@@ -28,6 +28,13 @@ invalidates earlier runs, the entry says so.
 - `CHANGELOG.md` and a matching site page so readers can see what changed and
   when.
 
+### Published data (2026-12-24)
+
+- Scenario `17` (streamed Anthropic Messages) is published for all targets;
+  litellm governance only.
+- `publish` averages a level's p99 only over repetitions that got answers. k6
+  reports 0 when no request succeeded, which made a crashed gateway look fast.
+
 ### Methodology change (2026-12-23)
 
 - **New scenario `17-messages-stream-concurrency`:** the ramp of `13` through

@@ -19,7 +19,7 @@ OpenAI `POST /v1/chat/completions`, except `17`, which uses Anthropic
 | `04` | Agentic: 64 KB, 24 tools | 500 to 10,000 req/s | p99 ≤ 50 ms, errors ≤ 1% |
 | `12` | Failover: main model fails 20% of requests | 500 req/s | none, errors and p99 are reported |
 | `13` | Streaming | 500 to 6,500 open streams | p99 ≤ 3 s, errors ≤ 1% |
-| `17` | Streaming, Anthropic Messages (results coming) | 500 to 6,500 open streams | p99 ≤ 3 s, errors ≤ 1% |
+| `17` | Streaming, Anthropic Messages | 500 to 6,500 open streams | p99 ≤ 3 s, errors ≤ 1% |
 
 - Levels are uneven, so a result means "at least this level, less than the next".
 - A gateway must also reach 95% of the requested rate in `03` and `04`.

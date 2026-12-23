@@ -14,6 +14,12 @@ digest that produced it. `meta.json` records both, and the publish step refuses
 a run that cannot be traced to a commit or a digest. When a change invalidates
 earlier runs, the entry says so.
 
+## 24 December 2026
+
+- New test: streamed Anthropic Messages, on all gateways.
+- A level where a gateway answered nothing no longer counts as 0 ms in the
+  response time tables.
+
 ## 23 December 2026
 
 - New results for all gateways on their newest releases. Older results were

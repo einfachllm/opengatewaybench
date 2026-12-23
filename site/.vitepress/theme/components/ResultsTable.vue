@@ -1,11 +1,11 @@
 <script setup lang="ts">
 // One row per gateway, one column per test, plus CPU and RAM at a fixed load.
 import { TESTS, gatewaysIn, runFor } from '../data'
-import { bestLevel, errorRate, ms, num, range, targetColor, targetName, type Run } from '../lib'
+import { bestLevel, errorRate, ingressLabel, ms, num, range, targetColor, targetName, type Run } from '../lib'
 
 const props = defineProps<{ tier: 'governance' | 'relay' }>()
-const [streaming, ramp, agentic, failover] = TESTS
-const ramps = [streaming, ramp, agentic]
+const [streaming, messages, ramp, agentic, failover] = TESTS
+const ramps = [streaming, messages, ramp, agentic]
 const cpu = (v: number[]) => (v.length ? `${range(v)}%` : '–')
 const mem = (v: number[]) =>
   Math.min(...v) >= 1024 ? `${range(v, (x) => (x / 1024).toFixed(1))} GB` : `${range(v)} MB`
@@ -16,7 +16,10 @@ const rows = gatewaysIn(props.tier).map((t) => {
   const f = runFor(failover.id, t, props.tier)
   return {
     target: t,
-    best: ramps.map((s) => bestLevel(runFor(s.id, t, props.tier))),
+    best: ramps.map((s) => {
+      const run = runFor(s.id, t, props.tier)
+      return { level: bestLevel(run), note: ingressLabel(run) }
+    }),
     failover: f ? `${errorRate(values(f, 'error_rate'))} · ${range(values(f, 'p99_ms'), ms)}` : 'N/A',
     res: runFor(ramp.id, t, props.tier)?.resources,
   }
@@ -40,7 +43,7 @@ const level = rows.find((r) => r.res)?.res?.level || 0
       <tbody>
         <tr v-for="r in rows" :key="r.target">
           <td class="ogb-name"><span class="ogb-dot" :style="{ background: targetColor(r.target) }" />{{ targetName(r.target) }}</td>
-          <td v-for="(b, i) in r.best" :key="i" class="ogb-mono">{{ b }}</td>
+          <td v-for="(b, i) in r.best" :key="i" class="ogb-mono">{{ b.level }}<small v-if="b.note">{{ b.note }}</small></td>
           <td class="ogb-mono">{{ r.failover }}</td>
           <td class="ogb-mono">{{ r.res ? cpu(r.res.gateway_cpu_pct) : '–' }}</td>
           <td class="ogb-mono">{{ r.res ? mem(r.res.gateway_mem_mib) : '–' }}</td>
