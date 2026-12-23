@@ -30,6 +30,10 @@ invalidates earlier runs, the entry says so.
 
 ### Methodology change (2026-12-23)
 
+- **New scenario `17-messages-stream-concurrency`:** the ramp of `13` through
+  Anthropic `POST /v1/messages`. litellm runs governance only (its Rust server);
+  its `fake-realistic` now maps to an upstream model with the same timing.
+- `CONTRIBUTING.md`: how to run the same harness and send results.
 - **Five published scenarios instead of eight:** `00`, `03`, `04`, `12`, `13`,
   all on `capacity`, two repetitions. `publish` refuses the rest
   (`PUBLISHED_SCENARIOS`). Earlier data is not comparable.

@@ -1,4 +1,4 @@
-# Rust fast path for the Anthropic Messages scenarios (08, 09).
+# Rust fast path for the Anthropic Messages scenarios (08, 09, 17).
 #
 # LITELLM_RUST_FIRST=true puts the litellm-gateway Rust binary in front of
 # Python. In v1.112.0 the Rust forwarder admits only POST /v1/messages for a
@@ -32,9 +32,11 @@ model_list:
       model: anthropic/claude-sonnet-4-5
       api_base: http://fake-llm:9000
       api_key: fake-key
+  # The upstream picks its timing by model name. fake-llm defines this one with
+  # the fake-realistic timing; any other Claude name would answer instantly.
   - model_name: fake-realistic
     litellm_params:
-      model: anthropic/claude-sonnet-4-5
+      model: anthropic/claude-haiku-4-5
       api_base: http://fake-llm:9000
       api_key: fake-key
   - model_name: fake-slow

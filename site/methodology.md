@@ -8,8 +8,9 @@ The rules every number on this site follows.
 
 ## The tests
 
-Every gateway runs the same four tests, plus one baseline without a gateway. All
-use OpenAI `POST /v1/chat/completions`.
+Every gateway runs the same tests, plus one baseline without a gateway. They use
+OpenAI `POST /v1/chat/completions`, except `17`, which uses Anthropic
+`POST /v1/messages`.
 
 | id | test | load | limit |
 |---|---|---|---|
@@ -18,6 +19,7 @@ use OpenAI `POST /v1/chat/completions`.
 | `04` | Agentic: 64 KB, 24 tools | 500 to 10,000 req/s | p99 ≤ 50 ms, errors ≤ 1% |
 | `12` | Failover: main model fails 20% of requests | 500 req/s | none, errors and p99 are reported |
 | `13` | Streaming | 500 to 6,500 open streams | p99 ≤ 3 s, errors ≤ 1% |
+| `17` | Streaming, Anthropic Messages (results coming) | 500 to 6,500 open streams | p99 ≤ 3 s, errors ≤ 1% |
 
 - Levels are uneven, so a result means "at least this level, less than the next".
 - A gateway must also reach 95% of the requested rate in `03` and `04`.
@@ -58,10 +60,10 @@ keep a local SQLite store — all without writing per request.
 
 | gateway | rows written per request | prompt/response body stored | key store | rate limits / budgets | notable settings |
 |---|---|---|---|---|---|
-| `einfachllm` | one usage row (+ hourly rollups) | **no** (audit content off by default) | Postgres | `fake-limited` 600/min (scenario `07` only) | usage sink always on; `Server-Timing` split; Prometheus |
+| `einfachllm` | one usage row (+ hourly rollups) | **no** (audit content off by default) | Postgres | none in these tests | usage sink always on; `Server-Timing` split; Prometheus |
 | `bifrost` | one metadata log row | **no** (`disable_content_logging`) | Postgres config store | none | Postgres logs store; virtual-key auth enforced |
 | `gomodel` | request log + usage row | **no** (bodies/headers off) | Postgres | none enabled | Postgres storage; 30-day retention |
-| `litellm` | one spend-log row | **no** (prompt storage not enabled) | Postgres | `fake-limited` 600/min (scenario `07` only) | Postgres `LiteLLM_SpendLogs` |
+| `litellm` | one spend-log row | **no** (prompt storage not enabled) | Postgres | none in these tests | Postgres `LiteLLM_SpendLogs` |
 | `new-api` | one consume-log row | **no** (verified `content: null`) | Postgres (+ token cache) | all global limits disabled | batched consume logs; `CountToken` off |
 | `agentgateway` | one `request_logs` row | **no** (access-log detail `metadata`) | Postgres | none | token counts, cost, TTFT/TPOT per row |
 
@@ -76,14 +78,14 @@ What is the same for every measured test:
 
 | Parameter | Value |
 |---|---|
-| Load generator | [k6](https://k6.io), constant arrival rate per level; `13` holds a number of open streams |
+| Load generator | [k6](https://k6.io), constant arrival rate per level; `13` and `17` hold a number of open streams |
 | Repetitions | 2, in random order. Both values are shown when they differ |
 | Upstream | `fake-llm`, deterministic Rust server speaking OpenAI Chat, OpenAI Responses, and Anthropic Messages (stream + non-stream) with unique monotonic response IDs |
 | Gateway limits | 4 cores and 5 GB of RAM, pinned cores that are never shared with k6, swap off |
 | State | Containers and database volume recreated before every repetition |
 | Derived metrics | Stack CPU/memory, CPU efficiency (`req/s` per 1% stack CPU), net latency `Δp50`/`Δp99` vs Scenario `00`, cold-start readiness, and DB token-accounting loss |
 
-**Constant arrival rate**, not constant users (except in `13`): a slow gateway shows up as
+**Constant arrival rate**, not constant users (except in `13` and `17`): a slow gateway shows up as
 higher latency and dropped requests instead of quietly receiving less load.
 
 ## Fairness rules
@@ -106,6 +108,12 @@ higher latency and dropped requests instead of quietly receiving less load.
   Scenario `00` net latency (`Δp50` / `Δp99`) and end-to-end `p99` for
   cross-target comparisons.
 - Two repetitions show whether a result is stable, but cannot identify an outlier.
+
+## Contribute results
+
+Run the same harness on your machine and send us the results. The rules and
+commands are in
+[CONTRIBUTING.md](https://github.com/einfachllm/opengatewaybench/blob/main/CONTRIBUTING.md).
 
 ## Add a gateway
 

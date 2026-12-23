@@ -16,6 +16,43 @@ the pins below. First full campaign: done 2026-12-23 and published. The tables t
 describe the older, wider set and are kept for history; "done = 3 repetitions"
 applies to them only.
 
+## Tests we no longer publish
+
+These stay runnable via `./run.sh run <id>`; `publish` skips them. `01`/`02` are
+fixed-rate chat, superseded by the ramps. `08`..`11` check that a dialect works
+rather than how fast it is. `05` is for release candidates.
+
+- **`01-chat-nonstream` / `02-chat-stream`**: OpenAI chat at a fixed rate,
+  non-streamed and SSE streamed.
+- **`05-soak`**: 1-hour constant-rate endurance test split into `SLICES` hold
+  windows to surface memory leaks, connection-pool exhaustion, and DB bloat.
+- **`06-multi-tenant`**: Zipf-skewed (`s=1.1`) virtual-key pool (200 distinct
+  keys minted via `target_mint_keys`) plus post-run **Postgres token-accounting
+  reconciliation** against `fake-llm /stats` ground truth (`accounting_loss_rate`).
+- **`07-rate-limits`**: Drives 3,000 req/min against a 600 req/min model ceiling
+  (`fake-limited`), measuring HTTP 429 enforcement accuracy and multi-replica
+  quota overshoot (`quota_overshoot_pct`).
+- **`08-messages-nonstream` / `09-messages-stream`**: Anthropic
+  `POST /v1/messages` (non-streamed and SSE streamed), badging whether each
+  target `translated` to OpenAI or `passthrough`-relayed Anthropic payloads.
+- **`10-responses-nonstream` / `11-responses-stream`**: OpenAI
+  `POST /v1/responses` (non-streamed and semantic SSE events).
+- **`14-budget-limits`** (einfachllm only): a model carrying **both** a money
+  budget and an rpm ceiling is driven just above the cap, so the 429s are
+  classified by `error.type` — `insufficient_quota` (budget) vs
+  `rate_limit_exceeded` (rpm) — proving which ceiling wins and that neither
+  leaks.
+- **`15-team-budget`** (einfachllm only): many keys in **one team** share a
+  lifetime budget; high-churn (`fake-fast`) or deep-concurrency
+  (`fake-realistic`) load measures **overspend** (served × cost vs the ceiling)
+  — locally and with `--replicas N`, where the Postgres spend ledger must hold
+  across pods.
+- **`16-sink-capacity`** (einfachllm only): steps the arrival rate and, from the
+  per-second per-replica `/metrics` sink series (queue depth, dropped), reports
+  the rate at which the async usage sink starts to fall behind (`queue_depth`
+  climbing) versus dropping rows — separating a throughput backlog from data
+  loss.
+
 ## Scenarios
 
 Core (`scenarios/00..04`), `small` profile, 3 reps, all targets:

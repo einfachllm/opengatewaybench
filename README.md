@@ -11,7 +11,9 @@ to it. The rules that keep a comparison honest are in
 [`CHANGELOG.md`](CHANGELOG.md), and what is measured or still open is in
 [`BACKLOG.md`](BACKLOG.md).
 
-**Status:** Eight configured targets (`einfachllm`, `litellm`, `bifrost`, `kong`, `new-api`, `portkey`, `gomodel`, `agentgateway`) and **five published scenarios** (`00` rig baseline, `03` capacity ramp, `04` agentic payload ramp, `12` failover, `13` concurrent streams), two repetitions each on the `capacity` profile. The other scenarios remain runnable but are not published. Campaigns enforce strict **`relay`** (zero per-request DB writes) or **`governance`** (Postgres usage metadata, no prompt-body logging) tiers.
+**Status:** Eight configured targets (`einfachllm`, `litellm`, `bifrost`, `kong`, `new-api`, `portkey`, `gomodel`, `agentgateway`) and **six published scenarios** (`00` rig baseline, `03` capacity ramp, `04` agentic payload ramp, `12` failover, `13` concurrent streams, `17` concurrent Anthropic Messages streams), two repetitions each on the `capacity` profile. The other scenarios remain runnable but are not published. Campaigns enforce strict **`relay`** (zero per-request DB writes) or **`governance`** (Postgres usage metadata, no prompt-body logging) tiers.
+
+Want to run it on your machine and share the results? See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Quick start
 
@@ -26,8 +28,8 @@ cd opengatewaybench
 ./run.sh build  -t einfachllm              # pull pinned target image, build fake-llm
 
 # Run the published set: interleaved, randomized, two rounds, per tier:
-./run.sh campaign 00 03 04 12 13 -m relay      -p capacity --repeat 2
-./run.sh campaign 00 03 04 12 13 -m governance -p capacity --repeat 2
+./run.sh campaign 00 03 04 12 13 17 -m relay      -p capacity --repeat 2
+./run.sh campaign 00 03 04 12 13 17 -m governance -p capacity --repeat 2
 
 # Or run individual core / extended scenarios:
 ./run.sh run 01 -p small -t litellm --mode relay --repeat 2

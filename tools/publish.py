@@ -418,6 +418,7 @@ PUBLISHED_SCENARIOS = {
     "04-agentic-payloads.js",
     "12-failover-chaos.js",
     "13-chat-stream-concurrency.js",
+    "17-messages-stream-concurrency.js",
 }
 
 # A cell whose step plan ends below every gateway's limit is not a ramp
@@ -438,6 +439,7 @@ NON_RAMP_CELLS = {
 MESSAGES_MODE = {
     "agentgateway": "translated",
     "einfachllm": "translated",
+    "gomodel": "translated",
     "litellm": "rust",
     "new-api": "translated",
     "bifrost": "passthrough",
