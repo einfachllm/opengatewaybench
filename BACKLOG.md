@@ -49,7 +49,7 @@ Extended (`scenarios/extended/05..16`):
 
 | target | version | state |
 |---|---|---|
-| `einfachllm` | v0.5.0 `6d6bfe08…` | **stale**, core measured on v0.4.0; extended 14..16 partial. Multi-pod 15/16 measure v0.4.0's sink lag (see `results/BUG-usage-sink-deadlock.md`), not the post-release fixes |
+| `einfachllm` | v0.5.1 `0fbc9c91…` | **stale**, core measured on v0.4.0; extended 14..16 partial. Multi-pod 15/16 measure v0.4.0's sink lag (see `results/BUG-usage-sink-deadlock.md`), not the post-release fixes |
 | `litellm` | v1.115.0 `985c86ad…` | **stale**, core measured on v1.112.0, relay cells with spend logs on by mistake; needs 5 GiB, restored after PR #25. `LITELLM_RUST_FIRST=true` serves Messages (08/09) in Rust from a Claude-only config; chat (01/02/04) stays on Python |
 | `bifrost` | v2.9.2 `1d0a243b…` | **stale**, core measured on v2.7.0 |
 | `kong` | 3.9.5 `f39e2df1…` | **stale**, core measured on the previous image build; EOL 2025-12-12 |

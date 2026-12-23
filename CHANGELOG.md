@@ -83,7 +83,7 @@ invalidates earlier runs, the entry says so.
 
 ### Changed
 
-- **Pins moved to the newest stable releases (2026-12-23):** einfachllm v0.5.0,
+- **Pins moved to the newest stable releases (2026-12-23):** einfachllm v0.5.1,
   litellm v1.115.0, bifrost v2.9.2, new-api v1.0.0-rc.53, gomodel v0.2.14, and
   the rebuilt kong 3.9.5 image. agentgateway v1.8.1 and portkey v1.15.2 were
   already current. Runs on the old digests are not comparable with new ones.

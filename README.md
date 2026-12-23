@@ -46,7 +46,7 @@ and one directory per repetition. Use `./run.sh compare A B` for an A/B diff.
 
 | target | image | key | gateway budget |
 |---|---|---|---|
-| `einfachllm` | `ghcr.io/einfachllm/einfachllm@sha256:6d6bfe08…` (v0.5.0) | `POST /admin/keys` | profile (`512m`) |
+| `einfachllm` | `ghcr.io/einfachllm/einfachllm@sha256:0fbc9c91…` (v0.5.1) | `POST /admin/keys` | profile (`512m`) |
 | `litellm` | `litellm/litellm@sha256:985c86ad…` (v1.115.0) | `POST /key/generate` | `LITELLM_MEM` (`5g`) |
 | `bifrost` | `maximhq/bifrost@sha256:1d0a243b…` (v2.9.2 OSS) | static virtual key in `config.json` | `BIFROST_MEM` (`512m`) |
 | `kong` | `kong@sha256:f39e2df1b00f…` (3.9.5 OSS) | static HS256 JWT | `KONG_MEM` (`1g`) |

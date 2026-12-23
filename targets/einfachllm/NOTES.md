@@ -1,6 +1,6 @@
 # einfachllm
 
-**Image:** `ghcr.io/einfachllm/einfachllm@sha256:6d6bfe08…` (v0.5.0), single
+**Image:** `ghcr.io/einfachllm/einfachllm@sha256:0fbc9c91…` (v0.5.1), single
 process, Postgres behind it. The gateway migrates and seeds on boot; a key is
 minted with `POST /admin/keys` against the target's master key.
 
@@ -20,10 +20,12 @@ for scenario 01** — a relay run must measure the relay, not a limit. Do not
 attach a cache policy to the load-test team: the fixed lorem prompt would make
 every request a hit; a cache scenario would need its own keys.
 
-**Version pin:** v0.5.0 is `ghcr.io/einfachllm/einfachllm@sha256:6d6bfe08…`.
+**Version pin:** v0.5.1 is `ghcr.io/einfachllm/einfachllm@sha256:0fbc9c91…`.
+It fixes allocator contention on requests with many tools, which capped v0.5.0
+at about 4,150 req/s in scenario 04.
 The previous pin, v0.4.0 (`8cfb0bc3…`), lacked the spend-ledger/sink fixes
 `b3efa5d`, `63e9848` and `8ce8a1a`. Those hashes share no history with the
-v0.4.1 and v0.5.0 tags on GitHub, so whether v0.5.0 contains the fixes is
+v0.4.1 and v0.5.0 tags on GitHub, so whether v0.5.0 and later contain the fixes is
 **not verified**; re-run 15/16 before saying the sink lag is gone.
 
 **Overhead:** `Server-Timing: gateway` (arrival until the upstream request is
