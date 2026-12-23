@@ -1,6 +1,6 @@
 # GoModel
 
-**Image:** `enterpilot/gomodel@sha256:4ba44c41…` (GoModel v0.2.9), a single Go
+**Image:** `enterpilot/gomodel@sha256:c9117cf5…` (GoModel v0.2.14), a single Go
 binary on a distroless nonroot base with an embedded dashboard. In `governance`
 mode (default) it connects to the rig's Postgres (`STORAGE_TYPE=postgresql`); in
 `relay` mode it uses a local SQLite file under `/app/data` (a named volume,

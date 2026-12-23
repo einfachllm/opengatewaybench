@@ -685,6 +685,41 @@ print(json.dumps({"drained": (pts[-1]["queue_depth"] == 0) if pts else None,
 PY
 }
 
+# Write usage-after.json once the usage rows have settled. Most targets expose no
+# queue depth, and several write rows in periodic batches, so a single query right
+# after the load reports rows that are merely late as lost. Poll until the tokens
+# match the fake upstream, or the row count has not moved for USAGE_STABLE_SECS,
+# or USAGE_SETTLE_TIMEOUT passes.
+settle_usage_rows() {
+  local dir="$1" state="" start=$SECONDS last_change=$SECONDS prev="" rows done_flag
+  while :; do
+    target_query_usage >"$dir/usage-after.json" || true
+    state="$(python3 - "$dir" <<'PY' 2>/dev/null || echo "0 1"
+import json, os, sys
+d = sys.argv[1]
+def load(name):
+    try:
+        return json.load(open(os.path.join(d, name)))
+    except Exception:
+        return {}
+before, after = load("usage-before.json"), load("usage-after.json")
+fb, fa = load("fake-stats-before.json"), load("fake-stats-after.json")
+if not after.get("supported"):
+    print(0, 1); raise SystemExit
+got = after.get("total_tokens", 0) - before.get("total_tokens", 0)
+want = (fa.get("totals") or {}).get("total_tokens", 0) - (fb.get("totals") or {}).get("total_tokens", 0)
+print(after.get("rows", 0), 1 if got >= want else 0)
+PY
+)"
+    read -r rows done_flag <<<"$state"
+    [[ "$done_flag" == 1 ]] && break
+    [[ "$rows" != "$prev" ]] && { prev="$rows"; last_change=$SECONDS; }
+    ((SECONDS - last_change >= ${USAGE_STABLE_SECS:-20})) && break
+    ((SECONDS - start >= ${USAGE_SETTLE_TIMEOUT:-180})) && { log "warn: usage rows still arriving after ${USAGE_SETTLE_TIMEOUT:-180}s"; break; }
+    sleep 2
+  done
+}
+
 resolve_scenario() {
   local matches=() ext_matches=()
   mapfile -t matches < <(cd "$HERE/scenarios" && ls -1 "$1"*.js 2>/dev/null || true)
@@ -1033,7 +1068,7 @@ run_once() {
     # that a real backlog outruns. Neither below affects measurement integrity:
     # the sampler and k6 are already stopped, so latency & CPU stats are frozen.
     drain_usage_sink "$dir/sink-drain.json"
-    target_query_usage >"$dir/usage-after.json" || true
+    settle_usage_rows "$dir"
     # Post-drain scrape: depth should now be ~0; rows written = delta of
     # usage-before/after, which should reconcile with fake-llm ground truth.
     scrape_sink_metrics "$dir/sink-after-drain.json" || true

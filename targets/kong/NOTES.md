@@ -1,6 +1,6 @@
 # Kong Gateway OSS
 
-**Image:** `kong@sha256:e9b87ddd0e60…` (Kong Gateway OSS 3.9.5), pinned by
+**Image:** `kong@sha256:f39e2df1b00f…` (Kong Gateway OSS 3.9.5), pinned by
 digest. Kong OSS 3.9.5 is the last open-source release (EOL 2025-12-12).
 
 **Setup:** DB-less declarative config (`kong.yaml`), so there is no Kong

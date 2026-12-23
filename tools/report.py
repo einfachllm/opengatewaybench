@@ -1025,11 +1025,14 @@ def cmd_run(run_dir):
     L.append("|---" * (len(KEYS) + 7) + "|")
     figs = [figures(r) for r in results]
     for r, f in zip(results, figs):
+        # A ramp's thresholds always pass; its result is the best step below.
+        slo = ("n/a (ramp)" if r["plan"].get("kind") == "stepped"
+               else "pass" if r["meta"].get("thresholds_passed") else "miss")
         cells = [pct(f[k]) if k == "error_rate" else fmt(f[k], 2 if "gw_" in k else 1) for k, _ in KEYS]
         L.append(f"| {os.path.basename(r['dir'])} | " + " | ".join(cells)
                  + f" | {fmt(f.get('gw_cpu_avg_pct'))}% | {fmt(f.get('stack_cpu_avg_pct'))}%"
                  + f" | {fmt(f.get('rps_per_stack_cpu_pct'), 2)} | {fmt(f.get('gw_mem_max_mib'))} MiB | {fmt(f['dropped_iterations'])}"
-                 + f" | {'pass' if r['meta'].get('thresholds_passed') else 'miss'} |")
+                 + f" | {slo} |")
     all_keys = sorted({k for f in figs for k in f})
     medians = {k: med([f.get(k) for f in figs]) for k in all_keys}
     cells = [pct(medians[k]) if k == "error_rate" else fmt(medians[k], 2 if "gw_" in k else 1) for k, _ in KEYS]

@@ -1,4 +1,4 @@
-# Target "litellm": LiteLLM's proxy, pinned by digest to v1.112.0.
+# Target "litellm": LiteLLM's proxy, pinned by digest to v1.115.0.
 #
 # The image is the standalone proxy from Docker Hub, not the older
 # ghcr.io/berriai/litellm-database (whose newest tag is v1.110.4). Virtual
@@ -12,7 +12,7 @@
 
 services:
   gateway:
-    image: litellm/litellm@sha256:7e26f198655a9c3f5e920a3de3f99cb6a12d8e9ace2fa6259a95909f1f208dcd
+    image: litellm/litellm@sha256:985c86adab944dc7d8dc88ff8a1b8d325c221b196c965ab1747f29eb5a33fc07
     # The entrypoint routes an argument starting with "-" to the proxy.
     command: ["--config", "/app/config.yaml", "--port", "8000", "--num_workers", "${LITELLM_WORKERS:-1}"]
     environment:
@@ -55,7 +55,7 @@ services:
   # One-shot: Prisma migrations for LiteLLM's virtual-key tables. target.sh
   # runs this between "postgres healthy" and "gateway up".
   migrations:
-    image: litellm/litellm@sha256:7e26f198655a9c3f5e920a3de3f99cb6a12d8e9ace2fa6259a95909f1f208dcd
+    image: litellm/litellm@sha256:985c86adab944dc7d8dc88ff8a1b8d325c221b196c965ab1747f29eb5a33fc07
     profiles: ["tools"]
     command: ["migrations"]
     environment:

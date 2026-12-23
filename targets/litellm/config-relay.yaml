@@ -60,6 +60,10 @@ router_settings:
 
 litellm_settings:
   drop_params: true
+  use_chat_completions_url_for_anthropic_messages: true
+
+# These two are general_settings keys. Under litellm_settings the proxy ignores
+# them and still writes one LiteLLM_SpendLogs row per request.
+general_settings:
   disable_spend_logs: true
   disable_error_logs: true
-  use_chat_completions_url_for_anthropic_messages: true

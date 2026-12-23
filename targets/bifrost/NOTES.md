@@ -1,6 +1,6 @@
 # Bifrost
 
-**Image:** `maximhq/bifrost@sha256:5d36913f…` (Bifrost OSS v2.7.0), pinned by
+**Image:** `maximhq/bifrost@sha256:1d0a243b…` (Bifrost OSS v2.9.2), pinned by
 index digest. One Go process behind the rig's fake upstream.
 
 **Setup:** Unlike the Portkey OSS build, Bifrost authenticates inbound traffic:

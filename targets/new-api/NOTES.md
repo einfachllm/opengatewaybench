@@ -1,6 +1,6 @@
 # New API
 
-**Image:** `calciumion/new-api@sha256:3015ce453f9a…` (New API v1.0.0-rc.52),
+**Image:** `calciumion/new-api@sha256:23e75ce025da…` (New API v1.0.0-rc.53),
 pinned by digest. One Go process with its own user/channel/token store.
 
 **Setup:** New API has no config file: a fresh database needs one OpenAI-type

@@ -46,13 +46,13 @@ and one directory per repetition. Use `./run.sh compare A B` for an A/B diff.
 
 | target | image | key | gateway budget |
 |---|---|---|---|
-| `einfachllm` | `ghcr.io/einfachllm/einfachllm@sha256:8cfb0bc3…` (v0.4.0) | `POST /admin/keys` | profile (`512m`) |
-| `litellm` | `litellm/litellm@sha256:7e26f198…` (v1.112.0) | `POST /key/generate` | `LITELLM_MEM` (`5g`) |
-| `bifrost` | `maximhq/bifrost@sha256:5d36913f…` (v2.7.0 OSS) | static virtual key in `config.json` | `BIFROST_MEM` (`512m`) |
-| `kong` | `kong@sha256:e9b87ddd0e60…` (3.9.5 OSS) | static HS256 JWT | `KONG_MEM` (`1g`) |
-| `new-api` | `calciumion/new-api@sha256:3015ce453f9a…` (v1.0.0-rc.52) | Admin API seed | `NEWAPI_MEM` (`1g`) |
+| `einfachllm` | `ghcr.io/einfachllm/einfachllm@sha256:6d6bfe08…` (v0.5.0) | `POST /admin/keys` | profile (`512m`) |
+| `litellm` | `litellm/litellm@sha256:985c86ad…` (v1.115.0) | `POST /key/generate` | `LITELLM_MEM` (`5g`) |
+| `bifrost` | `maximhq/bifrost@sha256:1d0a243b…` (v2.9.2 OSS) | static virtual key in `config.json` | `BIFROST_MEM` (`512m`) |
+| `kong` | `kong@sha256:f39e2df1b00f…` (3.9.5 OSS) | static HS256 JWT | `KONG_MEM` (`1g`) |
+| `new-api` | `calciumion/new-api@sha256:23e75ce025da…` (v1.0.0-rc.53) | Admin API seed | `NEWAPI_MEM` (`1g`) |
 | `portkey` | `portkeyai/gateway@sha256:97f094d9…` (v1.15.2 OSS) | none (no inbound auth in OSS) | `PORTKEY_MEM` (`512m`) |
-| `gomodel` | `enterpilot/gomodel@sha256:4ba44c41…` (v0.2.9) | `POST /admin/auth-keys` | profile (`512m`) |
+| `gomodel` | `enterpilot/gomodel@sha256:c9117cf5…` (v0.2.14) | `POST /admin/auth-keys` | profile (`512m`) |
 | `agentgateway` | `cr.agentgateway.dev/agentgateway@sha256:d6298255…` (v1.8.1) | static virtual key in `config.yaml` | `AGENTGATEWAY_MEM` (`512m`) |
 
 Every target carries its own memory default because a runtime that does not fit

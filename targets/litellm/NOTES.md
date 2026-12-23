@@ -1,6 +1,6 @@
 # LiteLLM
 
-**Image:** `litellm/litellm@sha256:7e26f198…` (v1.112.0), the standalone proxy
+**Image:** `litellm/litellm@sha256:985c86ad…` (v1.115.0), the standalone proxy
 from Docker Hub, single process. Virtual keys need Postgres, so the target
 shares the rig's Postgres; a `migrations` service runs Prisma before the proxy
 starts.

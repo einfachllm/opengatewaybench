@@ -21,7 +21,8 @@ export interface Run {
   repetitions: number
   started_utc: string
   finished_utc: string
-  slo_passed: boolean
+  /** null for a stepped ramp: its result is `extended.best_step_target`. */
+  slo_passed: boolean | null
   k6_exit_code: number | null
   k6_exit_codes?: Array<number | null>
   harness: { commit: string; branch: string; dirty: boolean }
@@ -309,10 +310,11 @@ export function offeredLoadLabel(runs: Run[]): string {
  * A target saturated when it could not hold the offered load: for a rate
  * scenario that is delivering less than 90% of the offered rate; for a
  * closed-loop concurrency scenario there is no rate to fall short of, so the
- * run's SLO outcome is the signal; for a stepped ramp it is failing even the
- * first step within SLO (no `best_step_target`).
+ * run's SLO outcome is the signal; for a stepped ramp (`slo_passed` is null, in
+ * either unit) it is failing even the first step (no `best_step_target`).
  */
 export function isSaturated(run: Run, rate: number): boolean {
+  if (run.slo_passed === null) return typeof run.extended?.best_step_target !== 'number'
   if ((run.load_unit || 'req/s') === 'VUs') return run.slo_passed === false
   if (run.load_target == null && (run.params?.START_RATE || run.scenario?.includes('ramp'))) {
     return typeof run.extended?.best_step_target !== 'number'

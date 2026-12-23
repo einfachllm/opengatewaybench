@@ -140,5 +140,5 @@ PY
 }
 
 target_version() {
-  echo "einfachllm v0.4.0 (ghcr.io/einfachllm/einfachllm@sha256:8cfb0bc3…)"
+  echo "einfachllm v0.5.0 (ghcr.io/einfachllm/einfachllm@sha256:6d6bfe08…)"
 }

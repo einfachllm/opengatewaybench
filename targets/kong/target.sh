@@ -76,5 +76,5 @@ PY
 }
 
 target_version() {
-  echo "kong 3.9.5 OSS (kong@sha256:e9b87ddd0e60…), DB-less, ai-proxy preserve"
+  echo "kong 3.9.5 OSS (kong@sha256:f39e2df1b00f…), DB-less, ai-proxy preserve"
 }

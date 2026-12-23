@@ -68,7 +68,7 @@ const notes = computed(() => {
     out.push({
       severity: 'warn',
       title: 'Knee not reached',
-      body: `${names(uncapped)} sustained every step up to the plan ceiling of ${ceil} req/s. The knee is higher than the ramp measured — "max sustainable" here is an upper bound, not a break point.`,
+      body: `${names(uncapped)} sustained every step up to the plan ceiling of ${ceil} req/s. The knee is higher than the ramp measured — "max sustainable" here is a lower bound, not a break point.`,
     })
   }
   const src = runs.filter(builtFromSource)

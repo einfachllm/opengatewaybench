@@ -28,8 +28,38 @@ invalidates earlier runs, the entry says so.
 - `CHANGELOG.md` and a matching site page so readers can see what changed and
   when.
 
+### Fixed
+
+- **LiteLLM relay runs were not relay runs.** `disable_spend_logs` and
+  `disable_error_logs` sat under `litellm_settings`, where the proxy ignores
+  them; they are `general_settings` keys. Observed on v1.115.0: one
+  `LiteLLM_SpendLogs` row per request in relay mode, none after the move. The
+  earlier published litellm relay cells used the same config, so read them as
+  governance-like until they are re-run.
+- **Late usage rows were counted as lost.** The harness queried the usage table
+  once, right after the load, for targets that expose no queue depth. It now
+  polls until the tokens match the upstream or the row count stops moving
+  (`USAGE_STABLE_SECS`, `USAGE_SETTLE_TIMEOUT`). At 20 req/s litellm went from a
+  reported 12-17% loss to 0%. Earlier litellm loss figures are not reliable.
+- **Ramps no longer claim an SLO pass.** `slo_passed` was derived from k6
+  thresholds, which always pass on a stepped scenario, so it was `true` even for
+  a ramp with 53% errors. It is now `null` for stepped runs, new campaign
+  reports print `n/a (ramp)`, and the published `03` data is corrected. The
+  result of a ramp is `best_step_target`; no measured number changed. Raw
+  `report.md` files published earlier keep their old `pass` label.
+- The "Knee not reached" note on the results page called the highest step an
+  upper bound; it is a lower bound.
+- `BACKLOG.md`: bifrost governance does break inside the `capacity` ramp (at
+  6,500 req/s), ~544 req/s on `small` is a ramp average rather than a cap, and
+  k6 was not near its CPU quota at 7,500 req/s.
+
 ### Changed
 
+- **Pins moved to the newest stable releases (2026-12-23):** einfachllm v0.5.0,
+  litellm v1.115.0, bifrost v2.9.2, new-api v1.0.0-rc.53, gomodel v0.2.14, and
+  the rebuilt kong 3.9.5 image. agentgateway v1.8.1 and portkey v1.15.2 were
+  already current. Runs on the old digests are not comparable with new ones.
+- bifrost and gomodel now report usage accounting in the governance tier.
 - **Publish provenance is stricter.** `tools/publish.py` now refuses a run whose
   `target_version` says `local build` / `built from this checkout` even when
   Docker recorded a content digest, and refuses a repetition set whose reps ran

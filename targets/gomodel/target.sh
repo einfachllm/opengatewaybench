@@ -75,8 +75,29 @@ print(json.dumps(keys))
 PY
 }
 
+target_query_usage() {
+  if [[ "$TARGET_TIER" != "governance" ]]; then
+    echo '{"supported": false, "reason": "no_usage_rows_in_relay_mode"}'
+    return 0
+  fi
+  local row
+  row="$(compose exec -T postgres psql -U einfachllm -d einfachllm -At -c \
+    'SELECT COUNT(*), COALESCE(SUM(input_tokens),0), COALESCE(SUM(output_tokens),0), COALESCE(SUM(total_tokens),0) FROM usage;' 2>/dev/null | head -n1 || true)"
+  python3 - "$row" <<'PY'
+import json, sys
+parts = sys.argv[1].strip().split("|")
+if len(parts) == 4:
+    rows, prompt, completion, total = (int(p) for p in parts)
+    print(json.dumps({"supported": True, "table": "usage", "rows": rows,
+                      "prompt_tokens": prompt, "completion_tokens": completion,
+                      "total_tokens": total}))
+else:
+    print(json.dumps({"supported": False}))
+PY
+}
+
 target_version() {
   local mode_desc="Postgres usage+metadata logs on, bodies off"
   [[ "$TARGET_TIER" == "relay" ]] && mode_desc="SQLite auth only, logging+usage off"
-  echo "GoModel v0.2.9 (enterpilot/gomodel@sha256:4ba44c41…), single Go binary, ${mode_desc}"
+  echo "GoModel v0.2.14 (enterpilot/gomodel@sha256:c9117cf5…), single Go binary, ${mode_desc}"
 }

@@ -18,7 +18,7 @@ Core (`scenarios/00..04`), `small` profile, 3 reps, all targets:
 | `00-baseline-fake` | done | floor for net latency; refresh whenever the core set is re-run |
 | `01-chat-nonstream` | in progress | 3-rep v0.4.0 runs exist for the 2026-12-05 set; a fresh campaign is running |
 | `02-chat-stream` | in progress | same |
-| `03-ramp-to-break` | deferred | the Dec 5 `capacity` set has 1 rep per target. `03` is **not** being run for now (decision 2026-12-07). On `small` the 2 GiB k6 generator is OOM-killed (exit 137) by any target that queues (portkey), and 1 core caps every target at ~544 req/s, so `small` cannot show a real knee. Do not publish a `small` `03` as the ramp number |
+| `03-ramp-to-break` | stale | the published `capacity` set (Dec 5-9) has 1 rep per gateway/tier on the old pins; a 20-step campaign (500..19,500 req/s) on the new pins was stopped on 2026-12-23 after 1 relay rep each for bifrost, agentgateway, portkey and gomodel; the rest is open. On `small` the 2 GiB k6 generator is OOM-killed (exit 137) by a target that queues (portkey). Do not read `small` `03` as the ramp number; see the open issue below |
 | `04-agentic-payloads` | in progress | same as 01/02 |
 
 Extended (`scenarios/extended/05..16`):
@@ -42,13 +42,13 @@ Extended (`scenarios/extended/05..16`):
 
 | target | version | state |
 |---|---|---|
-| `einfachllm` | v0.4.0 `8cfb0bc3…` | core done on 2026-12-05; extended 14..16 partial. Multi-pod 15/16 measure v0.4.0's sink lag (see `results/BUG-usage-sink-deadlock.md`), not the post-release fixes |
-| `litellm` | v1.112.0 `7e26f198…` | core done; needs 5 GiB, restored after PR #25. `LITELLM_RUST_FIRST=true` serves Messages (08/09) in Rust from a Claude-only config; chat (01/02/04) stays on Python |
-| `bifrost` | v2.7.0 `5d36913f…` | core done, both tiers |
-| `kong` | 3.9.5 `e9b87ddd…` | core done; EOL 2025-12-12 |
-| `new-api` | v1.0.0-rc.52 | core done (governance only) |
+| `einfachllm` | v0.5.0 `6d6bfe08…` | **stale**, core measured on v0.4.0; extended 14..16 partial. Multi-pod 15/16 measure v0.4.0's sink lag (see `results/BUG-usage-sink-deadlock.md`), not the post-release fixes |
+| `litellm` | v1.115.0 `985c86ad…` | **stale**, core measured on v1.112.0, relay cells with spend logs on by mistake; needs 5 GiB, restored after PR #25. `LITELLM_RUST_FIRST=true` serves Messages (08/09) in Rust from a Claude-only config; chat (01/02/04) stays on Python |
+| `bifrost` | v2.9.2 `1d0a243b…` | **stale**, core measured on v2.7.0 |
+| `kong` | 3.9.5 `f39e2df1…` | **stale**, core measured on the previous image build; EOL 2025-12-12 |
+| `new-api` | v1.0.0-rc.53 | **stale**, core measured on rc.52 (governance only) |
 | `portkey` | v1.15.2 `97f094d9…` | core done (relay only) |
-| `gomodel` | v0.2.9 `4ba44c41…` | core done, both tiers |
+| `gomodel` | v0.2.14 `c9117cf5…` | **stale**, core measured on v0.2.9 |
 | `agentgateway` | v1.8.1 `d6298255…` | new; core runs in the current campaign |
 
 ## Open issues
@@ -65,10 +65,15 @@ Extended (`scenarios/extended/05..16`):
   digests; keep it that way when adding targets.
 - **Rate limits are off** in both tiers except litellm's `fake-limited` config
   used by scenario 07, so 01/02/04 are pure throughput.
-- **`03-ramp-to-break` is deferred.** It is not being run. If it is resumed, it
-  must use `-p capacity` (8 GiB k6, 8 cores): the `small` profile's 2 GiB / 1-core
-  generator is OOM-killed (exit 137) by a queuing target (portkey), and 1 core
-  pins every target at ~544 req/s. `01/02/04` are fine on `small`.
+- **`03-ramp-to-break` needs the big generator.** It must use
+  `-p capacity` (8 GiB k6, 8 cores): the `small` profile's 2 GiB generator is
+  OOM-killed (exit 137) by a queuing target (portkey). The ~544 req/s that
+  `small` reports is the average over the whole 100..1,000 ramp, not a cap: the
+  fast gateways delivered the full 1,000 req/s at the top step. Their p99 still
+  climbs to 25-112 ms there while average k6, gateway and fake-llm CPU all stay
+  below their quotas; the cause is not established. `01/02/04` are fine on `small`.
+- **The `small` `03` cell is still on the site** (nine gateway/tier runs),
+  although it should not be read as the ramp number. Decide: remove or caveat.
 
 ## Suggested order
 
@@ -88,11 +93,16 @@ gateways are the tell. `publish.py` therefore excludes `("03-ramp-to-break.js",
 as reference.
 
 The published ramp is the `capacity` cell, which uses `500/1000/8` (500..7,500
-req/s). Even there, the fastest gateways (agentgateway, bifrost, gomodel,
-einfachllm, kong) sustain the full 7,500 with p99 < 25 ms, so their knee is
-above the plan ceiling — `site/results.md` shows a "Knee not reached" caveat for
-them. Only litellm, new-api and portkey break inside the plan.
+req/s). Even there, agentgateway and gomodel (both tiers), einfachllm
+(governance), and bifrost and kong (relay) sustain the full 7,500 with p99
+< 25 ms, so their knee is above the plan ceiling — `site/results.md` shows a
+"Knee not reached" caveat for them. kong is close to it (p99 24.5 ms at 7,500).
+bifrost in governance breaks inside the plan: 5,500 passes, 6,500 misses with
+p99 25.4 ms. new-api (best 500) and portkey (best 1,500) also break inside it,
+and litellm misses the SLO at the first step in both tiers.
 
 One repetition per gateway on `capacity` is intentional. To measure knees for
-the fast gateways, raise the plan (e.g. `STEPS=20`) *and* the generator, since
-k6's 8 cores cap out around 7,500-8,000 req/s and would become the bottleneck.
+the fast gateways, raise the plan (e.g. `STEPS=20`). The generator had headroom
+at 7,500 req/s: k6 averaged 209-413% of its 800% CPU quota there across the
+gateways that held the rate. Its real ceiling is unmeasured, so check k6 CPU in
+`stats.csv` before reading a higher knee as the gateway's.

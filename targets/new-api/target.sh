@@ -206,5 +206,5 @@ PY
 }
 
 target_version() {
-  echo "new-api v1.0.0-rc.52 (calciumion/new-api@sha256:3015ce453f9a…)"
+  echo "new-api v1.0.0-rc.53 (calciumion/new-api@sha256:23e75ce025da…)"
 }

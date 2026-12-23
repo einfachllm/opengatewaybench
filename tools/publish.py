@@ -198,6 +198,23 @@ def resolve_tier(base_target, meta):
     return DEFAULT_TIER.get(base_target, "relay")
 
 
+def is_stepped(rep_dir):
+    """True when the repetition ran a step plan (a ramp), per its k6 summary."""
+    summary = load_json(os.path.join(rep_dir, "summary.json"), {}) or {}
+    return (summary.get("loadtest_plan") or {}).get("kind") == "stepped"
+
+
+def slo_outcome(reps, metas):
+    """Whether every repetition met the SLO, or None for a stepped ramp.
+
+    A ramp's k6 thresholds only collect metrics and always pass, so they say
+    nothing about the SLO. Its result is `best_step_target`.
+    """
+    if any(is_stepped(r) for r in reps):
+        return None
+    return all(bool(m.get("thresholds_passed")) for m in metas)
+
+
 def run_record(run_dir):
     reps = rep_dirs(run_dir)
     metas = [load_json(os.path.join(r, "meta.json"), {}) or {} for r in reps]
@@ -241,7 +258,7 @@ def run_record(run_dir):
 
     started = first.get("started_utc") or ""
     finished = metas[-1].get("finished_utc") or first.get("finished_utc") or ""
-    slo_passed = all(bool(m.get("thresholds_passed")) for m in metas)
+    slo_passed = slo_outcome(reps, metas)
     exit_codes = [m.get("k6_exit_code") for m in metas]
     k6_exit_code = next((c for c in exit_codes if c not in (0, None)), 0)
     scenario_name = first.get("scenario") or ""

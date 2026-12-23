@@ -133,5 +133,5 @@ PY
 target_version() {
   local mode_desc="spend logs on"
   [[ "$TARGET_TIER" == "relay" ]] && mode_desc="spend logs off"
-  echo "litellm v1.112.0 (litellm/litellm@sha256:7e26f198655a…), workers=${LITELLM_WORKERS}, ${mode_desc}"
+  echo "litellm v1.115.0 (litellm/litellm@sha256:985c86adab94…), workers=${LITELLM_WORKERS}, ${mode_desc}"
 }

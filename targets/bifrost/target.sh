@@ -60,8 +60,29 @@ print(json.dumps([config["governance"]["virtual_keys"][0]["value"]]))
 PY
 }
 
+target_query_usage() {
+  if [[ "$TARGET_TIER" != "governance" ]]; then
+    echo '{"supported": false, "reason": "no_usage_rows_in_relay_mode"}'
+    return 0
+  fi
+  local row
+  row="$(compose exec -T postgres psql -U einfachllm -d einfachllm -At -c \
+    'SELECT COUNT(*), COALESCE(SUM(prompt_tokens),0), COALESCE(SUM(completion_tokens),0), COALESCE(SUM(total_tokens),0) FROM logs;' 2>/dev/null | head -n1 || true)"
+  python3 - "$row" <<'PY'
+import json, sys
+parts = sys.argv[1].strip().split("|")
+if len(parts) == 4:
+    rows, prompt, completion, total = (int(p) for p in parts)
+    print(json.dumps({"supported": True, "table": "logs", "rows": rows,
+                      "prompt_tokens": prompt, "completion_tokens": completion,
+                      "total_tokens": total}))
+else:
+    print(json.dumps({"supported": False}))
+PY
+}
+
 target_version() {
   local log_desc="SQLite config store, request logging off"
   [[ "$TARGET_TIER" == "governance" ]] && log_desc="Postgres config+logs store, content logging off"
-  echo "bifrost v2.7.0 OSS (maximhq/bifrost@sha256:5d36913f…), single process, virtual-key auth, ${log_desc}"
+  echo "bifrost v2.9.2 OSS (maximhq/bifrost@sha256:1d0a243b…), single process, virtual-key auth, ${log_desc}"
 }
