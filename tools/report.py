@@ -200,6 +200,26 @@ def image_footprint(meta):
     }
 
 
+def trim_aborted_plan(plan, summary):
+    """Cut a ramp that stopped early down to the part that ran.
+
+    An aborted ramp (STOP_AFTER_FAILED) has fewer steps and seconds than its plan
+    says. Rates over the planned duration would be too low, and steps that never
+    ran would read as failures at 0 req/s.
+    """
+    ran = ((summary.get("state") or {}).get("testRunDurationMs") or 0) / 1000.0
+    planned = plan.get("main_seconds") or 0
+    steps = plan.get("steps") or []
+    if plan.get("kind") != "stepped" or not steps or not ran or ran >= planned - 1:
+        return plan
+    period = planned / len(steps)
+    out = dict(plan)
+    out["planned_steps"] = len(steps)
+    out["main_seconds"] = ran
+    out["steps"] = [s for i, s in enumerate(steps) if (i + 1) * period <= ran + 1]
+    return out
+
+
 def measured_bounds(meta, plan):
     """Epoch bounds of the measured phase, or None when not recorded."""
     try:
@@ -551,7 +571,7 @@ def analyse(d):
     if summary is None:
         raise SystemExit(f"{d}: no summary.json")
     meta = _load_json(os.path.join(d, "meta.json"), {}) or {}
-    plan = summary.get("loadtest_plan", {})
+    plan = trim_aborted_plan(summary.get("loadtest_plan", {}), summary)
     slo = plan.get("slo", {"p99_ms": 1000, "error_rate": 0.01})
     res = {
         "dir": d,

@@ -335,6 +335,16 @@ SINGLE_TARGET_SCENARIOS = {
     "16-sink-capacity.js",
 }
 
+# The published set (METHODOLOGY.md). Every other scenario stays runnable and its
+# runs stay under results/, but it is not part of the comparison.
+PUBLISHED_SCENARIOS = {
+    "00-baseline-fake.js",
+    "03-ramp-to-break.js",
+    "04-agentic-payloads.js",
+    "12-failover-chaos.js",
+    "13-chat-stream-concurrency.js",
+}
+
 # A cell whose step plan ends below every gateway's limit is not a ramp
 # measurement: best_step_target is just the last configured step. Exclude these
 # by (scenario, profile) until re-run with a plan that reaches a real knee.
@@ -509,6 +519,10 @@ def main(argv):
             skipped.append({"run": run, "reason": reason})
             continue
         rec = run_record(run)
+        if rec["scenario"] not in PUBLISHED_SCENARIOS | SINGLE_TARGET_SCENARIOS:
+            skipped.append({"run": run, "reason": "not in the published set "
+                                                  "(PUBLISHED_SCENARIOS)"})
+            continue
         if rec["scenario"] in SINGLE_TARGET_SCENARIOS:
             skipped.append({"run": run, "reason": "single-target scenario, not published "
                                                   "(SINGLE_TARGET_SCENARIOS)"})

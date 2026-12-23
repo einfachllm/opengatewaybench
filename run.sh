@@ -124,7 +124,7 @@ reset_target_hooks() {
   unset TARGET_HEALTH_PATH TARGET_START_TIMEOUT TARGET_METRICS_PATH TARGET_LB_SERVICE
   unset TARGET_STAT_SERVICES TARGET_MEM_VAR TARGET_MEM_DEFAULT TARGET_TIER TARGET_SUPPORTED_MODES
   unset TARGET_K6_ENV TARGET_MESSAGES_K6_ENV TARGET_RESPONSES_K6_ENV TARGET_SMOKE_HEADERS
-  unset TARGET_MESSAGES_CONFIG_ENV TARGET_SCENARIO_MODES
+  unset TARGET_MESSAGES_CONFIG_ENV TARGET_FAILOVER_CONFIG_ENV TARGET_FAILOVER_K6_ENV TARGET_SCENARIO_MODES
   unset -f target_build target_pre_up target_mint_key target_mint_keys target_query_usage target_version 2>/dev/null || true
 }
 
@@ -973,6 +973,14 @@ run_once() {
   if [[ "$scenario_name" == *messages* && -n "${TARGET_MESSAGES_CONFIG_ENV+x}" ]]; then
     TARGET_CONFIG_FILE_ENV="${TARGET_MESSAGES_CONFIG_ENV[0]}"
     TARGET_CONFIG_FILE_VALUE="${TARGET_MESSAGES_CONFIG_ENV[1]}"
+  fi
+  # Failover: some gateways take the fallback chain from the request, and some
+  # need a config whose retry policy would slow down every other scenario.
+  [[ "$scenario_name" == *failover* && -n "${TARGET_FAILOVER_K6_ENV+x}" ]] \
+    && run_env+=("${TARGET_FAILOVER_K6_ENV[@]}")
+  if [[ "$scenario_name" == *failover* && -n "${TARGET_FAILOVER_CONFIG_ENV+x}" ]]; then
+    TARGET_CONFIG_FILE_ENV="${TARGET_FAILOVER_CONFIG_ENV[0]}"
+    TARGET_CONFIG_FILE_VALUE="${TARGET_FAILOVER_CONFIG_ENV[1]}"
   fi
   [[ "$scenario_name" == *responses* && -n "${TARGET_RESPONSES_K6_ENV+x}" ]] \
     && run_env+=("${TARGET_RESPONSES_K6_ENV[@]}")

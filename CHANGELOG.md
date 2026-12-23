@@ -28,6 +28,26 @@ invalidates earlier runs, the entry says so.
 - `CHANGELOG.md` and a matching site page so readers can see what changed and
   when.
 
+### Methodology change (2026-12-23)
+
+- **Five published scenarios instead of eight:** `00`, `03`, `04`, `12`, `13`,
+  all on `capacity`, two repetitions. `publish` refuses the rest
+  (`PUBLISHED_SCENARIOS`). Earlier data is not comparable.
+- `03` ramps 500 to 25,000 req/s in ten uneven steps (`LEVELS`); `04` is now a
+  ramp (500 to 10,000 req/s) and `fake-tools` answers
+  without delay; `13` goes from 500 to 6,500 streams with a 3 s SLO.
+- The `capacity` profile gives `fake-llm` 5 cores instead of 2: at 2 it, not the
+  gateway, was the limit at about 2,200 paced streams.
+- Ramps stop after three steps from the first miss (`STOP_AFTER_FAILED`).
+- `LEVELS` is implemented for k6 only; `-g native` still uses the old step plan, so
+  do not mix the two generators.
+- The site keeps listing the old target versions until results on the new pins are
+  published.
+- **`12` now tests failover on every gateway that has it.** Before, only
+  einfachllm and litellm had a fallback chain; on the others `fake-failover`
+  reached a healthy upstream and would have passed without failing over. kong OSS
+  has no model failover and is N/A.
+
 ### Fixed
 
 - **LiteLLM relay runs were not relay runs.** `disable_spend_logs` and

@@ -27,10 +27,12 @@ TARGET_MEM_DEFAULT=512m
 
 if [[ "${GATEWAY_MODE:-}" == "governance" ]]; then
   export AGENTGATEWAY_CONFIG_FILE=config-governance.yaml
+  TARGET_FAILOVER_CONFIG_ENV=( AGENTGATEWAY_CONFIG_FILE config-governance-failover.yaml )
   TARGET_TIER=governance
   TARGET_STAT_SERVICES="gateway postgres fake-llm"
 else
   export AGENTGATEWAY_CONFIG_FILE=config.yaml
+  TARGET_FAILOVER_CONFIG_ENV=( AGENTGATEWAY_CONFIG_FILE config-failover.yaml )
   TARGET_TIER=relay
   TARGET_STAT_SERVICES="gateway fake-llm"
 fi

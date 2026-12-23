@@ -11,7 +11,7 @@ to it. The rules that keep a comparison honest are in
 [`CHANGELOG.md`](CHANGELOG.md), and what is measured or still open is in
 [`BACKLOG.md`](BACKLOG.md).
 
-**Status:** Eight configured targets (`einfachllm`, `litellm`, `bifrost`, `kong`, `new-api`, `portkey`, `gomodel`, `agentgateway`), **5 core scenarios** (`00` rig baseline, `01` chat non-stream, `02` chat SSE stream, `03` capacity ramp, `04` 64 KiB + 24-tool agentic payloads), and **12 extended scenarios** (`scenarios/extended/05..16`: soak, multi-tenant DB audit, rate limits, Anthropic Messages, OpenAI Responses, chaos failover, streamed concurrency, and three einfachllm-only budget/sink-capacity scenarios `14..16`). Campaigns enforce strict **`relay`** (zero per-request DB writes) or **`governance`** (Postgres usage metadata, no prompt-body logging) tiers.
+**Status:** Eight configured targets (`einfachllm`, `litellm`, `bifrost`, `kong`, `new-api`, `portkey`, `gomodel`, `agentgateway`) and **five published scenarios** (`00` rig baseline, `03` capacity ramp, `04` agentic payload ramp, `12` failover, `13` concurrent streams), two repetitions each on the `capacity` profile. The other scenarios remain runnable but are not published. Campaigns enforce strict **`relay`** (zero per-request DB writes) or **`governance`** (Postgres usage metadata, no prompt-body logging) tiers.
 
 ## Quick start
 
@@ -25,13 +25,13 @@ cd opengatewaybench
 ./run.sh check  -p small -t einfachllm     # verify host, cores, and memory caps
 ./run.sh build  -t einfachllm              # pull pinned target image, build fake-llm
 
-# Run strict interleaved, randomized 3-round campaigns with Scenario 00 floor:
-./run.sh campaign 01 02 03 -m relay      -p small --repeat 3 --with-baseline
-./run.sh campaign 01 02 03 -m governance -p small --repeat 3 --with-baseline
+# Run the published set: interleaved, randomized, two rounds, per tier:
+./run.sh campaign 00 03 04 12 13 -m relay      -p capacity --repeat 2
+./run.sh campaign 00 03 04 12 13 -m governance -p capacity --repeat 2
 
 # Or run individual core / extended scenarios:
-./run.sh run 01 -p small -t litellm --mode relay --repeat 3
-./run.sh run 03 -p small -t einfachllm -g native
+./run.sh run 01 -p small -t litellm --mode relay --repeat 2
+./run.sh run 03 -p capacity -t einfachllm
 ./run.sh run 06 -p small -t einfachllm --repeat 3
 
 ./run.sh publish                           # publish every run under results/ (see below)

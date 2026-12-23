@@ -35,6 +35,11 @@ TARGET_MESSAGES_K6_ENV=(
   'MESSAGES_EXTRA_HEADERS={"x-portkey-provider":"anthropic","x-portkey-custom-host":"http://fake-llm:9000/v1"}'
 )
 
+# Portkey reads the fallback chain from the request's config header.
+TARGET_FAILOVER_K6_ENV=(
+  'EXTRA_HEADERS={"x-portkey-config":"{\"strategy\":{\"mode\":\"fallback\"},\"targets\":[{\"provider\":\"openai\",\"api_key\":\"fake\",\"custom_host\":\"http://fake-llm:9000/v1\",\"override_params\":{\"model\":\"fake-flaky\"}},{\"provider\":\"openai\",\"api_key\":\"fake\",\"custom_host\":\"http://fake-llm:9000/v1\",\"override_params\":{\"model\":\"fake-fast\"}}]}"}'
+)
+
 target_build() {
   # Pinned by digest in compose.yaml; nothing to compile locally.
   compose pull gateway

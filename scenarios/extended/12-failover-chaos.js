@@ -1,29 +1,35 @@
 // Scenario 12: upstream chaos, brownout & automatic failover resilience.
 //
 // Targets `fake-failover` by default (primary `fake-flaky` injecting seeded
-// PRNG 10% HTTP 503 errors -> fallback `fake-fast`), verifying whether the
+// PRNG 20% HTTP 500 errors -> fallback `fake-fast`), verifying whether the
 // gateway masks upstream 5xx faults cleanly (`http_req_failed` ~ 0%) and
 // measuring retry amplification (`fake_llm.requests / http_reqs`).
 // Override `-e MODEL=fake-brownout` to test tail-latency brownouts (10% 3s
 // stalls) or `-e MODEL=fake-stream-drop -e STREAM=true` to test mid-stream
 // TCP drops after partial SSE chunks.
 //
-// Knobs: RATE (req/s, default 100), DURATION (s, default 120), WARMUP (s,
-// default 20), DIALECT (default chat), MODEL (default fake-failover),
-// STREAM (default false), SLO_P99_MS (default 1000).
+// Knobs: RATE (req/s, default 500), DURATION (s, default 60), WARMUP (s,
+// default 10), DIALECT (default chat), MODEL (default fake-failover),
+// STREAM (default false), SLO_P99_MS (default 1000), EXTRA_BODY (JSON object
+// merged into the chat body, for a gateway whose fallback chain is a request
+// field). A target without failover is skipped, not scored.
 
 import {
-  dialectRequest, GATEWAY, envInt, envStr, envBool, constantRateScenarios,
+  dialectRequest, chatBody, GATEWAY, envInt, envStr, envBool, constantRateScenarios,
   mergeThresholds, reportThresholds, sloThresholds, completeCheckThreshold,
   summary, TREND_STATS,
 } from '../lib/common.js';
 
-const RATE = envInt('RATE', 100);
-const DURATION = envInt('DURATION', 120);
-const WARMUP = envInt('WARMUP', 20);
+const RATE = envInt('RATE', 500);
+const DURATION = envInt('DURATION', 60);
+const WARMUP = envInt('WARMUP', 10);
 const DIALECT = envStr('DIALECT', 'chat');
 const MODEL = envStr('MODEL', 'fake-failover');
 const STREAM = envBool('STREAM', false);
+const EXTRA_BODY = envStr('EXTRA_BODY', '');
+const BODY = EXTRA_BODY
+  ? JSON.stringify(Object.assign(JSON.parse(chatBody(MODEL, STREAM)), JSON.parse(EXTRA_BODY)))
+  : undefined;
 
 export const options = {
   scenarios: constantRateScenarios('run', RATE, DURATION, WARMUP, 0.25),
@@ -36,7 +42,7 @@ export const options = {
 };
 
 export function run() {
-  dialectRequest(GATEWAY, DIALECT, MODEL, STREAM);
+  dialectRequest(GATEWAY, DIALECT, MODEL, STREAM, { body: BODY });
 }
 
 export const handleSummary = summary({

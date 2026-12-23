@@ -444,6 +444,32 @@ export function constantRateScenarios(fn, rate, duration, warmup, expectSeconds 
   return scenarios;
 }
 
+// The load levels of a ramp: LEVELS ("500,1000,2000") when set, otherwise the
+// scenario's own list. Uneven steps keep a ramp short while still covering both
+// slow and fast gateways; the result is then "at least this level, and less than
+// the next one".
+export function rampLevels(defaults) {
+  const raw = envStr('LEVELS', '');
+  const levels = raw ? raw.split(',').map((x) => Number(x.trim())) : defaults;
+  if (!levels.length || levels.some((x, i) => !(x > 0) || (i > 0 && x <= levels[i - 1]))) {
+    throw new Error(`LEVELS must be increasing positive numbers, got "${raw}"`);
+  }
+  return levels;
+}
+
+export function levelStages(levels, ramp, hold) {
+  const stages = [];
+  for (const target of levels) {
+    if (ramp > 0) stages.push({ target, duration: `${ramp}s` });
+    stages.push({ target, duration: `${hold}s` });
+  }
+  return stages;
+}
+
+export function levelPlan(levels, hold, labelFn) {
+  return levels.map((target, step) => ({ step, label: labelFn(target), target, hold_seconds: hold }));
+}
+
 export function steppedStages(start, step, steps, ramp, hold) {
   const stages = [];
   for (let i = 0; i < steps; i++) {
@@ -467,6 +493,28 @@ export function stepThresholds(steps) {
   let t = {};
   for (let i = 0; i < steps; i++) {
     t = mergeThresholds(t, reportThresholds(`step:${i},stage:hold`));
+  }
+  return t;
+}
+
+// End a ramp early once it can teach nothing new. The result of a ramp is the
+// first step that misses the SLO, so when that step AND the STOP_AFTER_FAILED - 1
+// steps after it have run, the rest only burns time. Each step's SLO becomes an
+// aborting threshold that is first evaluated that many steps after it started.
+// k6 then exits 99, which run.sh treats as a result. STOP_AFTER_FAILED=0 disables.
+export function stepAbortThresholds(steps, ramp, hold, defaultP99Ms) {
+  const after = envInt('STOP_AFTER_FAILED', 3);
+  const t = {};
+  if (after <= 0) return t;
+  for (let i = 0; i + after < steps; i++) {
+    const f = `{step:${i},stage:hold}`;
+    const delayAbortEval = `${(i + after) * (ramp + hold)}s`;
+    t[`http_req_failed${f}`] = [{
+      threshold: `rate<=${envFloat('SLO_ERROR_RATE', 0.01)}`, abortOnFail: true, delayAbortEval,
+    }];
+    t[`http_req_duration${f}`] = [{
+      threshold: `p(99)<=${envInt('SLO_P99_MS', defaultP99Ms)}`, abortOnFail: true, delayAbortEval,
+    }];
   }
   return t;
 }

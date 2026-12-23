@@ -44,6 +44,9 @@ target_build() {
   compose pull gateway
 }
 
+# Bifrost takes the fallback chain from the request body.
+TARGET_FAILOVER_K6_ENV=('MODEL=fake-flaky' 'EXTRA_BODY={"fallbacks":["openai/fake-fast"]}')
+
 target_mint_key() {
   python3 - "$HERE/targets/bifrost/$BIFROST_CONFIG_FILE" <<'PY'
 import json, sys

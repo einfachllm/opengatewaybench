@@ -21,6 +21,10 @@ TARGET_STAT_SERVICES="gateway fake-llm"
 TARGET_MEM_VAR=KONG_MEM
 TARGET_MEM_DEFAULT=1g
 
+# Kong OSS has no model failover (ai-proxy-advanced is Enterprise-only), so the
+# failover scenario is skipped rather than run against a healthy upstream.
+TARGET_SCENARIO_MODES=( 'failover:none' )
+
 target_build() {
   # Pinned by digest in compose.yaml; nothing to compile locally.
   compose pull gateway

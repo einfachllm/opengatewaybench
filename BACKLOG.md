@@ -9,6 +9,13 @@ Legend: **done** = 3 repetitions on the pinned digest, publishable.
 **stale** = measured on an older target version. **never** = no run exists.
 **invalid** = only local-build runs (refused by `publish.py`).
 
+## Published set (decided 2026-12-23)
+
+`00`, `03`, `04`, `12`, `13` on `capacity`, 2 repetitions per gateway/tier, on
+the pins below. All five need a first full campaign. The tables that follow
+describe the older, wider set and are kept for history; "done = 3 repetitions"
+applies to them only.
+
 ## Scenarios
 
 Core (`scenarios/00..04`), `small` profile, 3 reps, all targets:

@@ -6,34 +6,54 @@ logging silently disabled on one proxy while enabled on another, upstream
 response IDs colliding in audit tables, or back-to-back trials drifting with
 host thermals.
 
-## Core scenarios (`scenarios/00..04`)
+## Published scenarios
 
-The core benchmark focuses on five high-signal scenarios that every target can
-run reproducibly on the same hardware profile:
+Five scenarios are published, all on the `capacity` profile, with **two
+repetitions** in interleaved random order. The reported value is the mean of the
+two, and the spread between them is published with it. Two repetitions cannot
+identify an outlier: treat a cell whose repetitions disagree by more than one
+ramp step as unsettled, and repeat it.
 
-- **`00-baseline-fake`**: Direct load against `fake-llm` (bypassing the gateway)
-  on the same profile and cores. Establishes the rig floor so `tools/report.py`
-  and `tools/publish.py` compute **net gateway latency (`Δp50`, `Δp99`)** without
-  relying on incompatible vendor timing headers.
-- **`01-chat-nonstream`**: OpenAI `POST /v1/chat/completions` (non-streamed),
-  measuring steady-state end-to-end latency and throughput.
-- **`02-chat-stream`**: OpenAI `POST /v1/chat/completions` (SSE streamed with
-  `include_usage: true`), measuring `stream_ttft_ms`, `stream_tpot_ms`, and
-  chunk-buffering clumping (`stream_clumped_responses`).
-- **`03-ramp-to-break`**: Stepped open-loop arrival-rate sweep reporting
-  `best_step_target` — the highest rate where the hold window and every prior
-  step meet the latency and error SLO.
-- **`04-agentic-payloads`**: 64 KiB multi-turn agentic context with 24 JSON
-  Schema `tools` definitions against `fake-tools` (returning structured
-  `tool_calls`), exposing JSON serialization, schema validation, and GC tail
-  latency.
+- **`00-baseline-fake`**: direct load against `fake-llm`, bypassing the gateway,
+  on the same profile and cores. It is the rig floor for net latency.
+- **`03-ramp-to-break`**: stepped open-loop arrival rate of small OpenAI chat
+  requests. The result is `best_step_target`, the highest rate at which that
+  step and every earlier one met the latency and error SLO.
+- **`04-agentic-payloads`**: the same kind of ramp with 64 KiB multi-turn bodies
+  and 24 JSON Schema `tools`, against an upstream without simulated delay.
+- **`12-failover-chaos`**: the primary upstream fails 20% of requests (seeded
+  PRNG, HTTP 500) and a healthy fallback is configured. It reports the errors the
+  client still sees, the added latency and the upstream amplification.
+- **`13-chat-stream-concurrency`**: closed-loop count of open SSE streams, in
+  steps. Its load unit is **streams, not req/s**.
 
-## Extended scenarios (`scenarios/extended/05..16`)
+**Ramp levels.** Ramps start at 500 and use uneven steps, so a result means "at
+least this level, and less than the next one". A target that misses the SLO at
+the first level is reported as `< 500`.
 
-Specialized scenarios live under `scenarios/extended/`. They remain runnable via
-`./run.sh run <id>` or `./run.sh suite --with-extended`, but are kept separate
-from the core cross-target matrix:
+**Early stop.** A ramp ends once the first step that misses the SLO and the two
+after it have run (`STOP_AFTER_FAILED=3`), because later steps cannot change the
+result. The same rule applies to every target, so the offered load is never
+lowered for one of them.
 
+**Not supported is N/A.** A gateway whose measured build has no such feature is
+skipped for that scenario and shown as N/A, never as a score. Today that is kong
+in `12`: model failover needs the Enterprise-only `ai-proxy-advanced` plugin.
+
+**Failover is configured, not assumed.** Each target uses its own documented
+mechanism: a routing alias (einfachllm, litellm, gomodel), channel priority with
+one retry (new-api), a request field (bifrost), a request header (portkey), or a
+virtual model with one retry (agentgateway, from a config mounted for this
+scenario only, because retries buffer request bodies).
+
+## Unpublished scenarios
+
+These stay runnable via `./run.sh run <id>`; `publish` skips them. `01`/`02` are
+fixed-rate chat, superseded by the ramps. `08`..`11` check that a dialect works
+rather than how fast it is. `05` is for release candidates.
+
+- **`01-chat-nonstream` / `02-chat-stream`**: OpenAI chat at a fixed rate,
+  non-streamed and SSE streamed.
 - **`05-soak`**: 1-hour constant-rate endurance test split into `SLICES` hold
   windows to surface memory leaks, connection-pool exhaustion, and DB bloat.
 - **`06-multi-tenant`**: Zipf-skewed (`s=1.1`) virtual-key pool (200 distinct
@@ -47,12 +67,6 @@ from the core cross-target matrix:
   target `translated` to OpenAI or `passthrough`-relayed Anthropic payloads.
 - **`10-responses-nonstream` / `11-responses-stream`**: OpenAI
   `POST /v1/responses` (non-streamed and semantic SSE events).
-- **`12-failover-chaos`**: Upstream fault masking (`fake-failover`: seeded PRNG
-  10% HTTP 503 on `fake-flaky` → `fake-fast`), tail-latency brownouts
-  (`fake-brownout`), and mid-stream SSE disconnects (`fake-stream-drop`).
-- **`13-chat-stream-concurrency`**: Closed-loop streamed concurrency (10 → 100
-  open SSE streams). Its load unit is **streams, not req/s**, so its figures
-  are never read against an arrival-rate run.
 - **`14-budget-limits`** (einfachllm only): a model carrying **both** a money
   budget and an rpm ceiling is driven just above the cap, so the 429s are
   classified by `error.type` — `insufficient_quota` (budget) vs
@@ -71,7 +85,7 @@ from the core cross-target matrix:
 
 Constant arrival rate, not constant VUs: if the gateway slows down, that shows
 up as latency and dropped iterations instead of quietly lowering the load —
-except in `13`, where fixed VUs *are* the load (closed loop).
+except in `13`, where the VUs *are* the load (closed loop).
 
 ## Strict capability tiers (`--mode relay|governance`)
 
@@ -145,8 +159,8 @@ in mind.
   (`idle_stats.jsonl`), and uncompressed Docker image size (`image_size_bytes`).
 - **Interleaved randomized campaigns (`./run.sh campaign`).** Rather than running
   all repetitions of Target A followed by all repetitions of Target B,
-  `campaign` executes Round 1 across all targets in randomized order, Round 2
-  reshuffled, and Round 3 reshuffled, logging the schedule to
+  `campaign` executes Round 1 across all targets in randomized order and
+  reshuffles for each further round, logging the schedule to
   `results/<profile>/campaign_<ts>.jsonl`.
 - **Measured-window stats & CPU efficiency.** Container CPU and memory are
   trimmed to `phase:main` only, reporting both gateway-only and whole-stack

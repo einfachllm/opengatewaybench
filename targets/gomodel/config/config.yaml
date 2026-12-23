@@ -21,10 +21,20 @@ providers:
       - id: fake-slow
       - id: fake-flaky
       - id: fake-limited
-      - id: fake-failover
       - id: fake-tools
       - id: fake-brownout
       - id: fake-stream-drop
+
+# Failover scenario: the flaky model first, the fast one when it fails.
+virtual_models:
+  - source: fake-failover
+    strategy: failover
+    # The fixed prompt makes all traffic look like one client session, which
+    # would stay on the fallback after the first error and never fail over again.
+    session_affinity: false
+    targets:
+      - { model: fake/fake-flaky }
+      - { model: fake/fake-fast }
 
 # Strict governance parity: metadata/token logging only (never store full
 # prompt/response bodies or headers). `LOGGING_ENABLED` and `USAGE_ENABLED`

@@ -34,7 +34,7 @@ target_mint_key() {
 import json, os, time, urllib.error, urllib.request
 
 base = "http://127.0.0.1:" + os.environ.get("GATEWAY_PORT", "8000")
-models = "fake-fast,fake-realistic,fake-slow,fake-flaky,fake-limited,fake-failover,fake-tools,fake-brownout,fake-stream-drop"
+models = "fake-fast,fake-realistic,fake-slow,fake-flaky,fake-limited,fake-tools,fake-brownout,fake-stream-drop"
 root_password = "loadtest-password-0123456789"
 
 
@@ -84,6 +84,25 @@ call("POST", "/api/channel/", {
         "status": 1,
     },
 }, access)
+
+# Failover scenario: one retry, and a higher-priority channel that maps the
+# model to the flaky upstream before the healthy one.
+for label, upstream, priority in (("primary", "fake-flaky", 10), ("fallback", "fake-fast", 0)):
+    call("POST", "/api/channel/", {
+        "mode": "single",
+        "channel": {
+            "name": "loadtest-failover-" + label,
+            "type": 1,
+            "key": "fake-key",
+            "base_url": "http://fake-llm:9000",
+            "models": "fake-failover",
+            "model_mapping": json.dumps({"fake-failover": upstream}),
+            "priority": priority,
+            "group": "default",
+            "status": 1,
+        },
+    }, access)
+call("PUT", "/api/option/", {"key": "RetryTimes", "value": "1"}, access)
 
 name = "loadtest-" + str(int(time.time()))
 call("POST", "/api/token/", {
