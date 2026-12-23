@@ -50,6 +50,9 @@ invalidates earlier runs, the entry says so.
 
 ### Fixed
 
+- **kong was limited to one nginx worker on every profile.** It now runs one per
+  gateway core. Every earlier kong result on a profile with more than one gateway
+  core understates it and has to be repeated.
 - **LiteLLM relay runs were not relay runs.** `disable_spend_logs` and
   `disable_error_logs` sat under `litellm_settings`, where the proxy ignores
   them; they are `general_settings` keys. Observed on v1.115.0: one

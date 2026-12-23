@@ -20,7 +20,9 @@ services:
       KONG_PROXY_LISTEN: 0.0.0.0:8000
       KONG_ADMIN_LISTEN: "off"
       KONG_STATUS_LISTEN: 0.0.0.0:8100
-      KONG_NGINX_WORKER_PROCESSES: "1"
+      # One nginx worker per gateway core. "auto" would count the host's cores,
+      # and a fixed 1 left three of the four `capacity` cores idle.
+      KONG_NGINX_WORKER_PROCESSES: "${GATEWAY_CPUS:?}"
       KONG_LOG_LEVEL: warn
       # The access log is separate from KONG_LOG_LEVEL and is per request.
       KONG_PROXY_ACCESS_LOG: "off"
