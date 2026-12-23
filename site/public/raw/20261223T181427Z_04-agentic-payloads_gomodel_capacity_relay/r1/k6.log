@@ -1,0 +1,17 @@
+ Container einfachllm-loadtest-gateway-1 Running 
+ Container einfachllm-loadtest-fake-llm-1 Running 
+ Container einfachllm-loadtest-k6-run-79498a8dea49 Creating 
+ Container einfachllm-loadtest-k6-run-79498a8dea49 Created 
+time="2026-12-23T18:23:23Z" level=warning msg="Insufficient VUs, reached 3000 active VUs and cannot initialize more" executor=ramping-arrival-rate scenario=main
+
+==== k6 summary (all phases; see report.md for the measured phase) ====
+http_reqs: rate=1795.27 count=262668
+http_req_duration: p(99.9)=11693.32 count=262668 min=1.06 med=16.66 max=13726.15 p(90)=1150.03 p(99)=8490.49 avg=569.46 p(95)=2272.33
+http_req_failed: rate=0 passes=0 fails=262668
+dropped_iterations: count=303519 rate=2074.48
+gateway_overhead_ms: avg=0 min=0 med=0 max=0 p(90)=0 p(99)=0 count=0 p(95)=0 p(99.9)=0
+stream_ttft_ms: avg=0 min=0 med=0 max=0 p(95)=0 p(99)=0 p(99.9)=0 p(90)=0 count=0
+stream_tpot_ms: min=0 med=0 max=0 p(99)=0 p(99.9)=0 count=0 avg=0 p(90)=0 p(95)=0
+vus_max: value=3000 min=1000 max=3000
+check "status is 2xx": 262668 passed, 0 failed
+check "complete answer": 262668 passed, 0 failed

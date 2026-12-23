@@ -1,0 +1,18 @@
+ Container einfachllm-loadtest-gateway-1 Running 
+ Container einfachllm-loadtest-fake-llm-1 Running 
+ Container einfachllm-loadtest-k6-run-44ba2e28fbcb Creating 
+ Container einfachllm-loadtest-k6-run-44ba2e28fbcb Created 
+time="2026-12-23T19:58:23Z" level=error msg="thresholds on metrics 'http_req_duration{step:6,stage:hold}' were crossed; at least one has abortOnFail enabled, stopping test prematurely"
+
+==== k6 summary (all phases; see report.md for the measured phase) ====
+http_reqs: count=1271759 rate=6966.07
+http_req_duration: p(99)=1018.15 p(99.9)=1421.42 count=1271759 avg=54.13 min=0.1 med=0.8 max=1497.29 p(90)=170.33 p(95)=185.75
+http_req_failed: rate=0 passes=0 fails=1271759
+dropped_iterations: count=8162 rate=44.71
+gateway_overhead_ms: min=0 max=0 p(90)=0 p(99.9)=0 med=0 p(95)=0 p(99)=0 count=0 avg=0
+stream_ttft_ms: avg=0 min=0 med=0 max=0 p(90)=0 p(99)=0 p(99.9)=0 count=0 p(95)=0
+stream_tpot_ms: avg=0 min=0 med=0 max=0 p(95)=0 p(99.9)=0 p(90)=0 p(99)=0 count=0
+vus_max: value=2111 min=869 max=2111
+check "status is 2xx": 1271758 passed, 0 failed
+check "complete answer": 1271758 passed, 0 failed
+

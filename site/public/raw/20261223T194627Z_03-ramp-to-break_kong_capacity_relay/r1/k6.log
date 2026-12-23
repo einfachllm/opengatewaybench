@@ -1,0 +1,19 @@
+ Container einfachllm-loadtest-gateway-1 Running 
+ Container einfachllm-loadtest-fake-llm-1 Running 
+ Container einfachllm-loadtest-k6-run-aeb0e997f058 Creating 
+ Container einfachllm-loadtest-k6-run-aeb0e997f058 Created 
+time="2026-12-23T19:49:50Z" level=error msg="Error while allocating unplanned VU" error="context canceled at mergeThresholds (file:///scenarios/lib/common.js:411:40(23))" executor=ramping-arrival-rate scenario=main
+
+==== k6 summary (all phases; see report.md for the measured phase) ====
+http_reqs: rate=6980.55 count=1274700
+http_req_duration: avg=55.05 med=0.77 p(99.9)=1313.77 count=1274700 min=0.1 max=1346.99 p(90)=160.9 p(95)=231.26 p(99)=1108.62
+http_req_failed: rate=0 passes=14 fails=1274686
+dropped_iterations: count=5847 rate=32.02
+gateway_overhead_ms: max=0 p(90)=0 p(95)=0 p(99.9)=0 count=0 min=0 med=0 p(99)=0 avg=0
+stream_ttft_ms: p(99.9)=0 count=0 min=0 p(90)=0 p(95)=0 p(99)=0 avg=0 med=0 max=0
+stream_tpot_ms: p(95)=0 count=0 min=0 max=0 p(90)=0 p(99)=0 p(99.9)=0 avg=0 med=0
+vus_max: value=2108 min=871 max=2108
+check "status is 2xx": 1274686 passed, 14 failed
+check "complete answer": 1274686 passed, 14 failed
+time="2026-12-23T19:49:51Z" level=error msg="thresholds on metrics 'http_req_duration{step:6,stage:hold}' were crossed; at least one has abortOnFail enabled, stopping test prematurely"
+

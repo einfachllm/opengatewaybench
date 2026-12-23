@@ -1,52 +1,12 @@
 {
   "baselines": {
-    "small": {
-      "p50_ms": 0.262975,
-      "p99_ms": 1.473579,
-      "run": "20261208T104215Z_00-baseline-fake_baseline_small"
+    "capacity": {
+      "p50_ms": 0.3867915,
+      "p99_ms": 0.8068635,
+      "run": "20261223T181427Z_00-baseline-fake_baseline_capacity"
     }
   },
   "cells": [
-    {
-      "path": "01-chat-nonstream.js/small.json",
-      "profile": "small",
-      "runs": 12,
-      "scenario": "01-chat-nonstream.js",
-      "targets": [
-        "agentgateway",
-        "agentgateway (governance)",
-        "bifrost",
-        "bifrost (governance)",
-        "einfachllm",
-        "gomodel",
-        "gomodel (relay)",
-        "kong",
-        "litellm",
-        "litellm (relay)",
-        "new-api",
-        "portkey"
-      ]
-    },
-    {
-      "path": "02-chat-stream.js/small.json",
-      "profile": "small",
-      "runs": 12,
-      "scenario": "02-chat-stream.js",
-      "targets": [
-        "agentgateway",
-        "agentgateway (governance)",
-        "bifrost",
-        "bifrost (governance)",
-        "einfachllm",
-        "gomodel",
-        "gomodel (relay)",
-        "kong",
-        "litellm",
-        "litellm (relay)",
-        "new-api",
-        "portkey"
-      ]
-    },
     {
       "path": "03-ramp-to-break.js/capacity.json",
       "profile": "capacity",
@@ -68,25 +28,8 @@
       ]
     },
     {
-      "path": "03-ramp-to-break.js/small.json",
-      "profile": "small",
-      "runs": 9,
-      "scenario": "03-ramp-to-break.js",
-      "targets": [
-        "agentgateway",
-        "agentgateway (governance)",
-        "bifrost",
-        "gomodel",
-        "gomodel (relay)",
-        "kong",
-        "litellm",
-        "litellm (relay)",
-        "new-api"
-      ]
-    },
-    {
-      "path": "04-agentic-payloads.js/small.json",
-      "profile": "small",
+      "path": "04-agentic-payloads.js/capacity.json",
+      "profile": "capacity",
       "runs": 12,
       "scenario": "04-agentic-payloads.js",
       "targets": [
@@ -105,46 +48,42 @@
       ]
     },
     {
-      "path": "08-messages-nonstream.js/small.json",
-      "profile": "small",
-      "runs": 7,
-      "scenario": "08-messages-nonstream.js",
+      "path": "12-failover-chaos.js/capacity.json",
+      "profile": "capacity",
+      "runs": 11,
+      "scenario": "12-failover-chaos.js",
       "targets": [
+        "agentgateway",
+        "agentgateway (governance)",
         "bifrost",
+        "bifrost (governance)",
         "einfachllm",
         "gomodel",
-        "kong",
+        "gomodel (relay)",
         "litellm",
+        "litellm (relay)",
         "new-api",
         "portkey"
       ]
     },
     {
-      "path": "10-responses-nonstream.js/small.json",
-      "profile": "small",
-      "runs": 6,
-      "scenario": "10-responses-nonstream.js",
+      "path": "13-chat-stream-concurrency.js/capacity.json",
+      "profile": "capacity",
+      "runs": 12,
+      "scenario": "13-chat-stream-concurrency.js",
       "targets": [
+        "agentgateway",
         "agentgateway (governance)",
+        "bifrost",
         "bifrost (governance)",
         "einfachllm",
         "gomodel",
+        "gomodel (relay)",
+        "kong",
         "litellm",
-        "new-api"
-      ]
-    },
-    {
-      "path": "11-responses-stream.js/small.json",
-      "profile": "small",
-      "runs": 6,
-      "scenario": "11-responses-stream.js",
-      "targets": [
-        "agentgateway (governance)",
-        "bifrost (governance)",
-        "einfachllm",
-        "gomodel",
-        "litellm",
-        "new-api"
+        "litellm (relay)",
+        "new-api",
+        "portkey"
       ]
     }
   ],
@@ -220,52 +159,32 @@
   "metrics_note": "Performance figures for the measured build of each target. A metric the build does not expose is recorded as 'not available', never as zero.",
   "skipped": [
     {
-      "reason": "ramp never reached the gateway's limit, best_step_target is the last configured step (NON_RAMP_CELLS)",
-      "run": "site/public/raw/20261208T204249Z_03-ramp-to-break_agentgateway_large_relay"
+      "reason": "superseded by newer run 20261223T211507Z_04-agentic-payloads_einfachllm_capacity_governance",
+      "run": "20261223T162741Z_04-agentic-payloads_einfachllm_capacity_governance"
     },
     {
-      "reason": "ramp never reached the gateway's limit, best_step_target is the last configured step (NON_RAMP_CELLS)",
-      "run": "site/public/raw/20261208T204249Z_03-ramp-to-break_bifrost_large_relay"
+      "reason": "superseded by newer run 20261223T212056Z_03-ramp-to-break_einfachllm_capacity_governance",
+      "run": "20261223T162741Z_03-ramp-to-break_einfachllm_capacity_governance"
     },
     {
-      "reason": "ramp never reached the gateway's limit, best_step_target is the last configured step (NON_RAMP_CELLS)",
-      "run": "site/public/raw/20261208T204249Z_03-ramp-to-break_gomodel_large_relay"
+      "reason": "superseded by newer run 20261223T212056Z_12-failover-chaos_einfachllm_capacity_governance",
+      "run": "20261223T162741Z_12-failover-chaos_einfachllm_capacity_governance"
     },
     {
-      "reason": "ramp never reached the gateway's limit, best_step_target is the last configured step (NON_RAMP_CELLS)",
-      "run": "site/public/raw/20261208T204249Z_03-ramp-to-break_kong_large_relay"
+      "reason": "superseded by newer run 20261223T212056Z_13-chat-stream-concurrency_einfachllm_capacity_governance",
+      "run": "20261223T151805Z_13-chat-stream-concurrency_einfachllm_capacity_governance"
     },
     {
-      "reason": "ramp never reached the gateway's limit, best_step_target is the last configured step (NON_RAMP_CELLS)",
-      "run": "site/public/raw/20261208T204249Z_03-ramp-to-break_portkey_large_relay"
+      "reason": "superseded by newer run 20261223T194627Z_03-ramp-to-break_kong_capacity_relay",
+      "run": "20261223T181427Z_03-ramp-to-break_kong_capacity_relay"
     },
     {
-      "reason": "ramp never reached the gateway's limit, best_step_target is the last configured step (NON_RAMP_CELLS)",
-      "run": "site/public/raw/20261208T234658Z_03-ramp-to-break_agentgateway_large_governance"
+      "reason": "superseded by newer run 20261223T194627Z_04-agentic-payloads_kong_capacity_relay",
+      "run": "20261223T181427Z_04-agentic-payloads_kong_capacity_relay"
     },
     {
-      "reason": "ramp never reached the gateway's limit, best_step_target is the last configured step (NON_RAMP_CELLS)",
-      "run": "site/public/raw/20261208T234658Z_03-ramp-to-break_bifrost_large_governance"
-    },
-    {
-      "reason": "ramp never reached the gateway's limit, best_step_target is the last configured step (NON_RAMP_CELLS)",
-      "run": "site/public/raw/20261208T234658Z_03-ramp-to-break_gomodel_large_governance"
-    },
-    {
-      "reason": "ramp never reached the gateway's limit, best_step_target is the last configured step (NON_RAMP_CELLS)",
-      "run": "site/public/raw/20261208T234658Z_03-ramp-to-break_new-api_large_governance"
-    },
-    {
-      "reason": "ramp never reached the gateway's limit, best_step_target is the last configured step (NON_RAMP_CELLS)",
-      "run": "site/public/raw/20261209T094500Z_03-ramp-to-break_einfachllm_large_governance"
-    },
-    {
-      "reason": "ramp never reached the gateway's limit, best_step_target is the last configured step (NON_RAMP_CELLS)",
-      "run": "site/public/raw/20261209T094500Z_03-ramp-to-break_litellm_large_governance"
-    },
-    {
-      "reason": "ramp never reached the gateway's limit, best_step_target is the last configured step (NON_RAMP_CELLS)",
-      "run": "site/public/raw/20261209T094500Z_03-ramp-to-break_litellm_large_relay"
+      "reason": "superseded by newer run 20261223T194627Z_13-chat-stream-concurrency_kong_capacity_relay",
+      "run": "20261223T155456Z_13-chat-stream-concurrency_kong_capacity_relay"
     }
   ]
 }

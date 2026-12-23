@@ -3,61 +3,27 @@ layout: page
 title: Open Gateway Bench
 ---
 
-<script setup>
-import { ref, computed } from 'vue'
-import { cells, metrics, datasetFor } from './.vitepress/theme/data'
-import { cellLabel, availableTiers, defaultTier, filterByTier, metricsForRuns } from './.vitepress/theme/lib'
-
-const selected = ref(0)
-const cell = computed(() => cells[selected.value] || null)
-const data = computed(() => (cell.value ? datasetFor(cell.value.scenario, cell.value.profile) : null))
-const preferredTier = ref(defaultTier(data.value?.runs || []))
-const effectiveTier = computed(() => {
-  const runs = data.value?.runs || []
-  const tiers = availableTiers(runs)
-  return tiers.includes(preferredTier.value) ? preferredTier.value : defaultTier(runs)
-})
-const filteredRuns = computed(() => filterByTier(data.value?.runs || [], effectiveTier.value))
-
-// The home page shows the headline columns only; the full table is on /results.
-const HEADLINE = ['achieved_rps', 'p50_ms', 'p99_ms', 'error_rate', 'stack_cpu_avg_pct', 'stack_mem_max_mib']
-const baseHeadline = metrics.filter((m) => HEADLINE.includes(m.key))
-const headline = computed(() => metricsForRuns(baseHeadline, filteredRuns.value))
-const takeawayMetrics = computed(() => metricsForRuns(metrics, filteredRuns.value))
-</script>
-
-<div class="ogb-home">
+<div class="ogb-home vp-doc">
 
 <section class="ogb-hero">
-  <h1>How much latency does an AI gateway add?</h1>
-  <p class="ogb-lede">Same workload, same machine, same limits — for every open-source gateway. Raw data attached.</p>
+  <h1>How much load can an AI gateway handle?</h1>
+  <p class="ogb-lede">Same workload, same machine, same limits for every open-source gateway. Raw data attached.</p>
   <div class="ogb-actions">
     <a class="ogb-btn ogb-btn-primary" href="./results">See results</a>
     <a class="ogb-btn" href="./methodology">Methodology</a>
   </div>
 </section>
 
-<section v-if="data">
-  <h2>Results <span class="ogb-sub">{{ cells.length === 1 ? 'One test so far: ' : '' }}{{ cell ? cellLabel(cell, cells) : '' }}</span></h2>
-  <div v-if="cells.length > 1" class="ogb-switch" role="tablist" aria-label="Test scenario">
-    <button
-      v-for="(c, i) in cells"
-      :key="c.path"
-      type="button"
-      role="tab"
-      :aria-selected="i === selected"
-      class="ogb-switch-btn"
-      :class="{ 'is-active': i === selected }"
-      @click="selected = i"
-    >{{ cellLabel(c, cells) }}</button>
-  </div>
-  <TierSwitch :runs="data.runs" :model-value="effectiveTier" @update:model-value="preferredTier = $event" />
-  <StatStrip :runs="filteredRuns" />
-  <Takeaways :runs="filteredRuns" :metrics="takeawayMetrics" />
-  <Leaderboard :runs="filteredRuns" :metrics="headline" />
-  <p class="ogb-more"><a href="./results">All metrics, chart and run details →</a></p>
+<section>
+  <h2>Governance</h2>
+  <p>With a usage record in the database for every request.</p>
+  <ResultsTable tier="governance" />
+  <h2>Relay</h2>
+  <p>Without writing anything per request.</p>
+  <ResultsTable tier="relay" />
+  <p class="ogb-hint">≥ passed the highest level tested. &lt; failed the lowest one. N/A not supported. CPU and RAM at 1,000 req/s; 100% is one core of four.</p>
+  <p class="ogb-more"><a href="./results">What the tests do and all details →</a></p>
 </section>
-<p v-else class="ogb-hint">No dataset in this build. Run a scenario, then <code>./run.sh publish</code>.</p>
 
 <section>
   <h2>Rules</h2>
@@ -106,35 +72,6 @@ const takeawayMetrics = computed(() => metricsForRuns(metrics, filteredRuns.valu
   margin: 44px 0 0;
   padding-top: 24px;
   border-top: 1px solid var(--ogb-border-soft);
-}
-.ogb-sub {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--ogb-text-faint);
-  margin-left: 8px;
-}
-.ogb-switch {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin: 14px 0 0;
-}
-.ogb-switch-btn {
-  background: var(--ogb-bg-soft);
-  border: 1px solid var(--ogb-border);
-  color: var(--ogb-text-dim);
-  font: 600 12.5px/1 var(--ogb-mono);
-  padding: 8px 14px;
-  border-radius: 999px;
-  cursor: pointer;
-}
-.ogb-switch-btn:hover,
-.ogb-switch-btn.is-active {
-  border-color: var(--ogb-accent);
-  color: var(--ogb-text);
-}
-.ogb-switch-btn.is-active {
-  background: var(--vp-c-brand-soft);
 }
 .ogb-more {
   margin: 14px 0 0;

@@ -1,0 +1,400 @@
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727098674045898268d9d6C7ULPrTd | 200 |  1.759895095s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727081569118688268d9d6Cpf8I1Pg | 200 |  3.470404504s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/log.go:102 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[330.610ms] [33m[rows:1][35m INSERT INTO "logs" ("user_id","created_at","type","content","username","token_name","model_name","quota","prompt_tokens","completion_tokens","use_time","is_stream","channel_id","token_id","group","ip","request_id","upstream_request_id","other") VALUES ($1$,$2$,$3$,$4$,$5$,$6$,$7$,$8$,$9$,$10$,$11$,$12$,$13$,$14$,$15$,$16$,$17$,$18$,$19$) RETURNING "id"[0m
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727075455569688268d9d6TptYp7hv | 200 |  4.081798652s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727103424601908268d9d6pdhorg9x | 200 |  1.285022966s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727091914179378268d9d6ZFIERiNL | charging the difference after pre-consume: ＄1.230900 (actual ＄1.230900, pre-consumed ＄0.000000) 
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727091914179378268d9d6ZFIERiNL | record consume log: userId=1, params={"channel_id":1,"prompt_tokens":16388,"completion_tokens":24,"model_name":"fake-tools","token_name":"loadtest-1798046708","quota":615450,"content":null,"token_id":1,"use_time_seconds":1,"is_stream":false,"group":"default","other":{"admin_info":{"request_policy":[{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":1117,"decision":{"action":"attempt","reason":"channel_selected","source":"routing"}},{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":1117,"decision":{"action":"success","reason":"request_completed","source":"upstream"}}],"usage_billing_path":"upstream","use_channel":["1"]},"billing_source":"wallet","cache_ratio":1,"cache_tokens":0,"completion_ratio":1,"frt":-1000,"group_ratio":1,"model_price":-1,"model_ratio":37.5,"request_conversion":["OpenAI Compatible"],"request_path":"/v1/chat/completions","user_group_ratio":-1}} 
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/user.go:1276 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[270.897ms] [33m[rows:1][35m SELECT "quota" FROM "users" WHERE id = $1$ AND "users"."deleted_at" IS NULL[0m
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/log.go:102 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[218.305ms] [33m[rows:1][35m INSERT INTO "logs" ("user_id","created_at","type","content","username","token_name","model_name","quota","prompt_tokens","completion_tokens","use_time","is_stream","channel_id","token_id","group","ip","request_id","upstream_request_id","other") VALUES ($1$,$2$,$3$,$4$,$5$,$6$,$7$,$8$,$9$,$10$,$11$,$12$,$13$,$14$,$15$,$16$,$17$,$18$,$19$) RETURNING "id"[0m
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727093965761018268d9d6zfJsUGis | 200 |  2.231160511s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727103173039498268d9d6ak7b6KGS | user 1 has enough quota, trusted without pre-consume (funding=wallet) 
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/log.go:102 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[283.958ms] [33m[rows:1][35m INSERT INTO "logs" ("user_id","created_at","type","content","username","token_name","model_name","quota","prompt_tokens","completion_tokens","use_time","is_stream","channel_id","token_id","group","ip","request_id","upstream_request_id","other") VALUES ($1$,$2$,$3$,$4$,$5$,$6$,$7$,$8$,$9$,$10$,$11$,$12$,$13$,$14$,$15$,$16$,$17$,$18$,$19$) RETURNING "id"[0m
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727101630510988268d9d6komsaELW | 200 |  1.464949689s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727105705996888268d9d6dCg4vf70 | 200 |  1.057452811s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727096379603268268d9d6XcdyfBht | user 1 has enough quota, trusted without pre-consume (funding=wallet) 
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727096596988148268d9d6T0B22SVD | 200 |  1.968473221s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/log.go:102 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[800.717ms] [33m[rows:1][35m INSERT INTO "logs" ("user_id","created_at","type","content","username","token_name","model_name","quota","prompt_tokens","completion_tokens","use_time","is_stream","channel_id","token_id","group","ip","request_id","upstream_request_id","other") VALUES ($1$,$2$,$3$,$4$,$5$,$6$,$7$,$8$,$9$,$10$,$11$,$12$,$13$,$14$,$15$,$16$,$17$,$18$,$19$) RETURNING "id"[0m
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727099015046708268d9d6DIj9dFY9 | 200 |  1.726689605s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727110179922368268d9d6wp051ZwO | user 1 has enough quota, trusted without pre-consume (funding=wallet) 
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/user.go:1276 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[218.075ms] [33m[rows:1][35m SELECT "quota" FROM "users" WHERE id = $1$ AND "users"."deleted_at" IS NULL[0m
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727090640537098268d9d6uvYSin4H | user 1 has enough quota, trusted without pre-consume (funding=wallet) 
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/log.go:102 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[207.778ms] [33m[rows:1][35m INSERT INTO "logs" ("user_id","created_at","type","content","username","token_name","model_name","quota","prompt_tokens","completion_tokens","use_time","is_stream","channel_id","token_id","group","ip","request_id","upstream_request_id","other") VALUES ($1$,$2$,$3$,$4$,$5$,$6$,$7$,$8$,$9$,$10$,$11$,$12$,$13$,$14$,$15$,$16$,$17$,$18$,$19$) RETURNING "id"[0m
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727101540376438268d9d6d4uWRj87 | 200 |  1.474514631s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/user.go:1345 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[246.869ms] [33m[rows:1][35m SELECT "setting" FROM "users" WHERE id = $1$ AND "users"."deleted_at" IS NULL[0m
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727103173039498268d9d6ak7b6KGS | charging the difference after pre-consume: ＄1.230900 (actual ＄1.230900, pre-consumed ＄0.000000) 
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727103173039498268d9d6ak7b6KGS | record consume log: userId=1, params={"channel_id":1,"prompt_tokens":16388,"completion_tokens":24,"model_name":"fake-tools","token_name":"loadtest-1798046708","quota":615450,"content":null,"token_id":1,"use_time_seconds":0,"is_stream":false,"group":"default","other":{"admin_info":{"request_policy":[{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":540,"decision":{"action":"attempt","reason":"channel_selected","source":"routing"}},{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":541,"decision":{"action":"success","reason":"request_completed","source":"upstream"}}],"usage_billing_path":"upstream","use_channel":["1"]},"billing_source":"wallet","cache_ratio":1,"cache_tokens":0,"completion_ratio":1,"frt":-1000,"group_ratio":1,"model_price":-1,"model_ratio":37.5,"request_conversion":["OpenAI Compatible"],"request_path":"/v1/chat/completions","user_group_ratio":-1}} 
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727096379603268268d9d6XcdyfBht | charging the difference after pre-consume: ＄1.230900 (actual ＄1.230900, pre-consumed ＄0.000000) 
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727096379603268268d9d6XcdyfBht | record consume log: userId=1, params={"channel_id":1,"prompt_tokens":16388,"completion_tokens":24,"model_name":"fake-tools","token_name":"loadtest-1798046708","quota":615450,"content":null,"token_id":1,"use_time_seconds":1,"is_stream":false,"group":"default","other":{"admin_info":{"request_policy":[{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":979,"decision":{"action":"attempt","reason":"channel_selected","source":"routing"}},{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":979,"decision":{"action":"success","reason":"request_completed","source":"upstream"}}],"usage_billing_path":"upstream","use_channel":["1"]},"billing_source":"wallet","cache_ratio":1,"cache_tokens":0,"completion_ratio":1,"frt":-1000,"group_ratio":1,"model_price":-1,"model_ratio":37.5,"request_conversion":["OpenAI Compatible"],"request_path":"/v1/chat/completions","user_group_ratio":-1}} 
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727110463169518268d9d6wiEKPXpZ | user 1 has enough quota, trusted without pre-consume (funding=wallet) 
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/user.go:1276 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[207.447ms] [33m[rows:1][35m SELECT "quota" FROM "users" WHERE id = $1$ AND "users"."deleted_at" IS NULL[0m
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727082550734478268d9d6Xo36bvvH | user 1 has enough quota, trusted without pre-consume (funding=wallet) 
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727110179922368268d9d6wp051ZwO | charging the difference after pre-consume: ＄1.230900 (actual ＄1.230900, pre-consumed ＄0.000000) 
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727090640537098268d9d6uvYSin4H | charging the difference after pre-consume: ＄1.230900 (actual ＄1.230900, pre-consumed ＄0.000000) 
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727110179922368268d9d6wp051ZwO | record consume log: userId=1, params={"channel_id":1,"prompt_tokens":16388,"completion_tokens":24,"model_name":"fake-tools","token_name":"loadtest-1798046708","quota":615450,"content":null,"token_id":1,"use_time_seconds":0,"is_stream":false,"group":"default","other":{"admin_info":{"request_policy":[{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":188,"decision":{"action":"attempt","reason":"channel_selected","source":"routing"}},{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":189,"decision":{"action":"success","reason":"request_completed","source":"upstream"}}],"usage_billing_path":"upstream","use_channel":["1"]},"billing_source":"wallet","cache_ratio":1,"cache_tokens":0,"completion_ratio":1,"frt":-1000,"group_ratio":1,"model_price":-1,"model_ratio":37.5,"request_conversion":["OpenAI Compatible"],"request_path":"/v1/chat/completions","user_group_ratio":-1}} 
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727090640537098268d9d6uvYSin4H | record consume log: userId=1, params={"channel_id":1,"prompt_tokens":16388,"completion_tokens":24,"model_name":"fake-tools","token_name":"loadtest-1798046708","quota":615450,"content":null,"token_id":1,"use_time_seconds":1,"is_stream":false,"group":"default","other":{"admin_info":{"request_policy":[{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":639,"decision":{"action":"attempt","reason":"channel_selected","source":"routing"}},{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":640,"decision":{"action":"success","reason":"request_completed","source":"upstream"}}],"usage_billing_path":"upstream","use_channel":["1"]},"billing_source":"wallet","cache_ratio":1,"cache_tokens":0,"completion_ratio":1,"frt":-1000,"group_ratio":1,"model_price":-1,"model_ratio":37.5,"request_conversion":["OpenAI Compatible"],"request_path":"/v1/chat/completions","user_group_ratio":-1}} 
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727107714081968268d9d63WgtDFwL | 200 |  857.725789ms |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727102731850548268d9d6y6MOhnln | 200 |  1.356002403s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/log.go:102 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[575.597ms] [33m[rows:1][35m INSERT INTO "logs" ("user_id","created_at","type","content","username","token_name","model_name","quota","prompt_tokens","completion_tokens","use_time","is_stream","channel_id","token_id","group","ip","request_id","upstream_request_id","other") VALUES ($1$,$2$,$3$,$4$,$5$,$6$,$7$,$8$,$9$,$10$,$11$,$12$,$13$,$14$,$15$,$16$,$17$,$18$,$19$) RETURNING "id"[0m
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727088482238368268d9d6qsthlLzv | 200 |  2.781041845s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727087668155718268d9d6rXO1Zodm | 200 |  2.862495006s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727110463169518268d9d6wiEKPXpZ | charging the difference after pre-consume: ＄1.230900 (actual ＄1.230900, pre-consumed ＄0.000000) 
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727086980930268268d9d6aRrI4vhL | 200 |  2.931276943s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727110463169518268d9d6wiEKPXpZ | record consume log: userId=1, params={"channel_id":1,"prompt_tokens":16388,"completion_tokens":24,"model_name":"fake-tools","token_name":"loadtest-1798046708","quota":615450,"content":null,"token_id":1,"use_time_seconds":0,"is_stream":false,"group":"default","other":{"admin_info":{"request_policy":[{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":203,"decision":{"action":"attempt","reason":"channel_selected","source":"routing"}},{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":204,"decision":{"action":"success","reason":"request_completed","source":"upstream"}}],"usage_billing_path":"upstream","use_channel":["1"]},"billing_source":"wallet","cache_ratio":1,"cache_tokens":0,"completion_ratio":1,"frt":-1000,"group_ratio":1,"model_price":-1,"model_ratio":37.5,"request_conversion":["OpenAI Compatible"],"request_path":"/v1/chat/completions","user_group_ratio":-1}} 
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727082550734478268d9d6Xo36bvvH | charging the difference after pre-consume: ＄1.230900 (actual ＄1.230900, pre-consumed ＄0.000000) 
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727082550734478268d9d6Xo36bvvH | record consume log: userId=1, params={"channel_id":1,"prompt_tokens":16388,"completion_tokens":24,"model_name":"fake-tools","token_name":"loadtest-1798046708","quota":615450,"content":null,"token_id":1,"use_time_seconds":0,"is_stream":false,"group":"default","other":{"admin_info":{"request_policy":[{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":218,"decision":{"action":"attempt","reason":"channel_selected","source":"routing"}},{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":219,"decision":{"action":"success","reason":"request_completed","source":"upstream"}}],"usage_billing_path":"upstream","use_channel":["1"]},"billing_source":"wallet","cache_ratio":1,"cache_tokens":0,"completion_ratio":1,"frt":-1000,"group_ratio":1,"model_price":-1,"model_ratio":37.5,"request_conversion":["OpenAI Compatible"],"request_path":"/v1/chat/completions","user_group_ratio":-1}} 
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/user.go:1345 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[453.993ms] [33m[rows:1][35m SELECT "setting" FROM "users" WHERE id = $1$ AND "users"."deleted_at" IS NULL[0m
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/log.go:102 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[333.119ms] [33m[rows:1][35m INSERT INTO "logs" ("user_id","created_at","type","content","username","token_name","model_name","quota","prompt_tokens","completion_tokens","use_time","is_stream","channel_id","token_id","group","ip","request_id","upstream_request_id","other") VALUES ($1$,$2$,$3$,$4$,$5$,$6$,$7$,$8$,$9$,$10$,$11$,$12$,$13$,$14$,$15$,$16$,$17$,$18$,$19$) RETURNING "id"[0m
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727082437224768268d9d6E1eSu6qR | 200 |  3.386207092s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727095377602888268d9d6RDEOTx2I | user 1 has enough quota, trusted without pre-consume (funding=wallet) 
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727085351517448268d9d6kMZ4fUAs | 200 |  3.095010367s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/token.go:294 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[752.330ms] [33m[rows:1][35m SELECT * FROM "tokens" WHERE "key" = $1$ AND "tokens"."deleted_at" IS NULL ORDER BY "tokens"."id" LIMIT $2$[0m
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/subscription.go:892 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[946.584ms] [33m[rows:1][35m SELECT count(*) FROM "user_subscriptions" WHERE user_id = $1$ AND status = $2$ AND end_time > $3$[0m
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727095377602888268d9d6RDEOTx2I | charging the difference after pre-consume: ＄1.230900 (actual ＄1.230900, pre-consumed ＄0.000000) 
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727095377602888268d9d6RDEOTx2I | record consume log: userId=1, params={"channel_id":1,"prompt_tokens":16388,"completion_tokens":24,"model_name":"fake-tools","token_name":"loadtest-1798046708","quota":615450,"content":null,"token_id":1,"use_time_seconds":1,"is_stream":false,"group":"default","other":{"admin_info":{"request_policy":[{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":983,"decision":{"action":"attempt","reason":"channel_selected","source":"routing"}},{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":983,"decision":{"action":"success","reason":"request_completed","source":"upstream"}}],"usage_billing_path":"upstream","use_channel":["1"]},"billing_source":"wallet","cache_ratio":1,"cache_tokens":0,"completion_ratio":1,"frt":-1000,"group_ratio":1,"model_price":-1,"model_ratio":37.5,"request_conversion":["OpenAI Compatible"],"request_path":"/v1/chat/completions","user_group_ratio":-1}} 
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/user.go:1276 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[463.441ms] [33m[rows:1][35m SELECT "quota" FROM "users" WHERE id = $1$ AND "users"."deleted_at" IS NULL[0m
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/log.go:102 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[213.570ms] [33m[rows:1][35m INSERT INTO "logs" ("user_id","created_at","type","content","username","token_name","model_name","quota","prompt_tokens","completion_tokens","use_time","is_stream","channel_id","token_id","group","ip","request_id","upstream_request_id","other") VALUES ($1$,$2$,$3$,$4$,$5$,$6$,$7$,$8$,$9$,$10$,$11$,$12$,$13$,$14$,$15$,$16$,$17$,$18$,$19$) RETURNING "id"[0m
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727102355861488268d9d695HyzePQ | 200 |  1.395295898s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727093275790618268d9d6888BfTk0 | 200 |  2.303350681s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727100683899938268d9d6kc2tkuXu | 200 |  1.562597221s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/user.go:1276 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[386.791ms] [33m[rows:1][35m SELECT "quota" FROM "users" WHERE id = $1$ AND "users"."deleted_at" IS NULL[0m
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727101493208688268d9d6a7dyFcqN | user 1 has enough quota, trusted without pre-consume (funding=wallet) 
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/log.go:102 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[305.863ms] [33m[rows:1][35m INSERT INTO "logs" ("user_id","created_at","type","content","username","token_name","model_name","quota","prompt_tokens","completion_tokens","use_time","is_stream","channel_id","token_id","group","ip","request_id","upstream_request_id","other") VALUES ($1$,$2$,$3$,$4$,$5$,$6$,$7$,$8$,$9$,$10$,$11$,$12$,$13$,$14$,$15$,$16$,$17$,$18$,$19$) RETURNING "id"[0m
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727107590858838268d9d6OW19RaKa | 200 |  872.156146ms |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/subscription.go:892 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[330.594ms] [33m[rows:1][35m SELECT count(*) FROM "user_subscriptions" WHERE user_id = $1$ AND status = $2$ AND end_time > $3$[0m
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727101493208688268d9d6a7dyFcqN | charging the difference after pre-consume: ＄1.230900 (actual ＄1.230900, pre-consumed ＄0.000000) 
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727092263740008268d9d67v9MgmHe | 200 |  2.405373084s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727101493208688268d9d6a7dyFcqN | record consume log: userId=1, params={"channel_id":1,"prompt_tokens":16388,"completion_tokens":24,"model_name":"fake-tools","token_name":"loadtest-1798046708","quota":615450,"content":null,"token_id":1,"use_time_seconds":0,"is_stream":false,"group":"default","other":{"admin_info":{"request_policy":[{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":596,"decision":{"action":"attempt","reason":"channel_selected","source":"routing"}},{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":597,"decision":{"action":"success","reason":"request_completed","source":"upstream"}}],"usage_billing_path":"upstream","use_channel":["1"]},"billing_source":"wallet","cache_ratio":1,"cache_tokens":0,"completion_ratio":1,"frt":-1000,"group_ratio":1,"model_price":-1,"model_ratio":37.5,"request_conversion":["OpenAI Compatible"],"request_path":"/v1/chat/completions","user_group_ratio":-1}} 
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727091702415128268d9d6LLkXW9bL | 200 |  2.461960003s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727098115479098268d9d6xXWsIy6L | 200 |  1.820716598s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727095151371788268d9d6jpmgjJnL | 200 |  2.117388193s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/user.go:1276 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[484.568ms] [33m[rows:1][35m SELECT "quota" FROM "users" WHERE id = $1$ AND "users"."deleted_at" IS NULL[0m
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727097378238858268d9d6IQJWTkRi | 200 |  1.894830925s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727084956490658268d9d6RckCJvWW | 200 |  3.137070289s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/log.go:102 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[394.472ms] [33m[rows:1][35m INSERT INTO "logs" ("user_id","created_at","type","content","username","token_name","model_name","quota","prompt_tokens","completion_tokens","use_time","is_stream","channel_id","token_id","group","ip","request_id","upstream_request_id","other") VALUES ($1$,$2$,$3$,$4$,$5$,$6$,$7$,$8$,$9$,$10$,$11$,$12$,$13$,$14$,$15$,$16$,$17$,$18$,$19$) RETURNING "id"[0m
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727104922727458268d9d6lYHUOS4U | 200 |  1.140513409s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727102055407328268d9d6usL8FZqK | 200 |  1.427295054s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/user.go:1276 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[210.291ms] [33m[rows:1][35m SELECT "quota" FROM "users" WHERE id = $1$ AND "users"."deleted_at" IS NULL[0m
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727094593863698268d9d6EdnYePm2 | 200 |  2.173504137s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727094948921278268d9d6pGL9MTgV | 200 |  2.138099643s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/user.go:1345 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[230.695ms] [33m[rows:1][35m SELECT "setting" FROM "users" WHERE id = $1$ AND "users"."deleted_at" IS NULL[0m
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/user.go:1345 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[204.394ms] [33m[rows:1][35m SELECT "setting" FROM "users" WHERE id = $1$ AND "users"."deleted_at" IS NULL[0m
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727101828253988268d9d65ur6M668 | 200 |  1.450691955s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/user.go:1276 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[921.803ms] [33m[rows:1][35m SELECT "quota" FROM "users" WHERE id = $1$ AND "users"."deleted_at" IS NULL[0m
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727087841342278268d9d6dkARca1F | user 1 has enough quota, trusted without pre-consume (funding=wallet) 
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/user.go:1276 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[526.153ms] [33m[rows:1][35m SELECT "quota" FROM "users" WHERE id = $1$ AND "users"."deleted_at" IS NULL[0m
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727106643373068268d9d69T9bp5If | user 1 has enough quota, trusted without pre-consume (funding=wallet) 
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/user.go:1276 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[452.950ms] [33m[rows:1][35m SELECT "quota" FROM "users" WHERE id = $1$ AND "users"."deleted_at" IS NULL[0m
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727099751675588268d9d6BgXzKkR5 | user 1 has enough quota, trusted without pre-consume (funding=wallet) 
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727087841342278268d9d6dkARca1F | charging the difference after pre-consume: ＄1.230900 (actual ＄1.230900, pre-consumed ＄0.000000) 
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727087841342278268d9d6dkARca1F | record consume log: userId=1, params={"channel_id":1,"prompt_tokens":16388,"completion_tokens":24,"model_name":"fake-tools","token_name":"loadtest-1798046708","quota":615450,"content":null,"token_id":1,"use_time_seconds":1,"is_stream":false,"group":"default","other":{"admin_info":{"request_policy":[{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":1043,"decision":{"action":"attempt","reason":"channel_selected","source":"routing"}},{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":1044,"decision":{"action":"success","reason":"request_completed","source":"upstream"}}],"usage_billing_path":"upstream","use_channel":["1"]},"billing_source":"wallet","cache_ratio":1,"cache_tokens":0,"completion_ratio":1,"frt":-1000,"group_ratio":1,"model_price":-1,"model_ratio":37.5,"request_conversion":["OpenAI Compatible"],"request_path":"/v1/chat/completions","user_group_ratio":-1}} 
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727106643373068268d9d69T9bp5If | charging the difference after pre-consume: ＄1.230900 (actual ＄1.230900, pre-consumed ＄0.000000) 
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727106643373068268d9d69T9bp5If | record consume log: userId=1, params={"channel_id":1,"prompt_tokens":16388,"completion_tokens":24,"model_name":"fake-tools","token_name":"loadtest-1798046708","quota":615450,"content":null,"token_id":1,"use_time_seconds":0,"is_stream":false,"group":"default","other":{"admin_info":{"request_policy":[{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":249,"decision":{"action":"attempt","reason":"channel_selected","source":"routing"}},{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":250,"decision":{"action":"success","reason":"request_completed","source":"upstream"}}],"usage_billing_path":"upstream","use_channel":["1"]},"billing_source":"wallet","cache_ratio":1,"cache_tokens":0,"completion_ratio":1,"frt":-1000,"group_ratio":1,"model_price":-1,"model_ratio":37.5,"request_conversion":["OpenAI Compatible"],"request_path":"/v1/chat/completions","user_group_ratio":-1}} 
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727099751675588268d9d6BgXzKkR5 | charging the difference after pre-consume: ＄1.230900 (actual ＄1.230900, pre-consumed ＄0.000000) 
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727099751675588268d9d6BgXzKkR5 | record consume log: userId=1, params={"channel_id":1,"prompt_tokens":16388,"completion_tokens":24,"model_name":"fake-tools","token_name":"loadtest-1798046708","quota":615450,"content":null,"token_id":1,"use_time_seconds":1,"is_stream":false,"group":"default","other":{"admin_info":{"request_policy":[{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":729,"decision":{"action":"attempt","reason":"channel_selected","source":"routing"}},{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":730,"decision":{"action":"success","reason":"request_completed","source":"upstream"}}],"usage_billing_path":"upstream","use_channel":["1"]},"billing_source":"wallet","cache_ratio":1,"cache_tokens":0,"completion_ratio":1,"frt":-1000,"group_ratio":1,"model_price":-1,"model_ratio":37.5,"request_conversion":["OpenAI Compatible"],"request_path":"/v1/chat/completions","user_group_ratio":-1}} 
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/log.go:102 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[256.936ms] [33m[rows:1][35m INSERT INTO "logs" ("user_id","created_at","type","content","username","token_name","model_name","quota","prompt_tokens","completion_tokens","use_time","is_stream","channel_id","token_id","group","ip","request_id","upstream_request_id","other") VALUES ($1$,$2$,$3$,$4$,$5$,$6$,$7$,$8$,$9$,$10$,$11$,$12$,$13$,$14$,$15$,$16$,$17$,$18$,$19$) RETURNING "id"[0m
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727094699905578268d9d6FfkQXbeb | 200 |  2.165327272s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/log.go:102 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[208.699ms] [33m[rows:1][35m INSERT INTO "logs" ("user_id","created_at","type","content","username","token_name","model_name","quota","prompt_tokens","completion_tokens","use_time","is_stream","channel_id","token_id","group","ip","request_id","upstream_request_id","other") VALUES ($1$,$2$,$3$,$4$,$5$,$6$,$7$,$8$,$9$,$10$,$11$,$12$,$13$,$14$,$15$,$16$,$17$,$18$,$19$) RETURNING "id"[0m
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727103248743678268d9d6QJeU5PUg | 200 |  1.310547654s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/user.go:1276 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[275.680ms] [33m[rows:1][35m SELECT "quota" FROM "users" WHERE id = $1$ AND "users"."deleted_at" IS NULL[0m
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727083162953498268d9d60wN8Zb0e | user 1 has enough quota, trusted without pre-consume (funding=wallet) 
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/user.go:1276 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[700.458ms] [33m[rows:1][35m SELECT "quota" FROM "users" WHERE id = $1$ AND "users"."deleted_at" IS NULL[0m
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727086526544228268d9d65SowiwV2 | 200 |  2.983814093s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727108899776098268d9d6oSq75xhM | user 1 has enough quota, trusted without pre-consume (funding=wallet) 
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727083162953498268d9d60wN8Zb0e | charging the difference after pre-consume: ＄1.230900 (actual ＄1.230900, pre-consumed ＄0.000000) 
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727083162953498268d9d60wN8Zb0e | record consume log: userId=1, params={"channel_id":1,"prompt_tokens":16388,"completion_tokens":24,"model_name":"fake-tools","token_name":"loadtest-1798046708","quota":615450,"content":null,"token_id":1,"use_time_seconds":0,"is_stream":false,"group":"default","other":{"admin_info":{"request_policy":[{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":433,"decision":{"action":"attempt","reason":"channel_selected","source":"routing"}},{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":434,"decision":{"action":"success","reason":"request_completed","source":"upstream"}}],"usage_billing_path":"upstream","use_channel":["1"]},"billing_source":"wallet","cache_ratio":1,"cache_tokens":0,"completion_ratio":1,"frt":-1000,"group_ratio":1,"model_price":-1,"model_ratio":37.5,"request_conversion":["OpenAI Compatible"],"request_path":"/v1/chat/completions","user_group_ratio":-1}} 
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/user.go:1276 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[272.510ms] [33m[rows:1][35m SELECT "quota" FROM "users" WHERE id = $1$ AND "users"."deleted_at" IS NULL[0m
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/user.go:1345 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[311.511ms] [33m[rows:1][35m SELECT "setting" FROM "users" WHERE id = $1$ AND "users"."deleted_at" IS NULL[0m
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727108899776098268d9d6oSq75xhM | charging the difference after pre-consume: ＄1.230900 (actual ＄1.230900, pre-consumed ＄0.000000) 
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727108899776098268d9d6oSq75xhM | record consume log: userId=1, params={"channel_id":1,"prompt_tokens":16388,"completion_tokens":24,"model_name":"fake-tools","token_name":"loadtest-1798046708","quota":615450,"content":null,"token_id":1,"use_time_seconds":0,"is_stream":false,"group":"default","other":{"admin_info":{"request_policy":[{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":236,"decision":{"action":"attempt","reason":"channel_selected","source":"routing"}},{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":237,"decision":{"action":"success","reason":"request_completed","source":"upstream"}}],"usage_billing_path":"upstream","use_channel":["1"]},"billing_source":"wallet","cache_ratio":1,"cache_tokens":0,"completion_ratio":1,"frt":-1000,"group_ratio":1,"model_price":-1,"model_ratio":37.5,"request_conversion":["OpenAI Compatible"],"request_path":"/v1/chat/completions","user_group_ratio":-1}} 
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/user.go:1345 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[211.643ms] [33m[rows:1][35m SELECT "setting" FROM "users" WHERE id = $1$ AND "users"."deleted_at" IS NULL[0m
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727095842960748268d9d65jBwS7Ps | user 1 has enough quota, trusted without pre-consume (funding=wallet) 
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/subscription.go:892 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[480.300ms] [33m[rows:1][35m SELECT count(*) FROM "user_subscriptions" WHERE user_id = $1$ AND status = $2$ AND end_time > $3$[0m
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727095842960748268d9d65jBwS7Ps | charging the difference after pre-consume: ＄1.230900 (actual ＄1.230900, pre-consumed ＄0.000000) 
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727095842960748268d9d65jBwS7Ps | record consume log: userId=1, params={"channel_id":1,"prompt_tokens":16388,"completion_tokens":24,"model_name":"fake-tools","token_name":"loadtest-1798046708","quota":615450,"content":null,"token_id":1,"use_time_seconds":0,"is_stream":false,"group":"default","other":{"admin_info":{"request_policy":[{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":196,"decision":{"action":"attempt","reason":"channel_selected","source":"routing"}},{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":197,"decision":{"action":"success","reason":"request_completed","source":"upstream"}}],"usage_billing_path":"upstream","use_channel":["1"]},"billing_source":"wallet","cache_ratio":1,"cache_tokens":0,"completion_ratio":1,"frt":-1000,"group_ratio":1,"model_price":-1,"model_ratio":37.5,"request_conversion":["OpenAI Compatible"],"request_path":"/v1/chat/completions","user_group_ratio":-1}} 
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/user.go:1345 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[203.203ms] [33m[rows:1][35m SELECT "setting" FROM "users" WHERE id = $1$ AND "users"."deleted_at" IS NULL[0m
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/subscription.go:892 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[288.168ms] [33m[rows:1][35m SELECT count(*) FROM "user_subscriptions" WHERE user_id = $1$ AND status = $2$ AND end_time > $3$[0m
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727112268475938268d9d6CjZtFb2l | user 1 has enough quota, trusted without pre-consume (funding=wallet) 
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/user.go:1276 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[637.239ms] [33m[rows:1][35m SELECT "quota" FROM "users" WHERE id = $1$ AND "users"."deleted_at" IS NULL[0m
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727112268475938268d9d6CjZtFb2l | charging the difference after pre-consume: ＄1.230900 (actual ＄1.230900, pre-consumed ＄0.000000) 
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727112268475938268d9d6CjZtFb2l | record consume log: userId=1, params={"channel_id":1,"prompt_tokens":16388,"completion_tokens":24,"model_name":"fake-tools","token_name":"loadtest-1798046708","quota":615450,"content":null,"token_id":1,"use_time_seconds":0,"is_stream":false,"group":"default","other":{"admin_info":{"request_policy":[{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":264,"decision":{"action":"attempt","reason":"channel_selected","source":"routing"}},{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":265,"decision":{"action":"success","reason":"request_completed","source":"upstream"}}],"usage_billing_path":"upstream","use_channel":["1"]},"billing_source":"wallet","cache_ratio":1,"cache_tokens":0,"completion_ratio":1,"frt":-1000,"group_ratio":1,"model_price":-1,"model_ratio":37.5,"request_conversion":["OpenAI Compatible"],"request_path":"/v1/chat/completions","user_group_ratio":-1}} 
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/user.go:1276 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[461.033ms] [33m[rows:1][35m SELECT "quota" FROM "users" WHERE id = $1$ AND "users"."deleted_at" IS NULL[0m
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/user.go:1276 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[273.187ms] [33m[rows:1][35m SELECT "quota" FROM "users" WHERE id = $1$ AND "users"."deleted_at" IS NULL[0m
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727100521954638268d9d62Ovoj4KE | user 1 has enough quota, trusted without pre-consume (funding=wallet) 
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/user.go:1276 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[262.579ms] [33m[rows:1][35m SELECT "quota" FROM "users" WHERE id = $1$ AND "users"."deleted_at" IS NULL[0m
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727098014511128268d9d6SH4w11j9 | user 1 has enough quota, trusted without pre-consume (funding=wallet) 
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/user.go:1276 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[792.950ms] [33m[rows:1][35m SELECT "quota" FROM "users" WHERE id = $1$ AND "users"."deleted_at" IS NULL[0m
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727098217041308268d9d671uIwvgH | user 1 has enough quota, trusted without pre-consume (funding=wallet) 
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727100521954638268d9d62Ovoj4KE | charging the difference after pre-consume: ＄1.230900 (actual ＄1.230900, pre-consumed ＄0.000000) 
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727100521954638268d9d62Ovoj4KE | record consume log: userId=1, params={"channel_id":1,"prompt_tokens":16388,"completion_tokens":24,"model_name":"fake-tools","token_name":"loadtest-1798046708","quota":615450,"content":null,"token_id":1,"use_time_seconds":1,"is_stream":false,"group":"default","other":{"admin_info":{"request_policy":[{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":1029,"decision":{"action":"attempt","reason":"channel_selected","source":"routing"}},{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":1030,"decision":{"action":"success","reason":"request_completed","source":"upstream"}}],"usage_billing_path":"upstream","use_channel":["1"]},"billing_source":"wallet","cache_ratio":1,"cache_tokens":0,"completion_ratio":1,"frt":-1000,"group_ratio":1,"model_price":-1,"model_ratio":37.5,"request_conversion":["OpenAI Compatible"],"request_path":"/v1/chat/completions","user_group_ratio":-1}} 
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727098014511128268d9d6SH4w11j9 | charging the difference after pre-consume: ＄1.230900 (actual ＄1.230900, pre-consumed ＄0.000000) 
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727098014511128268d9d6SH4w11j9 | record consume log: userId=1, params={"channel_id":1,"prompt_tokens":16388,"completion_tokens":24,"model_name":"fake-tools","token_name":"loadtest-1798046708","quota":615450,"content":null,"token_id":1,"use_time_seconds":0,"is_stream":false,"group":"default","other":{"admin_info":{"request_policy":[{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":381,"decision":{"action":"attempt","reason":"channel_selected","source":"routing"}},{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":381,"decision":{"action":"success","reason":"request_completed","source":"upstream"}}],"usage_billing_path":"upstream","use_channel":["1"]},"billing_source":"wallet","cache_ratio":1,"cache_tokens":0,"completion_ratio":1,"frt":-1000,"group_ratio":1,"model_price":-1,"model_ratio":37.5,"request_conversion":["OpenAI Compatible"],"request_path":"/v1/chat/completions","user_group_ratio":-1}} 
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/user.go:1276 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[219.867ms] [33m[rows:1][35m SELECT "quota" FROM "users" WHERE id = $1$ AND "users"."deleted_at" IS NULL[0m
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727093566137758268d9d6ukHOeU8B | user 1 has enough quota, trusted without pre-consume (funding=wallet) 
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727098217041308268d9d671uIwvgH | charging the difference after pre-consume: ＄1.230900 (actual ＄1.230900, pre-consumed ＄0.000000) 
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727098217041308268d9d671uIwvgH | record consume log: userId=1, params={"channel_id":1,"prompt_tokens":16388,"completion_tokens":24,"model_name":"fake-tools","token_name":"loadtest-1798046708","quota":615450,"content":null,"token_id":1,"use_time_seconds":1,"is_stream":false,"group":"default","other":{"admin_info":{"request_policy":[{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":999,"decision":{"action":"attempt","reason":"channel_selected","source":"routing"}},{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":1000,"decision":{"action":"success","reason":"request_completed","source":"upstream"}}],"usage_billing_path":"upstream","use_channel":["1"]},"billing_source":"wallet","cache_ratio":1,"cache_tokens":0,"completion_ratio":1,"frt":-1000,"group_ratio":1,"model_price":-1,"model_ratio":37.5,"request_conversion":["OpenAI Compatible"],"request_path":"/v1/chat/completions","user_group_ratio":-1}} 
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727108248819698268d9d6QDfLGrHJ | 200 |  817.965143ms |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727093566137758268d9d6ukHOeU8B | charging the difference after pre-consume: ＄1.230900 (actual ＄1.230900, pre-consumed ＄0.000000) 
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727093566137758268d9d6ukHOeU8B | record consume log: userId=1, params={"channel_id":1,"prompt_tokens":16388,"completion_tokens":24,"model_name":"fake-tools","token_name":"loadtest-1798046708","quota":615450,"content":null,"token_id":1,"use_time_seconds":0,"is_stream":false,"group":"default","other":{"admin_info":{"request_policy":[{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":294,"decision":{"action":"attempt","reason":"channel_selected","source":"routing"}},{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":295,"decision":{"action":"success","reason":"request_completed","source":"upstream"}}],"usage_billing_path":"upstream","use_channel":["1"]},"billing_source":"wallet","cache_ratio":1,"cache_tokens":0,"completion_ratio":1,"frt":-1000,"group_ratio":1,"model_price":-1,"model_ratio":37.5,"request_conversion":["OpenAI Compatible"],"request_path":"/v1/chat/completions","user_group_ratio":-1}} 
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/user.go:1276 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[369.352ms] [33m[rows:1][35m SELECT "quota" FROM "users" WHERE id = $1$ AND "users"."deleted_at" IS NULL[0m
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/user.go:1345 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[215.400ms] [33m[rows:1][35m SELECT "setting" FROM "users" WHERE id = $1$ AND "users"."deleted_at" IS NULL[0m
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727102985084968268d9d6eyFj8xK0 | 200 |   1.34543271s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727088540611218268d9d6dORosN62 | 200 |   2.78994762s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727109448512518268d9d6mMW9YqHZ | user 1 has enough quota, trusted without pre-consume (funding=wallet) 
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727081853757528268d9d6rjqfxUQA | 200 |  3.458712461s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727090983044938268d9d6ROvHNVrs | user 1 has enough quota, trusted without pre-consume (funding=wallet) 
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727109448512518268d9d6mMW9YqHZ | charging the difference after pre-consume: ＄1.230900 (actual ＄1.230900, pre-consumed ＄0.000000) 
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727109448512518268d9d6mMW9YqHZ | record consume log: userId=1, params={"channel_id":1,"prompt_tokens":16388,"completion_tokens":24,"model_name":"fake-tools","token_name":"loadtest-1798046708","quota":615450,"content":null,"token_id":1,"use_time_seconds":0,"is_stream":false,"group":"default","other":{"admin_info":{"request_policy":[{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":73,"decision":{"action":"attempt","reason":"channel_selected","source":"routing"}},{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":74,"decision":{"action":"success","reason":"request_completed","source":"upstream"}}],"usage_billing_path":"upstream","use_channel":["1"]},"billing_source":"wallet","cache_ratio":1,"cache_tokens":0,"completion_ratio":1,"frt":-1000,"group_ratio":1,"model_price":-1,"model_ratio":37.5,"request_conversion":["OpenAI Compatible"],"request_path":"/v1/chat/completions","user_group_ratio":-1}} 
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727104785837788268d9d6UmkA1Cv3 | 200 |  1.166207458s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/subscription.go:892 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[312.336ms] [33m[rows:1][35m SELECT count(*) FROM "user_subscriptions" WHERE user_id = $1$ AND status = $2$ AND end_time > $3$[0m
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727090983044938268d9d6ROvHNVrs | charging the difference after pre-consume: ＄1.230900 (actual ＄1.230900, pre-consumed ＄0.000000) 
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727090983044938268d9d6ROvHNVrs | record consume log: userId=1, params={"channel_id":1,"prompt_tokens":16388,"completion_tokens":24,"model_name":"fake-tools","token_name":"loadtest-1798046708","quota":615450,"content":null,"token_id":1,"use_time_seconds":0,"is_stream":false,"group":"default","other":{"admin_info":{"request_policy":[{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":38,"decision":{"action":"attempt","reason":"channel_selected","source":"routing"}},{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":39,"decision":{"action":"success","reason":"request_completed","source":"upstream"}}],"usage_billing_path":"upstream","use_channel":["1"]},"billing_source":"wallet","cache_ratio":1,"cache_tokens":0,"completion_ratio":1,"frt":-1000,"group_ratio":1,"model_price":-1,"model_ratio":37.5,"request_conversion":["OpenAI Compatible"],"request_path":"/v1/chat/completions","user_group_ratio":-1}} 
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727095844538818268d9d6nwOoMGik | user 1 has enough quota, trusted without pre-consume (funding=wallet) 
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727095844538818268d9d6nwOoMGik | charging the difference after pre-consume: ＄1.230900 (actual ＄1.230900, pre-consumed ＄0.000000) 
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727095844538818268d9d6nwOoMGik | record consume log: userId=1, params={"channel_id":1,"prompt_tokens":16388,"completion_tokens":24,"model_name":"fake-tools","token_name":"loadtest-1798046708","quota":615450,"content":null,"token_id":1,"use_time_seconds":0,"is_stream":false,"group":"default","other":{"admin_info":{"request_policy":[{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":41,"decision":{"action":"attempt","reason":"channel_selected","source":"routing"}},{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":42,"decision":{"action":"success","reason":"request_completed","source":"upstream"}}],"usage_billing_path":"upstream","use_channel":["1"]},"billing_source":"wallet","cache_ratio":1,"cache_tokens":0,"completion_ratio":1,"frt":-1000,"group_ratio":1,"model_price":-1,"model_ratio":37.5,"request_conversion":["OpenAI Compatible"],"request_path":"/v1/chat/completions","user_group_ratio":-1}} 
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/user.go:1276 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[287.027ms] [33m[rows:1][35m SELECT "quota" FROM "users" WHERE id = $1$ AND "users"."deleted_at" IS NULL[0m
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727111748214028268d9d6w9NQprGT | user 1 has enough quota, trusted without pre-consume (funding=wallet) 
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/log.go:102 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[432.335ms] [33m[rows:1][35m INSERT INTO "logs" ("user_id","created_at","type","content","username","token_name","model_name","quota","prompt_tokens","completion_tokens","use_time","is_stream","channel_id","token_id","group","ip","request_id","upstream_request_id","other") VALUES ($1$,$2$,$3$,$4$,$5$,$6$,$7$,$8$,$9$,$10$,$11$,$12$,$13$,$14$,$15$,$16$,$17$,$18$,$19$) RETURNING "id"[0m
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727101087101438268d9d6SspebWB2 | 200 |  1.537385491s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/log.go:102 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[344.864ms] [33m[rows:1][35m INSERT INTO "logs" ("user_id","created_at","type","content","username","token_name","model_name","quota","prompt_tokens","completion_tokens","use_time","is_stream","channel_id","token_id","group","ip","request_id","upstream_request_id","other") VALUES ($1$,$2$,$3$,$4$,$5$,$6$,$7$,$8$,$9$,$10$,$11$,$12$,$13$,$14$,$15$,$16$,$17$,$18$,$19$) RETURNING "id"[0m
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727085652249208268d9d6fr6Ev4Uu | 200 |  3.080925673s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/user.go:1276 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[501.281ms] [33m[rows:1][35m SELECT "quota" FROM "users" WHERE id = $1$ AND "users"."deleted_at" IS NULL[0m
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/log.go:102 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[339.106ms] [33m[rows:1][35m INSERT INTO "logs" ("user_id","created_at","type","content","username","token_name","model_name","quota","prompt_tokens","completion_tokens","use_time","is_stream","channel_id","token_id","group","ip","request_id","upstream_request_id","other") VALUES ($1$,$2$,$3$,$4$,$5$,$6$,$7$,$8$,$9$,$10$,$11$,$12$,$13$,$14$,$15$,$16$,$17$,$18$,$19$) RETURNING "id"[0m
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727088724281438268d9d6uWqr4P5z | 200 |   2.77399061s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727111748214028268d9d6w9NQprGT | charging the difference after pre-consume: ＄1.230900 (actual ＄1.230900, pre-consumed ＄0.000000) 
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727111748214028268d9d6w9NQprGT | record consume log: userId=1, params={"channel_id":1,"prompt_tokens":16388,"completion_tokens":24,"model_name":"fake-tools","token_name":"loadtest-1798046708","quota":615450,"content":null,"token_id":1,"use_time_seconds":0,"is_stream":false,"group":"default","other":{"admin_info":{"request_policy":[{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":368,"decision":{"action":"attempt","reason":"channel_selected","source":"routing"}},{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":369,"decision":{"action":"success","reason":"request_completed","source":"upstream"}}],"usage_billing_path":"upstream","use_channel":["1"]},"billing_source":"wallet","cache_ratio":1,"cache_tokens":0,"completion_ratio":1,"frt":-1000,"group_ratio":1,"model_price":-1,"model_ratio":37.5,"request_conversion":["OpenAI Compatible"],"request_path":"/v1/chat/completions","user_group_ratio":-1}} 
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727093942764258268d9d6GyYVGtzM | 200 |  2.252260968s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/user.go:1276 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[489.566ms] [33m[rows:1][35m SELECT "quota" FROM "users" WHERE id = $1$ AND "users"."deleted_at" IS NULL[0m
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/user.go:1345 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[242.701ms] [33m[rows:1][35m SELECT "setting" FROM "users" WHERE id = $1$ AND "users"."deleted_at" IS NULL[0m
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/user.go:1345 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[352.195ms] [33m[rows:1][35m SELECT "setting" FROM "users" WHERE id = $1$ AND "users"."deleted_at" IS NULL[0m
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/user.go:1345 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[233.074ms] [33m[rows:1][35m SELECT "setting" FROM "users" WHERE id = $1$ AND "users"."deleted_at" IS NULL[0m
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/user.go:1345 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[324.928ms] [33m[rows:1][35m SELECT "setting" FROM "users" WHERE id = $1$ AND "users"."deleted_at" IS NULL[0m
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/subscription.go:892 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[556.187ms] [33m[rows:1][35m SELECT count(*) FROM "user_subscriptions" WHERE user_id = $1$ AND status = $2$ AND end_time > $3$[0m
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/user.go:1345 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[222.163ms] [33m[rows:1][35m SELECT "setting" FROM "users" WHERE id = $1$ AND "users"."deleted_at" IS NULL[0m
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/user.go:1276 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[231.384ms] [33m[rows:1][35m SELECT "quota" FROM "users" WHERE id = $1$ AND "users"."deleted_at" IS NULL[0m
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727103645742458268d9d6LuCEG1R8 | user 1 has enough quota, trusted without pre-consume (funding=wallet) 
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/user.go:1345 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[303.382ms] [33m[rows:1][35m SELECT "setting" FROM "users" WHERE id = $1$ AND "users"."deleted_at" IS NULL[0m
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/user.go:1276 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[387.815ms] [33m[rows:1][35m SELECT "quota" FROM "users" WHERE id = $1$ AND "users"."deleted_at" IS NULL[0m
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727103645742458268d9d6LuCEG1R8 | charging the difference after pre-consume: ＄1.230900 (actual ＄1.230900, pre-consumed ＄0.000000) 
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727103645742458268d9d6LuCEG1R8 | record consume log: userId=1, params={"channel_id":1,"prompt_tokens":16388,"completion_tokens":24,"model_name":"fake-tools","token_name":"loadtest-1798046708","quota":615450,"content":null,"token_id":1,"use_time_seconds":0,"is_stream":false,"group":"default","other":{"admin_info":{"request_policy":[{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":280,"decision":{"action":"attempt","reason":"channel_selected","source":"routing"}},{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":281,"decision":{"action":"success","reason":"request_completed","source":"upstream"}}],"usage_billing_path":"upstream","use_channel":["1"]},"billing_source":"wallet","cache_ratio":1,"cache_tokens":0,"completion_ratio":1,"frt":-1000,"group_ratio":1,"model_price":-1,"model_ratio":37.5,"request_conversion":["OpenAI Compatible"],"request_path":"/v1/chat/completions","user_group_ratio":-1}} 
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/user.go:1345 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[219.172ms] [33m[rows:1][35m SELECT "setting" FROM "users" WHERE id = $1$ AND "users"."deleted_at" IS NULL[0m
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727088423049678268d9d6ggpwIRbz | user 1 has enough quota, trusted without pre-consume (funding=wallet) 
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/user.go:1276 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[269.775ms] [33m[rows:1][35m SELECT "quota" FROM "users" WHERE id = $1$ AND "users"."deleted_at" IS NULL[0m
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/user.go:1276 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[212.941ms] [33m[rows:1][35m SELECT "quota" FROM "users" WHERE id = $1$ AND "users"."deleted_at" IS NULL[0m
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727098602653718268d9d6okNzWsOR | user 1 has enough quota, trusted without pre-consume (funding=wallet) 
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/user.go:1276 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[491.863ms] [33m[rows:1][35m SELECT "quota" FROM "users" WHERE id = $1$ AND "users"."deleted_at" IS NULL[0m
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727101669310598268d9d68rWXUoAp | user 1 has enough quota, trusted without pre-consume (funding=wallet) 
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727098649789628268d9d6NuqqB2xi | 200 |   1.78746706s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727088423049678268d9d6ggpwIRbz | charging the difference after pre-consume: ＄1.230900 (actual ＄1.230900, pre-consumed ＄0.000000) 
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727088423049678268d9d6ggpwIRbz | record consume log: userId=1, params={"channel_id":1,"prompt_tokens":16388,"completion_tokens":24,"model_name":"fake-tools","token_name":"loadtest-1798046708","quota":615450,"content":null,"token_id":1,"use_time_seconds":1,"is_stream":false,"group":"default","other":{"admin_info":{"request_policy":[{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":967,"decision":{"action":"attempt","reason":"channel_selected","source":"routing"}},{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":968,"decision":{"action":"success","reason":"request_completed","source":"upstream"}}],"usage_billing_path":"upstream","use_channel":["1"]},"billing_source":"wallet","cache_ratio":1,"cache_tokens":0,"completion_ratio":1,"frt":-1000,"group_ratio":1,"model_price":-1,"model_ratio":37.5,"request_conversion":["OpenAI Compatible"],"request_path":"/v1/chat/completions","user_group_ratio":-1}} 
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/log.go:102 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[275.685ms] [33m[rows:1][35m INSERT INTO "logs" ("user_id","created_at","type","content","username","token_name","model_name","quota","prompt_tokens","completion_tokens","use_time","is_stream","channel_id","token_id","group","ip","request_id","upstream_request_id","other") VALUES ($1$,$2$,$3$,$4$,$5$,$6$,$7$,$8$,$9$,$10$,$11$,$12$,$13$,$14$,$15$,$16$,$17$,$18$,$19$) RETURNING "id"[0m
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727103451589698268d9d6zyNqTj58 | 200 |  1.307369293s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727106115723008268d9d6I3oL4je3 | 200 |  1.040960186s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727089298813978268d9d62pHMijv0 | 200 |  2.722674465s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727104057749538268d9d6byzSQq9Z | 200 |  1.246818765s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727095927756268268d9d6Jnf9g04H | 200 |   2.05986086s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/log.go:102 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[481.495ms] [33m[rows:1][35m INSERT INTO "logs" ("user_id","created_at","type","content","username","token_name","model_name","quota","prompt_tokens","completion_tokens","use_time","is_stream","channel_id","token_id","group","ip","request_id","upstream_request_id","other") VALUES ($1$,$2$,$3$,$4$,$5$,$6$,$7$,$8$,$9$,$10$,$11$,$12$,$13$,$14$,$15$,$16$,$17$,$18$,$19$) RETURNING "id"[0m
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727095477984138268d9d60Nsm5CRw | 200 |  2.104892568s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/log.go:102 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[282.107ms] [33m[rows:1][35m INSERT INTO "logs" ("user_id","created_at","type","content","username","token_name","model_name","quota","prompt_tokens","completion_tokens","use_time","is_stream","channel_id","token_id","group","ip","request_id","upstream_request_id","other") VALUES ($1$,$2$,$3$,$4$,$5$,$6$,$7$,$8$,$9$,$10$,$11$,$12$,$13$,$14$,$15$,$16$,$17$,$18$,$19$) RETURNING "id"[0m
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727100411575488268d9d61W1MVU1k | 200 |  1.611635593s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727092677824358268d9d6hiuoqXwb | 200 |   2.38502717s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/log.go:102 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[331.538ms] [33m[rows:1][35m INSERT INTO "logs" ("user_id","created_at","type","content","username","token_name","model_name","quota","prompt_tokens","completion_tokens","use_time","is_stream","channel_id","token_id","group","ip","request_id","upstream_request_id","other") VALUES ($1$,$2$,$3$,$4$,$5$,$6$,$7$,$8$,$9$,$10$,$11$,$12$,$13$,$14$,$15$,$16$,$17$,$18$,$19$) RETURNING "id"[0m
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727091376461328268d9d69qXUPtit | 200 |  2.515238961s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727087518966238268d9d6JUIu4cpV | 200 |  2.901037766s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727086826281278268d9d6F3L76O9u | 200 |  2.970336406s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727095373018098268d9d6pfzU1kwN | 200 |  2.115695844s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727101669310598268d9d68rWXUoAp | charging the difference after pre-consume: ＄1.230900 (actual ＄1.230900, pre-consumed ＄0.000000) 
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727101669310598268d9d68rWXUoAp | record consume log: userId=1, params={"channel_id":1,"prompt_tokens":16388,"completion_tokens":24,"model_name":"fake-tools","token_name":"loadtest-1798046708","quota":615450,"content":null,"token_id":1,"use_time_seconds":0,"is_stream":false,"group":"default","other":{"admin_info":{"request_policy":[{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":625,"decision":{"action":"attempt","reason":"channel_selected","source":"routing"}},{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":626,"decision":{"action":"success","reason":"request_completed","source":"upstream"}}],"usage_billing_path":"upstream","use_channel":["1"]},"billing_source":"wallet","cache_ratio":1,"cache_tokens":0,"completion_ratio":1,"frt":-1000,"group_ratio":1,"model_price":-1,"model_ratio":37.5,"request_conversion":["OpenAI Compatible"],"request_path":"/v1/chat/completions","user_group_ratio":-1}} 
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/log.go:102 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[519.951ms] [33m[rows:1][35m INSERT INTO "logs" ("user_id","created_at","type","content","username","token_name","model_name","quota","prompt_tokens","completion_tokens","use_time","is_stream","channel_id","token_id","group","ip","request_id","upstream_request_id","other") VALUES ($1$,$2$,$3$,$4$,$5$,$6$,$7$,$8$,$9$,$10$,$11$,$12$,$13$,$14$,$15$,$16$,$17$,$18$,$19$) RETURNING "id"[0m
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727082374037358268d9d6oFqgc3rq | 200 |  3.415651518s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727092511993468268d9d67KNwSKzG | 200 |  2.401866947s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727079339059618268d9d68SNvyYpt | 200 |   3.71919398s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727098602653718268d9d6okNzWsOR | charging the difference after pre-consume: ＄1.230900 (actual ＄1.230900, pre-consumed ＄0.000000) 
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727103646418938268d9d6Dn8qtyQt | 200 |  1.288510272s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727098602653718268d9d6okNzWsOR | record consume log: userId=1, params={"channel_id":1,"prompt_tokens":16388,"completion_tokens":24,"model_name":"fake-tools","token_name":"loadtest-1798046708","quota":615450,"content":null,"token_id":1,"use_time_seconds":0,"is_stream":false,"group":"default","other":{"admin_info":{"request_policy":[{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":408,"decision":{"action":"attempt","reason":"channel_selected","source":"routing"}},{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":409,"decision":{"action":"success","reason":"request_completed","source":"upstream"}}],"usage_billing_path":"upstream","use_channel":["1"]},"billing_source":"wallet","cache_ratio":1,"cache_tokens":0,"completion_ratio":1,"frt":-1000,"group_ratio":1,"model_price":-1,"model_ratio":37.5,"request_conversion":["OpenAI Compatible"],"request_path":"/v1/chat/completions","user_group_ratio":-1}} 
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727094883653398268d9d6AVarLDAV | 200 |  2.164848169s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/log.go:102 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[216.922ms] [33m[rows:1][35m INSERT INTO "logs" ("user_id","created_at","type","content","username","token_name","model_name","quota","prompt_tokens","completion_tokens","use_time","is_stream","channel_id","token_id","group","ip","request_id","upstream_request_id","other") VALUES ($1$,$2$,$3$,$4$,$5$,$6$,$7$,$8$,$9$,$10$,$11$,$12$,$13$,$14$,$15$,$16$,$17$,$18$,$19$) RETURNING "id"[0m
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727093788393508268d9d6QWiclg7t | 200 |  2.274431502s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727100243334358268d9d63FaO2a3X | 200 |  1.628941737s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/log.go:102 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[260.372ms] [33m[rows:1][35m INSERT INTO "logs" ("user_id","created_at","type","content","username","token_name","model_name","quota","prompt_tokens","completion_tokens","use_time","is_stream","channel_id","token_id","group","ip","request_id","upstream_request_id","other") VALUES ($1$,$2$,$3$,$4$,$5$,$6$,$7$,$8$,$9$,$10$,$11$,$12$,$13$,$14$,$15$,$16$,$17$,$18$,$19$) RETURNING "id"[0m
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727100968694458268d9d6ZLJRThhm | 200 |  1.556459231s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727093343717208268d9d6VRh3Wude | 200 |  2.319068588s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727101381591288268d9d6W07K52V5 | 200 |   1.51528902s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/log.go:102 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[272.526ms] [33m[rows:1][35m INSERT INTO "logs" ("user_id","created_at","type","content","username","token_name","model_name","quota","prompt_tokens","completion_tokens","use_time","is_stream","channel_id","token_id","group","ip","request_id","upstream_request_id","other") VALUES ($1$,$2$,$3$,$4$,$5$,$6$,$7$,$8$,$9$,$10$,$11$,$12$,$13$,$14$,$15$,$16$,$17$,$18$,$19$) RETURNING "id"[0m
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727084008167938268d9d6YRbBV1Lr | 200 |  3.252709963s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/user.go:1276 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[382.647ms] [33m[rows:1][35m SELECT "quota" FROM "users" WHERE id = $1$ AND "users"."deleted_at" IS NULL[0m
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/user.go:1345 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[256.789ms] [33m[rows:1][35m SELECT "setting" FROM "users" WHERE id = $1$ AND "users"."deleted_at" IS NULL[0m
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/log.go:102 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[203.812ms] [33m[rows:1][35m INSERT INTO "logs" ("user_id","created_at","type","content","username","token_name","model_name","quota","prompt_tokens","completion_tokens","use_time","is_stream","channel_id","token_id","group","ip","request_id","upstream_request_id","other") VALUES ($1$,$2$,$3$,$4$,$5$,$6$,$7$,$8$,$9$,$10$,$11$,$12$,$13$,$14$,$15$,$16$,$17$,$18$,$19$) RETURNING "id"[0m
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727093312127348268d9d6kXIbHJ1J | 200 |  2.322819445s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727099430031868268d9d6NkqUua82 | 200 |  1.711077041s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727100412525728268d9d6RkOmNnDV | 200 |  1.612946455s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727102736128468268d9d6m4HHvE1f | 200 |  1.380648085s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/user.go:1345 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[208.433ms] [33m[rows:1][35m SELECT "setting" FROM "users" WHERE id = $1$ AND "users"."deleted_at" IS NULL[0m
+gateway-1  | [GIN] 2026/12/23 - 17:27:11 | relay | 202612231727095034125918268d9d60KVGR6fb | 200 |  2.151099219s |      172.22.0.5 |    POST /v1/chat/completions
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727104809695348268d9d6nkWCVwJX | user 1 has enough quota, trusted without pre-consume (funding=wallet) 
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727104809695348268d9d6nkWCVwJX | charging the difference after pre-consume: ＄1.230900 (actual ＄1.230900, pre-consumed ＄0.000000) 
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727104809695348268d9d6nkWCVwJX | record consume log: userId=1, params={"channel_id":1,"prompt_tokens":16388,"completion_tokens":24,"model_name":"fake-tools","token_name":"loadtest-1798046708","quota":615450,"content":null,"token_id":1,"use_time_seconds":0,"is_stream":false,"group":"default","other":{"admin_info":{"request_policy":[{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":353,"decision":{"action":"attempt","reason":"channel_selected","source":"routing"}},{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":354,"decision":{"action":"success","reason":"request_completed","source":"upstream"}}],"usage_billing_path":"upstream","use_channel":["1"]},"billing_source":"wallet","cache_ratio":1,"cache_tokens":0,"completion_ratio":1,"frt":-1000,"group_ratio":1,"model_price":-1,"model_ratio":37.5,"request_conversion":["OpenAI Compatible"],"request_path":"/v1/chat/completions","user_group_ratio":-1}} 
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/user.go:1276 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[236.233ms] [33m[rows:1][35m SELECT "quota" FROM "users" WHERE id = $1$ AND "users"."deleted_at" IS NULL[0m
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727103249553438268d9d61CKSpSPi | user 1 has enough quota, trusted without pre-consume (funding=wallet) 
+gateway-1  | 
+gateway-1  | 2026/12/23 17:27:11 [32m/build/model/user.go:1276 [33mSLOW SQL >= 200ms
+gateway-1  | [0m[31;1m[309.614ms] [33m[rows:1][35m SELECT "quota" FROM "users" WHERE id = $1$ AND "users"."deleted_at" IS NULL[0m
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727104351260518268d9d6lJheOZ5W | user 1 has enough quota, trusted without pre-consume (funding=wallet) 
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727103249553438268d9d61CKSpSPi | charging the difference after pre-consume: ＄1.230900 (actual ＄1.230900, pre-consumed ＄0.000000) 
+gateway-1  | [INFO] 2026/12/23 - 17:27:11 | 202612231727103249553438268d9d61CKSpSPi | record consume log: userId=1, params={"channel_id":1,"prompt_tokens":16388,"completion_tokens":24,"model_name":"fake-tools","token_name":"loadtest-1798046708","quota":615450,"content":null,"token_id":1,"use_time_seconds":0,"is_stream":false,"group":"default","other":{"admin_info":{"request_policy":[{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":501,"decision":{"action":"attempt","reason":"channel_selected","source":"routing"}},{"attempt":1,"channel_id":1,"group":"default","elapsed_ms":502,"decision":{"action":"success","reason":"request_completed","source":"upstream"}}],"usage_billing_path":"upstream","use_channel":["1"]},"billing_source":"wallet","cache_ratio":1,"cache_tokens":0,"completion_ratio":1,"frt":-1000,"group_ratio":1,"model_price":-1,"model_ratio":37.5,"request_conversion":["OpenAI Compatible"],"request_path":"/v1/chat/completions","user_group_ratio":-1}} 

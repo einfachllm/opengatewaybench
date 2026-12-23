@@ -252,3 +252,41 @@ body {
   color: var(--ogb-text-dim);
   font-size: 14px;
 }
+
+/* Result tables: gateway names left, numbers right. */
+.ogb-results {
+  display: table !important;
+  width: 100%;
+}
+.ogb-results th,
+.ogb-results td {
+  text-align: right;
+  white-space: nowrap;
+  padding: 9px 9px !important;
+  font-size: 13px !important;
+}
+.ogb-results th,
+.ogb-results th small {
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+.ogb-results th:first-child,
+.ogb-results td:first-child {
+  text-align: left;
+}
+.ogb-results th small {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ogb-text-faint);
+}
+.ogb-results .ogb-name {
+  font-weight: 600;
+}
+.ogb-results .ogb-dot {
+  display: inline-block;
+  margin-right: 10px;
+}
+.ogb-results .is-over {
+  color: var(--ogb-bad);
+}

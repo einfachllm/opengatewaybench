@@ -17,10 +17,13 @@ version line. Anything else is skipped with a reason, never silently averaged
 in.
 """
 
+import csv
 import json
 import os
 import shutil
+import re
 import statistics
+import subprocess
 import sys
 
 # Metrics the site compares across every scenario.
@@ -162,10 +165,28 @@ def gateway_container(meta):
 LOCAL_BUILD_MARKERS = ("built from this checkout", "local build")
 
 
+def pinned_image(meta):
+    """The gateway image pinned in the harness commit that ran.
+
+    A gateway that crashed under load is no longer listed when the harness
+    records the containers. The crash is a result, so read the pin from git
+    instead, and only trust it if it matches the digest in the version line.
+    """
+    git = meta.get("git") or {}
+    if git.get("dirty") or not git.get("commit"):
+        return ""
+    show = subprocess.run(
+        ["git", "show", "%s:targets/%s/compose.yaml" % (git["commit"], meta.get("target"))],
+        cwd=os.path.dirname(os.path.abspath(__file__)), capture_output=True, text=True)
+    m = re.search(r"^\s+image:\s*(\S+@sha256:([0-9a-f]{64}))", show.stdout, re.M)
+    short = re.search(r"@sha256:([0-9a-f]{8})", meta.get("target_version") or "")
+    return m.group(1) if m and short and m.group(2).startswith(short.group(1)) else ""
+
+
 def target_provenance(meta):
     """What the target actually was: image, digest, version line."""
     gw = gateway_container(meta)
-    image = gw.get("image") or ""
+    image = gw.get("image") or pinned_image(meta)
     digest = ""
     if "@sha256:" in image:
         digest = "sha256:" + image.split("@sha256:", 1)[1]
@@ -202,6 +223,43 @@ def is_stepped(rep_dir):
     """True when the repetition ran a step plan (a ramp), per its k6 summary."""
     summary = load_json(os.path.join(rep_dir, "summary.json"), {}) or {}
     return (summary.get("loadtest_plan") or {}).get("kind") == "stepped"
+
+
+# CPU and RAM are compared at one load, not averaged over a ramp: ramps stop at
+# different levels, so a ramp average would compare different loads. 1,000 req/s
+# is the highest tested level that every gateway except litellm passes.
+RESOURCE_SCENARIO = "03-ramp-to-break.js"
+RESOURCE_LEVEL = 1000
+
+
+def resources_at_level(reps):
+    """Per repetition: mean CPU % and peak MiB while RESOURCE_LEVEL was held."""
+    out = {"level": RESOURCE_LEVEL, "gateway_cpu_pct": [], "gateway_mem_mib": [],
+           "postgres_cpu_pct": []}
+    for rep in reps:
+        plan = (load_json(os.path.join(rep, "summary.json"), {}) or {}).get("loadtest_plan") or {}
+        steps = plan.get("steps") or []
+        idx = next((i for i, s in enumerate(steps) if s.get("target") == RESOURCE_LEVEL), None)
+        path = os.path.join(rep, "stats.csv")
+        if idx is None or not os.path.exists(path):
+            return None
+        period = plan["main_seconds"] / len(steps)
+        # The hold window, minus a second for the sampler to catch up.
+        lo = plan["started_epoch_ms"] / 1000 + (idx + 1) * period - steps[idx]["hold_seconds"] + 1
+        hi = plan["started_epoch_ms"] / 1000 + (idx + 1) * period
+        cpu, mem = {}, {}
+        with open(path) as fh:
+            for row in csv.DictReader(fh):
+                if lo <= float(row["ts"]) < hi:
+                    cpu.setdefault(row["service"], []).append(float(row["cpu_pct"]))
+                    mem.setdefault(row["service"], []).append(float(row["mem_mib"] or 0))
+        if not cpu.get("gateway"):
+            return None
+        out["gateway_cpu_pct"].append(round(statistics.mean(cpu["gateway"]), 1))
+        out["gateway_mem_mib"].append(round(max(mem["gateway"]), 1))
+        if cpu.get("postgres"):
+            out["postgres_cpu_pct"].append(round(statistics.mean(cpu["postgres"]), 1))
+    return out
 
 
 def slo_outcome(reps, metas):
@@ -317,8 +375,25 @@ def run_record(run_dir):
         "overhead_source": overhead_source(base_target),
         "methodology_note": methodology_note(metas),
     }
+    if not is_baseline_run(first) and any(not gateway_container(m) for m in metas):
+        rec["gateway_crashed"] = True
+        rec["methodology_note"].append("The gateway container exited during the run.")
+        image = rec["target_provenance"]["image"]
+        assert image, "crashed gateway without a verified pin"
     if extended:
         rec["extended"] = extended
+    if plan.get("kind") == "stepped" and steps:
+        # Per repetition, never averaged: the mean of 2,000 and 3,000 streams is
+        # a level nobody tested. A null best means the first level already failed.
+        rec["ramp"] = {
+            "levels": [s.get("target") for s in steps],
+            "best": [r.get("best_step_target") for r in enriched_reps],
+            "p99_ms": [enriched_med.get("step%d_p99_ms" % i) for i in range(len(steps))],
+        }
+    if scenario_name == RESOURCE_SCENARIO:
+        resources = resources_at_level(reps)
+        if resources:
+            rec["resources"] = resources
     if mode is not None:
         rec["ingress_mode"] = mode
     return rec

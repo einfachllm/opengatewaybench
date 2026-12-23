@@ -1,0 +1,17 @@
+ Container einfachllm-loadtest-fake-llm-1 Running 
+ Container einfachllm-loadtest-gateway-1 Running 
+ Container einfachllm-loadtest-postgres-1 Running 
+ Container einfachllm-loadtest-redis-1 Running 
+ Container einfachllm-loadtest-k6-run-f95718949c46 Creating 
+ Container einfachllm-loadtest-k6-run-f95718949c46 Created 
+
+==== k6 summary (all phases; see report.md for the measured phase) ====
+http_reqs: count=175204 rate=1229.4
+http_req_duration: avg=2469.68 med=2453 max=5952.76 p(90)=2527.13 p(95)=2561.54 min=2413.21 p(99)=2649.78 p(99.9)=3700.68 count=175204
+http_req_failed: rate=0 passes=0 fails=175204
+gateway_overhead_ms: avg=0.29 med=0.1 p(95)=0.2 p(99.9)=0.5 count=175204 min=0 max=3386.2 p(90)=0.2 p(99)=0.3
+stream_ttft_ms: p(99)=400.76 max=3693.09 p(90)=309.89 p(95)=369.5 p(99.9)=1559.41 count=175204 avg=312.34 min=300.2 med=302.64
+stream_tpot_ms: min=20.47 max=25.05 p(90)=21.92 p(99.9)=23.84 med=21.49 p(95)=22.31 p(99)=23.07 count=175204 avg=21.57
+vus_max: value=6500 min=1477 max=6500
+check "status is 2xx": 175204 passed, 0 failed
+check "complete answer": 175204 passed, 0 failed

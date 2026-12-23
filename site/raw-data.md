@@ -3,7 +3,7 @@ title: Raw data
 ---
 
 <script setup>
-import { cells, skipped } from './.vitepress/theme/data'
+import { cells } from './.vitepress/theme/data'
 import { rawUrl } from './.vitepress/theme/lib'
 
 // The raw tree is copied verbatim into public/, so it is served as static
@@ -35,16 +35,15 @@ Every number on this site comes from these files.
 
 <p class="ogb-hint">
   All run directories: <a :href="rawUrl('README.md')" target="_blank" rel="noopener">raw/README.md</a>.
-  <template v-if="skipped.length"> {{ skipped.length }} run(s) were excluded as not publishable.</template>
 </p>
 
 ## Run directory
 
 ```
 <run>/
-  report.md       median + per-repetition table
+  report.md       mean + per-repetition table
   figures.json    the same numbers, machine-readable
-  r1/ r2/ r3/
+  r1/ r2/
     summary.json  full k6 summary
     meta.json     image digest, commit, host, applied limits
     stats.csv     container CPU / memory samples
@@ -57,9 +56,8 @@ Every number on this site comes from these files.
 ```bash
 git clone https://github.com/einfachllm/opengatewaybench
 cd opengatewaybench
-./run.sh check -p small -t einfachllm
 ./run.sh build -t einfachllm
-./run.sh run 01 -p small -t einfachllm --repeat 3
+./run.sh run 03 -p capacity -t einfachllm --repeat 2
 ```
 
 Then `./run.sh publish` regenerates this site's data from your runs.

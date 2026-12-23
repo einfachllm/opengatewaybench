@@ -14,7 +14,17 @@ digest that produced it. `meta.json` records both, and the publish step refuses
 a run that cannot be traced to a commit or a digest. When a change invalidates
 earlier runs, the entry says so.
 
-## Unreleased
+## 23 December 2026
+
+- New results for all gateways on their newest releases. Older results were
+  removed because they are not comparable.
+- Four tests instead of many: streaming, ramp, agentic and failover.
+- Kong was repeated: our setup had limited it to one worker process.
+- einfachllm was repeated on v0.5.1, which fixes slow agentic requests. On
+  v0.5.0 it reached 3,500 agentic req/s and lost 7,259 usage records in one of
+  two agentic runs. Its other test levels were the same.
+
+## Earlier changes
 
 ### Added
 

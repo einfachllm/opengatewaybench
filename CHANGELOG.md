@@ -38,11 +38,16 @@ invalidates earlier runs, the entry says so.
   without delay; `13` goes from 500 to 6,500 streams with a 3 s SLO.
 - The `capacity` profile gives `fake-llm` 5 cores instead of 2: at 2 it, not the
   gateway, was the limit at about 2,200 paced streams.
+- The site shows one table per tier: highest level per test, plus CPU and RAM
+  while 1,000 req/s is held. Results of the older scenarios were removed.
+- einfachllm was repeated on v0.5.1. On v0.5.0 it reached 3,500 req/s in `04`
+  and lost 7,259 usage records in one of two runs.
+- Bifrost ran out of memory (5 GB) and exited at 3,500 req/s in `04` in every
+  run. `publish` now accepts a run whose gateway crashed when the pin can be
+  verified from the commit that ran.
 - Ramps stop after three steps from the first miss (`STOP_AFTER_FAILED`).
 - `LEVELS` is implemented for k6 only; `-g native` still uses the old step plan, so
   do not mix the two generators.
-- The site keeps listing the old target versions until results on the new pins are
-  published.
 - **`12` now tests failover on every gateway that has it.** Before, only
   einfachllm and litellm had a fallback chain; on the others `fake-failover`
   reached a healthy upstream and would have passed without failing over. kong OSS

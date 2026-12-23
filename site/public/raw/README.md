@@ -20,80 +20,51 @@ Each run directory is exactly the layout the harness produces:
 
 ## Published runs
 
-- `20261209T104206Z_03-ramp-to-break_agentgateway_capacity_relay` — agentgateway, capacity profile, 1 repetitions, 2026-12-09
-- `20261209T105304Z_03-ramp-to-break_agentgateway_capacity_governance` — agentgateway (governance), capacity profile, 1 repetitions, 2026-12-09
-- `20261209T104711Z_03-ramp-to-break_litellm_capacity_relay` — litellm (relay), capacity profile, 1 repetitions, 2026-12-09
-- `20261205T232619Z_03-ramp-to-break_bifrost_capacity_relay` — bifrost, capacity profile, 1 repetitions, 2026-12-05
-- `20261205T232619Z_03-ramp-to-break_gomodel_capacity_relay` — gomodel (relay), capacity profile, 1 repetitions, 2026-12-05
-- `20261205T232619Z_03-ramp-to-break_kong_capacity_relay` — kong, capacity profile, 1 repetitions, 2026-12-05
-- `20261205T232619Z_03-ramp-to-break_portkey_capacity_relay` — portkey, capacity profile, 1 repetitions, 2026-12-05
-- `20261205T235601Z_03-ramp-to-break_bifrost_capacity_governance` — bifrost (governance), capacity profile, 1 repetitions, 2026-12-06
-- `20261205T235601Z_03-ramp-to-break_einfachllm_capacity_governance` — einfachllm, capacity profile, 1 repetitions, 2026-12-05
-- `20261205T235601Z_03-ramp-to-break_gomodel_capacity_governance` — gomodel, capacity profile, 1 repetitions, 2026-12-06
-- `20261205T235601Z_03-ramp-to-break_litellm_capacity_governance` — litellm, capacity profile, 1 repetitions, 2026-12-06
-- `20261205T235601Z_03-ramp-to-break_new-api_capacity_governance` — new-api, capacity profile, 1 repetitions, 2026-12-06
-- `20261203T092942Z_08-messages-nonstream_einfachllm_small` — einfachllm, small profile, 3 repetitions, 2026-12-03
-- `20261203T093924Z_08-messages-nonstream_litellm_small` — litellm, small profile, 3 repetitions, 2026-12-03
-- `20261203T095246Z_08-messages-nonstream_bifrost_small` — bifrost, small profile, 3 repetitions, 2026-12-03
-- `20261203T100306Z_08-messages-nonstream_kong_small` — kong, small profile, 3 repetitions, 2026-12-03
-- `20261203T101200Z_08-messages-nonstream_new-api_small` — new-api, small profile, 3 repetitions, 2026-12-03
-- `20261203T102036Z_08-messages-nonstream_portkey_small` — portkey, small profile, 3 repetitions, 2026-12-03
-- `20261205T145123Z_08-messages-nonstream_gomodel_small_governance` — gomodel, small profile, 3 repetitions, 2026-12-05
-- `20261207T122315Z_03-ramp-to-break_bifrost_small_relay` — bifrost, small profile, 2 repetitions, 2026-12-07
-- `20261207T154233Z_03-ramp-to-break_agentgateway_small_relay` — agentgateway, small profile, 3 repetitions, 2026-12-07
-- `20261207T154233Z_03-ramp-to-break_gomodel_small_relay` — gomodel (relay), small profile, 3 repetitions, 2026-12-07
-- `20261207T154233Z_03-ramp-to-break_kong_small_relay` — kong, small profile, 3 repetitions, 2026-12-07
-- `20261207T154233Z_03-ramp-to-break_litellm_small_relay` — litellm (relay), small profile, 3 repetitions, 2026-12-07
-- `20261207T221525Z_03-ramp-to-break_agentgateway_small_governance` — agentgateway (governance), small profile, 3 repetitions, 2026-12-07
-- `20261207T221525Z_03-ramp-to-break_gomodel_small_governance` — gomodel, small profile, 3 repetitions, 2026-12-08
-- `20261207T221525Z_03-ramp-to-break_litellm_small_governance` — litellm, small profile, 3 repetitions, 2026-12-07
-- `20261207T221525Z_03-ramp-to-break_new-api_small_governance` — new-api, small profile, 3 repetitions, 2026-12-07
-- `20261207T154233Z_01-chat-nonstream_agentgateway_small_relay` — agentgateway, small profile, 3 repetitions, 2026-12-07
-- `20261207T154233Z_01-chat-nonstream_bifrost_small_relay` — bifrost, small profile, 3 repetitions, 2026-12-07
-- `20261207T154233Z_01-chat-nonstream_gomodel_small_relay` — gomodel (relay), small profile, 3 repetitions, 2026-12-07
-- `20261207T154233Z_01-chat-nonstream_kong_small_relay` — kong, small profile, 3 repetitions, 2026-12-07
-- `20261207T154233Z_01-chat-nonstream_litellm_small_relay` — litellm (relay), small profile, 3 repetitions, 2026-12-07
-- `20261207T154233Z_01-chat-nonstream_portkey_small_relay` — portkey, small profile, 3 repetitions, 2026-12-07
-- `20261207T221525Z_01-chat-nonstream_agentgateway_small_governance` — agentgateway (governance), small profile, 3 repetitions, 2026-12-07
-- `20261207T221525Z_01-chat-nonstream_bifrost_small_governance` — bifrost (governance), small profile, 3 repetitions, 2026-12-07
-- `20261207T221525Z_01-chat-nonstream_gomodel_small_governance` — gomodel, small profile, 3 repetitions, 2026-12-07
-- `20261207T221525Z_01-chat-nonstream_litellm_small_governance` — litellm, small profile, 3 repetitions, 2026-12-07
-- `20261207T221525Z_01-chat-nonstream_new-api_small_governance` — new-api, small profile, 3 repetitions, 2026-12-07
-- `20261208T104215Z_01-chat-nonstream_einfachllm_small_governance` — einfachllm, small profile, 3 repetitions, 2026-12-08
-- `20261207T154233Z_02-chat-stream_agentgateway_small_relay` — agentgateway, small profile, 3 repetitions, 2026-12-07
-- `20261207T154233Z_02-chat-stream_bifrost_small_relay` — bifrost, small profile, 3 repetitions, 2026-12-07
-- `20261207T154233Z_02-chat-stream_gomodel_small_relay` — gomodel (relay), small profile, 3 repetitions, 2026-12-07
-- `20261207T154233Z_02-chat-stream_kong_small_relay` — kong, small profile, 3 repetitions, 2026-12-07
-- `20261207T154233Z_02-chat-stream_litellm_small_relay` — litellm (relay), small profile, 3 repetitions, 2026-12-07
-- `20261207T154233Z_02-chat-stream_portkey_small_relay` — portkey, small profile, 3 repetitions, 2026-12-07
-- `20261207T221525Z_02-chat-stream_agentgateway_small_governance` — agentgateway (governance), small profile, 3 repetitions, 2026-12-07
-- `20261207T221525Z_02-chat-stream_bifrost_small_governance` — bifrost (governance), small profile, 3 repetitions, 2026-12-07
-- `20261207T221525Z_02-chat-stream_gomodel_small_governance` — gomodel, small profile, 3 repetitions, 2026-12-07
-- `20261207T221525Z_02-chat-stream_litellm_small_governance` — litellm, small profile, 3 repetitions, 2026-12-07
-- `20261207T221525Z_02-chat-stream_new-api_small_governance` — new-api, small profile, 3 repetitions, 2026-12-07
-- `20261208T104215Z_02-chat-stream_einfachllm_small_governance` — einfachllm, small profile, 3 repetitions, 2026-12-08
-- `20261207T154233Z_04-agentic-payloads_agentgateway_small_relay` — agentgateway, small profile, 3 repetitions, 2026-12-07
-- `20261207T154233Z_04-agentic-payloads_bifrost_small_relay` — bifrost, small profile, 3 repetitions, 2026-12-07
-- `20261207T154233Z_04-agentic-payloads_gomodel_small_relay` — gomodel (relay), small profile, 3 repetitions, 2026-12-07
-- `20261207T154233Z_04-agentic-payloads_kong_small_relay` — kong, small profile, 3 repetitions, 2026-12-07
-- `20261207T154233Z_04-agentic-payloads_litellm_small_relay` — litellm (relay), small profile, 3 repetitions, 2026-12-07
-- `20261207T154233Z_04-agentic-payloads_portkey_small_relay` — portkey, small profile, 3 repetitions, 2026-12-07
-- `20261207T221525Z_04-agentic-payloads_agentgateway_small_governance` — agentgateway (governance), small profile, 3 repetitions, 2026-12-07
-- `20261207T221525Z_04-agentic-payloads_bifrost_small_governance` — bifrost (governance), small profile, 3 repetitions, 2026-12-07
-- `20261207T221525Z_04-agentic-payloads_gomodel_small_governance` — gomodel, small profile, 3 repetitions, 2026-12-08
-- `20261207T221525Z_04-agentic-payloads_litellm_small_governance` — litellm, small profile, 3 repetitions, 2026-12-07
-- `20261207T221525Z_04-agentic-payloads_new-api_small_governance` — new-api, small profile, 3 repetitions, 2026-12-07
-- `20261208T104215Z_04-agentic-payloads_einfachllm_small_governance` — einfachllm, small profile, 3 repetitions, 2026-12-08
-- `20261208T114840Z_10-responses-nonstream_agentgateway_small_governance` — agentgateway (governance), small profile, 3 repetitions, 2026-12-08
-- `20261208T114840Z_10-responses-nonstream_bifrost_small_governance` — bifrost (governance), small profile, 3 repetitions, 2026-12-08
-- `20261208T114840Z_10-responses-nonstream_einfachllm_small_governance` — einfachllm, small profile, 3 repetitions, 2026-12-08
-- `20261208T114840Z_10-responses-nonstream_gomodel_small_governance` — gomodel, small profile, 3 repetitions, 2026-12-08
-- `20261208T114840Z_10-responses-nonstream_litellm_small_governance` — litellm, small profile, 3 repetitions, 2026-12-08
-- `20261208T114840Z_10-responses-nonstream_new-api_small_governance` — new-api, small profile, 3 repetitions, 2026-12-08
-- `20261208T114840Z_11-responses-stream_agentgateway_small_governance` — agentgateway (governance), small profile, 3 repetitions, 2026-12-08
-- `20261208T114840Z_11-responses-stream_bifrost_small_governance` — bifrost (governance), small profile, 3 repetitions, 2026-12-08
-- `20261208T114840Z_11-responses-stream_einfachllm_small_governance` — einfachllm, small profile, 3 repetitions, 2026-12-08
-- `20261208T114840Z_11-responses-stream_gomodel_small_governance` — gomodel, small profile, 3 repetitions, 2026-12-08
-- `20261208T114840Z_11-responses-stream_litellm_small_governance` — litellm, small profile, 3 repetitions, 2026-12-08
-- `20261208T114840Z_11-responses-stream_new-api_small_governance` — new-api, small profile, 3 repetitions, 2026-12-08
-- `20261208T104215Z_00-baseline-fake_baseline_small` — baseline, small profile, 3 repetitions, 2026-12-08
+- `20261223T151805Z_13-chat-stream-concurrency_agentgateway_capacity_governance` — agentgateway (governance), capacity profile, 2 repetitions, 2026-12-23
+- `20261223T155456Z_13-chat-stream-concurrency_agentgateway_capacity_relay` — agentgateway, capacity profile, 2 repetitions, 2026-12-23
+- `20261223T151805Z_13-chat-stream-concurrency_bifrost_capacity_governance` — bifrost (governance), capacity profile, 2 repetitions, 2026-12-23
+- `20261223T155456Z_13-chat-stream-concurrency_bifrost_capacity_relay` — bifrost, capacity profile, 2 repetitions, 2026-12-23
+- `20261223T212056Z_13-chat-stream-concurrency_einfachllm_capacity_governance` — einfachllm, capacity profile, 2 repetitions, 2026-12-23
+- `20261223T151805Z_13-chat-stream-concurrency_gomodel_capacity_governance` — gomodel, capacity profile, 2 repetitions, 2026-12-23
+- `20261223T155456Z_13-chat-stream-concurrency_gomodel_capacity_relay` — gomodel (relay), capacity profile, 2 repetitions, 2026-12-23
+- `20261223T194627Z_13-chat-stream-concurrency_kong_capacity_relay` — kong, capacity profile, 2 repetitions, 2026-12-23
+- `20261223T151805Z_13-chat-stream-concurrency_litellm_capacity_governance` — litellm, capacity profile, 2 repetitions, 2026-12-23
+- `20261223T155456Z_13-chat-stream-concurrency_litellm_capacity_relay` — litellm (relay), capacity profile, 2 repetitions, 2026-12-23
+- `20261223T151805Z_13-chat-stream-concurrency_new-api_capacity_governance` — new-api, capacity profile, 2 repetitions, 2026-12-23
+- `20261223T155456Z_13-chat-stream-concurrency_portkey_capacity_relay` — portkey, capacity profile, 2 repetitions, 2026-12-23
+- `20261223T162741Z_03-ramp-to-break_agentgateway_capacity_governance` — agentgateway (governance), capacity profile, 2 repetitions, 2026-12-23
+- `20261223T181427Z_03-ramp-to-break_agentgateway_capacity_relay` — agentgateway, capacity profile, 2 repetitions, 2026-12-23
+- `20261223T162741Z_03-ramp-to-break_bifrost_capacity_governance` — bifrost (governance), capacity profile, 2 repetitions, 2026-12-23
+- `20261223T181427Z_03-ramp-to-break_bifrost_capacity_relay` — bifrost, capacity profile, 2 repetitions, 2026-12-23
+- `20261223T212056Z_03-ramp-to-break_einfachllm_capacity_governance` — einfachllm, capacity profile, 2 repetitions, 2026-12-23
+- `20261223T162741Z_03-ramp-to-break_gomodel_capacity_governance` — gomodel, capacity profile, 2 repetitions, 2026-12-23
+- `20261223T181427Z_03-ramp-to-break_gomodel_capacity_relay` — gomodel (relay), capacity profile, 2 repetitions, 2026-12-23
+- `20261223T194627Z_03-ramp-to-break_kong_capacity_relay` — kong, capacity profile, 2 repetitions, 2026-12-23
+- `20261223T162741Z_03-ramp-to-break_litellm_capacity_governance` — litellm, capacity profile, 2 repetitions, 2026-12-23
+- `20261223T181427Z_03-ramp-to-break_litellm_capacity_relay` — litellm (relay), capacity profile, 2 repetitions, 2026-12-23
+- `20261223T162741Z_03-ramp-to-break_new-api_capacity_governance` — new-api, capacity profile, 2 repetitions, 2026-12-23
+- `20261223T181427Z_03-ramp-to-break_portkey_capacity_relay` — portkey, capacity profile, 2 repetitions, 2026-12-23
+- `20261223T162741Z_04-agentic-payloads_agentgateway_capacity_governance` — agentgateway (governance), capacity profile, 2 repetitions, 2026-12-23
+- `20261223T181427Z_04-agentic-payloads_agentgateway_capacity_relay` — agentgateway, capacity profile, 2 repetitions, 2026-12-23
+- `20261223T162741Z_04-agentic-payloads_bifrost_capacity_governance` — bifrost (governance), capacity profile, 2 repetitions, 2026-12-23
+- `20261223T181427Z_04-agentic-payloads_bifrost_capacity_relay` — bifrost, capacity profile, 2 repetitions, 2026-12-23
+- `20261223T211507Z_04-agentic-payloads_einfachllm_capacity_governance` — einfachllm, capacity profile, 2 repetitions, 2026-12-23
+- `20261223T162741Z_04-agentic-payloads_gomodel_capacity_governance` — gomodel, capacity profile, 2 repetitions, 2026-12-23
+- `20261223T181427Z_04-agentic-payloads_gomodel_capacity_relay` — gomodel (relay), capacity profile, 2 repetitions, 2026-12-23
+- `20261223T194627Z_04-agentic-payloads_kong_capacity_relay` — kong, capacity profile, 2 repetitions, 2026-12-23
+- `20261223T162741Z_04-agentic-payloads_litellm_capacity_governance` — litellm, capacity profile, 2 repetitions, 2026-12-23
+- `20261223T181427Z_04-agentic-payloads_litellm_capacity_relay` — litellm (relay), capacity profile, 2 repetitions, 2026-12-23
+- `20261223T162741Z_04-agentic-payloads_new-api_capacity_governance` — new-api, capacity profile, 2 repetitions, 2026-12-23
+- `20261223T181427Z_04-agentic-payloads_portkey_capacity_relay` — portkey, capacity profile, 2 repetitions, 2026-12-23
+- `20261223T162741Z_12-failover-chaos_agentgateway_capacity_governance` — agentgateway (governance), capacity profile, 2 repetitions, 2026-12-23
+- `20261223T181427Z_12-failover-chaos_agentgateway_capacity_relay` — agentgateway, capacity profile, 2 repetitions, 2026-12-23
+- `20261223T162741Z_12-failover-chaos_bifrost_capacity_governance` — bifrost (governance), capacity profile, 2 repetitions, 2026-12-23
+- `20261223T181427Z_12-failover-chaos_bifrost_capacity_relay` — bifrost, capacity profile, 2 repetitions, 2026-12-23
+- `20261223T212056Z_12-failover-chaos_einfachllm_capacity_governance` — einfachllm, capacity profile, 2 repetitions, 2026-12-23
+- `20261223T162741Z_12-failover-chaos_gomodel_capacity_governance` — gomodel, capacity profile, 2 repetitions, 2026-12-23
+- `20261223T181427Z_12-failover-chaos_gomodel_capacity_relay` — gomodel (relay), capacity profile, 2 repetitions, 2026-12-23
+- `20261223T162741Z_12-failover-chaos_litellm_capacity_governance` — litellm, capacity profile, 2 repetitions, 2026-12-23
+- `20261223T181427Z_12-failover-chaos_litellm_capacity_relay` — litellm (relay), capacity profile, 2 repetitions, 2026-12-23
+- `20261223T162741Z_12-failover-chaos_new-api_capacity_governance` — new-api, capacity profile, 2 repetitions, 2026-12-23
+- `20261223T181427Z_12-failover-chaos_portkey_capacity_relay` — portkey, capacity profile, 2 repetitions, 2026-12-23
+- `20261223T181427Z_00-baseline-fake_baseline_capacity` — baseline, capacity profile, 2 repetitions, 2026-12-23

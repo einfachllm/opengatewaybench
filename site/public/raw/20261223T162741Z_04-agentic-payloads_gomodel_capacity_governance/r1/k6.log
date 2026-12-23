@@ -1,0 +1,20 @@
+ Container einfachllm-loadtest-postgres-1 Running 
+ Container einfachllm-loadtest-fake-llm-1 Running 
+ Container einfachllm-loadtest-gateway-1 Running 
+ Container einfachllm-loadtest-k6-run-5f35a5568994 Creating 
+ Container einfachllm-loadtest-k6-run-5f35a5568994 Created 
+time="2026-12-23T16:56:56Z" level=warning msg="Insufficient VUs, reached 3000 active VUs and cannot initialize more" executor=ramping-arrival-rate scenario=main
+
+==== k6 summary (all phases; see report.md for the measured phase) ====
+http_reqs: count=224533 rate=1850.47
+http_req_duration: med=231.5 max=10261.58 p(99.9)=8502.87 count=224533 avg=518.53 min=1.1 p(90)=1318.59 p(95)=1790.39 p(99)=4644.19
+http_req_failed: rate=0 passes=0 fails=224533
+dropped_iterations: count=154541 rate=1273.64
+gateway_overhead_ms: med=0 p(90)=0 p(99.9)=0 avg=0 max=0 p(95)=0 p(99)=0 count=0 min=0
+stream_ttft_ms: med=0 p(90)=0 avg=0 max=0 p(95)=0 p(99)=0 p(99.9)=0 count=0 min=0
+stream_tpot_ms: avg=0 min=0 max=0 p(95)=0 count=0 med=0 p(90)=0 p(99)=0 p(99.9)=0
+vus_max: value=3000 min=1000 max=3000
+check "status is 2xx": 224533 passed, 0 failed
+check "complete answer": 224533 passed, 0 failed
+time="2026-12-23T16:57:21Z" level=error msg="thresholds on metrics 'http_req_duration{step:3,stage:hold}' were crossed; at least one has abortOnFail enabled, stopping test prematurely"
+

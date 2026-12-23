@@ -12,7 +12,7 @@ Legend: **done** = 3 repetitions on the pinned digest, publishable.
 ## Published set (decided 2026-12-23)
 
 `00`, `03`, `04`, `12`, `13` on `capacity`, 2 repetitions per gateway/tier, on
-the pins below. All five need a first full campaign. The tables that follow
+the pins below. First full campaign: done 2026-12-23 and published. The tables that follow
 describe the older, wider set and are kept for history; "done = 3 repetitions"
 applies to them only.
 

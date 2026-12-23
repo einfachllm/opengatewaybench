@@ -1,0 +1,20 @@
+ Container einfachllm-loadtest-gateway-1 Running 
+ Container einfachllm-loadtest-postgres-1 Running 
+ Container einfachllm-loadtest-fake-llm-1 Running 
+ Container einfachllm-loadtest-k6-run-3beef8ad55d3 Creating 
+ Container einfachllm-loadtest-k6-run-3beef8ad55d3 Created 
+time="2026-12-23T19:31:40Z" level=warning msg="Insufficient VUs, reached 2500 active VUs and cannot initialize more" executor=constant-arrival-rate scenario=main
+
+==== k6 summary (all phases; see report.md for the measured phase) ====
+http_reqs: count=23156 rate=291.73
+http_req_duration: avg=6867.49 max=62094.02 p(95)=38973.61 p(99.9)=57968.55 count=23156 min=106.49 med=3515.73 p(90)=13817.83 p(99)=53135.88
+http_req_failed: rate=0.01 passes=338 fails=22818
+dropped_iterations: count=11820 rate=148.91
+gateway_overhead_ms: p(99)=15136.17 avg=1812.11 min=10.9 max=23647.32 p(90)=2011.18 p(99.9)=18746.52 count=22818 med=1509.61 p(95)=2564.61
+stream_ttft_ms: avg=0 max=0 p(90)=0 p(95)=0 min=0 med=0 p(99)=0 p(99.9)=0 count=0
+stream_tpot_ms: min=0 med=0 p(90)=0 p(99)=0 p(99.9)=0 count=0 avg=0 max=0 p(95)=0
+vus_max: value=3849 min=557 max=3849
+check "status is 2xx": 22818 passed, 338 failed
+check "complete answer": 22818 passed, 338 failed
+time="2026-12-23T19:32:32Z" level=error msg="thresholds on metrics 'checks{check:\"complete answer\",phase:main}, http_req_duration{phase:main}, http_req_failed{phase:main}' have been crossed"
+
