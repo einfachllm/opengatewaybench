@@ -14,7 +14,7 @@ route on `/health` gives run.sh a readiness probe (agentgateway otherwise
 answers 400 for unknown paths).
 
 **Relay vs governance:** the tier is the presence of `config.database`.
-- **Relay** (`config.yaml`): no database, access logs to stdout only, zero rows
+- **Relay** (`config.yaml`): no database, access log off (`RUST_LOG=warn`), zero rows
   written per request.
 - **Governance** (`config-governance.yaml`): `config.database` points at the
   rig's Postgres; agentgateway migrates the `request_logs` schema on boot and

@@ -1,7 +1,7 @@
 # agentgateway relay config: no per-request persistence.
 #
 # No `config.database`, so no request_logs row is written per LLM request; that
-# is what makes this the strict relay tier. Access logs go to stdout only.
+# is what makes this the strict relay tier. RUST_LOG=warn keeps access logs off.
 #
 # The proxy serves OpenAI Chat Completions, Anthropic Messages and OpenAI
 # Responses on the same port. The `custom` provider declares all three formats

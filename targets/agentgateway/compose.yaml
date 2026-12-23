@@ -30,7 +30,9 @@ services:
     # The image entrypoint is /app/agentgateway; `command` supplies its args.
     command: ["-f", "/config.yaml"]
     environment:
-      LOG_LEVEL: warn
+      # Silences the per-request access log on stdout, as for the other targets.
+      # LOG_LEVEL is ignored by this build; RUST_LOG is what it reads.
+      RUST_LOG: warn
     cpuset: "${GATEWAY_CPUSET:?}"
     cpus: ${GATEWAY_CPUS:?}
     mem_limit: ${GATEWAY_MEM:-${AGENTGATEWAY_MEM:-512m}}

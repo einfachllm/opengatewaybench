@@ -30,3 +30,7 @@ Compare end-to-end rate and latency only.
 
 **Anthropic Messages:** New API accepts `/v1/messages` and converts it to the
 OpenAI-type channel above; `08-messages-nonstream` measures that path.
+
+**Request logging:** this build writes about four stdout lines per request and
+has no setting to turn that off, unlike the other targets. Its numbers include
+that cost.

@@ -22,6 +22,8 @@ services:
       KONG_STATUS_LISTEN: 0.0.0.0:8100
       KONG_NGINX_WORKER_PROCESSES: "1"
       KONG_LOG_LEVEL: warn
+      # The access log is separate from KONG_LOG_LEVEL and is per request.
+      KONG_PROXY_ACCESS_LOG: "off"
     cpuset: "${GATEWAY_CPUSET:?}"
     cpus: ${GATEWAY_CPUS:?}
     mem_limit: ${GATEWAY_MEM:-${KONG_MEM:-1g}}

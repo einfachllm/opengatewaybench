@@ -36,6 +36,11 @@ invalidates earlier runs, the entry says so.
   `LiteLLM_SpendLogs` row per request in relay mode, none after the move. The
   earlier published litellm relay cells used the same config, so read them as
   governance-like until they are re-run.
+- **agentgateway and kong logged every request to stdout** while other targets
+  ran with access logs off. agentgateway ignores `LOG_LEVEL` (it reads
+  `RUST_LOG`), and kong's access log needs `KONG_PROXY_ACCESS_LOG=off`. Both are
+  now silent; earlier runs of these two include the logging cost. new-api has no
+  such switch and still logs.
 - **Late usage rows were counted as lost.** The harness queried the usage table
   once, right after the load, for targets that expose no queue depth. It now
   polls until the tokens match the upstream or the row count stops moving
