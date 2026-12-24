@@ -21,7 +21,7 @@ title: Open Gateway Bench
   <h2>Relay</h2>
   <p>Without writing anything per request.</p>
   <ResultsTable tier="relay" />
-  <p class="ogb-hint">≥ passed the highest level tested. &lt; failed the lowest one. N/A not supported. ** lost usage records. CPU and RAM at 1,000 req/s; 100% is one core of four.</p>
+  <p class="ogb-hint">≥ passed the highest level tested. &lt; failed the lowest one. N/A not supported. ** lost usage records with default buffer settings. CPU and RAM at 1,000 req/s; 100% is one core of four.</p>
   <p class="ogb-more"><a href="./results">What the tests do and all details →</a></p>
 </section>
 

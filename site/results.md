@@ -29,7 +29,7 @@ The gateway writes nothing per request.
 - **≥** means the gateway passed the highest level we tested. **<** means it failed the lowest one.
 - Two values, such as 2,000–3,000, mean the two repetitions differ.
 - **N/A**: Kong's open-source version has no failover between models. LiteLLM's fast Messages server needs usage records switched on, so it has no relay result.
-- <strong>\*\*</strong> means more than 0.1% of the usage records were missing in this test. See [Lost usage records](#lost-usage-records).
+- <strong>\*\*</strong> means usage records were lost with the gateway's default buffer settings (more than 0.1% in this test). See [Lost usage records](#lost-usage-records).
 - **Messages**: "translates" means the gateway converts between the Anthropic and OpenAI formats. "Passes through" means it forwards the Anthropic format unchanged, which is less work.
 - CPU and RAM are measured while the gateway handles 1,000 req/s. 100% CPU is one full core. Every gateway has 4 cores and 5 GB of RAM.
 - LiteLLM is overloaded at 500 req/s and above in the chat tests, so its CPU, RAM and failover numbers show an overloaded gateway.
@@ -62,7 +62,7 @@ How many answered requests have no usage record in the database (governance only
 - **Bifrost** writes "log write queue full, dropping log entry" in Streaming and Ramp, only above the level it passed. In Agentic it crashed, and the records were lost with it.
 - **LiteLLM** was overloaded. In Messages most records went missing when it ran out of memory at a level it failed. In the other tests its log does not name a cause.
 - **einfachllm** lost 2% in one of two Agentic runs before its fix in v0.5.1. The table shows v0.5.1.
-- Buffer sizes are each gateway's defaults. Larger buffers may reduce the loss.
+- All gateways ran with their **default buffer settings** for usage records. Larger buffers may reduce the loss.
 
 ## Good to know
 
