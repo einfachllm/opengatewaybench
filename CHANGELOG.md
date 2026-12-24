@@ -14,6 +14,10 @@ invalidates earlier runs, the entry says so.
 
 ### Added
 
+- The site shows Streaming and Messages (`13`, `17`) as latency added to a
+  2.45 s reference, with the full p99 below it, and the error rate where a level
+  exceeded 1% errors. `ramp.error_rate` in the dataset holds the failed share per
+  level and repetition, read from the existing k6 summaries. No run was repeated.
 - **agentgateway target** (`cr.agentgateway.dev/agentgateway@sha256:d6298255…`,
   v1.8.1), a single Rust process. It serves OpenAI Chat Completions, Anthropic
   Messages and OpenAI Responses natively and translates to the `custom` upstream

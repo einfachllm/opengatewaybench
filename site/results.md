@@ -5,9 +5,11 @@ outline: false
 ---
 
 <script setup>
-import { TESTS } from './.vitepress/theme/data'
+import { STREAM_REFERENCE_MS, STREAM_TESTS, TESTS } from './.vitepress/theme/data'
 const limits = { '13-chat-stream-concurrency.js': 3000, '17-messages-stream-concurrency.js': 3000, '03-ramp-to-break.js': 25, '04-agentic-payloads.js': 50 }
 const ramps = TESTS.filter((t) => limits[t.id])
+const streams = ramps.filter((t) => STREAM_TESTS.includes(t.id))
+const requests = ramps.filter((t) => !STREAM_TESTS.includes(t.id))
 </script>
 
 # Results
@@ -40,11 +42,35 @@ The gateway writes nothing per request.
   <li v-for="t in TESTS" :key="t.id"><strong>{{ t.name }}</strong> ({{ t.limit }}): {{ t.text }}</li>
 </ul>
 
+## Added latency while streaming
+
+**What we measure:** the time from sending a request until the last piece of the streamed answer arrives. The columns are the number of answers streaming at the same time.
+
+**Why we subtract 2.45 s:** most of that time is the simulated model, not the gateway. It waits 300 ms and then sends 100 tokens, about 21 ms apart. That is about 2.45 s per answer, the same for every gateway.
+
+**How to read a cell:**
+
+- **Large number:** the delay added by the gateway. 99% of answers finished within 2.45 s plus this time (p99, mean of the two repetitions).
+- **Small number:** the full p99, model time included. The 3 s limit applies to this one.
+- **< 20 ms:** no measurable delay. Differences this small are noise.
+- **Red:** over the 3 s limit, or more than 1% of requests failed. Above 1% errors, the cell shows the share of failed requests instead of a time, because a time would count only the answers that arrived. Two values are the two repetitions.
+- **–:** not tested, because the ramp stops once a gateway has clearly failed.
+
+The 2.45 s is what the fastest gateways reach at 500 and 1,000 streams. Our [baseline test](./methodology#the-tests) without a gateway (200 req/s, p99 0.8 ms) uses a model that answers immediately and does not stream. It shows that the test setup itself adds less than 1 ms, but it cannot give us the 2.45 s. A small delay that all gateways share would therefore not show here.
+
+<template v-for="t in streams" :key="t.id">
+  <h3>{{ t.name }} <small>({{ t.unit }}, {{ t.limit }})</small></h3>
+  <p>Governance</p>
+  <LatencyTable :scenario="t.id" tier="governance" :limit="limits[t.id]" :reference="STREAM_REFERENCE_MS" />
+  <p>Relay</p>
+  <LatencyTable :scenario="t.id" tier="relay" :limit="limits[t.id]" :reference="STREAM_REFERENCE_MS" />
+</template>
+
 ## Response time at each level
 
-Mean p99 of the two repetitions. Red is over the limit. A ramp stops early once a gateway has clearly failed. A level can also fail because of errors, which this table does not show.
+For Ramp and Agentic the simulated model answers immediately, so nothing is subtracted: this is the full p99, mean of the two repetitions. Red is over the limit. A ramp stops early once a gateway has clearly failed. A level can also fail because of errors, which these two tables do not show.
 
-<template v-for="t in ramps" :key="t.id">
+<template v-for="t in requests" :key="t.id">
   <h3>{{ t.name }} <small>({{ t.unit }}, {{ t.limit }})</small></h3>
   <p>Governance</p>
   <LatencyTable :scenario="t.id" tier="governance" :limit="limits[t.id]" />

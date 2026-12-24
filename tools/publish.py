@@ -391,6 +391,7 @@ def run_record(run_dir):
             "levels": [s.get("target") for s in steps],
             "best": [r.get("best_step_target") for r in enriched_reps],
             "p99_ms": [answered_p99(enriched_reps, i) for i in range(len(steps))],
+            "error_rate": [step_error_rates(reps, i) for i in range(len(steps))],
         }
     if scenario_name == RESOURCE_SCENARIO:
         resources = resources_at_level(reps)
@@ -464,6 +465,17 @@ def answered_p99(reps, step):
     """
     values = [v for v in (r.get("step%d_p99_ms" % step) for r in reps) if v]
     return sum(values) / len(values) if values else None
+
+
+def step_error_rates(rep_dirs_, step):
+    """Failed share of requests at one level, per repetition; None if none were sent."""
+    out = []
+    for rep in rep_dirs_:
+        metrics = (load_json(os.path.join(rep, "summary.json"), {}) or {}).get("metrics") or {}
+        v = (metrics.get("http_req_failed{step:%d,stage:hold}" % step) or {}).get("values") or {}
+        sent = (v.get("passes") or 0) + (v.get("fails") or 0)
+        out.append(v["rate"] if sent else None)
+    return out
 
 
 def ingress_mode(target, scenario):

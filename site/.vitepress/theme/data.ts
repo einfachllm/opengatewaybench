@@ -7,9 +7,17 @@ export const dataset = raw as any
 export const cells: Array<{ scenario: string; profile: string; targets: string[]; path: string }> =
   dataset.cells || []
 
+/**
+ * p99 of one streamed answer when the gateway adds nothing measurable: the
+ * level the fastest gateways share at 500 and 1,000 streams in both streaming
+ * tests (2,447 to 2,460 ms). Not a direct run without a gateway.
+ */
+export const STREAM_REFERENCE_MS = 2450
+export const STREAM_TESTS = ['13-chat-stream-concurrency.js', '17-messages-stream-concurrency.js']
+
 export const TESTS = [
   { id: '13-chat-stream-concurrency.js', name: 'Streaming', unit: 'open streams', limit: 'p99 ≤ 3 s',
-    text: 'OpenAI chat completions with stream: true. The number is how many answers stream at the same time. One answer takes about 2.45 s without a gateway slowing it down.' },
+    text: 'OpenAI chat completions with stream: true. The number is how many answers stream at the same time. Each answer takes about 2.45 s because the simulated model sends it slowly, like a real one.' },
   { id: '17-messages-stream-concurrency.js', name: 'Messages', unit: 'open streams', limit: 'p99 ≤ 3 s',
     text: 'The same streaming test through the Anthropic Messages API. Some gateways translate every request and answer between the Anthropic and OpenAI formats, others pass them through unchanged, which is less work.' },
   { id: '03-ramp-to-break.js', name: 'Ramp', unit: 'req/s', limit: 'p99 ≤ 25 ms',
