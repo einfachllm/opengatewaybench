@@ -1,18 +1,16 @@
 // The dataset is imported, not fetched: Vite inlines it at build time, so every
 // page is statically rendered, and a missing dataset fails the build.
 import raw from '../../public/data/dataset.json'
-import type { Run } from './lib'
+import type { Ramp, Run } from './lib'
 
 export const dataset = raw as any
 export const cells: Array<{ scenario: string; profile: string; targets: string[]; path: string }> =
   dataset.cells || []
 
-/**
- * p99 of one streamed answer when the gateway adds nothing measurable: the
- * level the fastest gateways share at 500 and 1,000 streams in both streaming
- * tests (2,447 to 2,460 ms). Not a direct run without a gateway.
- */
-export const STREAM_REFERENCE_MS = 2450
+/** The same ramp without a gateway: k6 straight to the simulated model. */
+export function baselineFor(scenario: string): (Ramp & { run: string; p99_ms_reps: number[][] }) | undefined {
+  return dataset.ramp_baselines?.[`${scenario}|capacity`]
+}
 export const STREAM_TESTS = ['13-chat-stream-concurrency.js', '17-messages-stream-concurrency.js']
 
 export const TESTS = [

@@ -16,9 +16,11 @@ earlier runs, the entry says so.
 
 ## 24 December 2026
 
-- The Streaming and Messages tables show the latency a gateway adds instead of
-  the full response time, and the error rate where a level failed on errors. The
-  measurements are unchanged.
+- The Streaming and Messages tables show the latency a gateway adds, compared
+  with new runs without a gateway, and the error rate where requests failed. The
+  gateway measurements are unchanged.
+- The runs without a gateway show that 6,500 streams is the limit of our test
+  setup, so times at that level are not comparable.
 - New test: streamed Anthropic Messages, on all gateways.
 - Results are marked with \*\* when a gateway lost usage records.
 - A level where a gateway answered nothing no longer counts as 0 ms in the

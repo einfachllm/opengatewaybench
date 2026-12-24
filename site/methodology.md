@@ -24,9 +24,10 @@ OpenAI `POST /v1/chat/completions`, except `17`, which uses Anthropic
 - Levels are uneven, so a result means "at least this level, less than the next".
 - A gateway must also reach 95% of the requested rate in `03` and `04`.
 - A ramp stops two levels after the first failed one.
-- In `13` and `17` the model needs about 2.45 s per answer, so the results page
-  shows the p99 **added** on top of that. The 2.45 s is the p99 the fastest
-  gateways share at 500 and 1,000 streams, not a run without a gateway.
+- `13` and `17` also run without a gateway, on the same cores and levels. The
+  results page shows how much higher each gateway's p99 is. Where the two runs
+  without a gateway differ by more than 20 ms, it shows only the full p99. This is
+  the case at 6,500 streams, where the test setup reaches its own limit.
 - CPU and RAM are read while the ramp holds 1,000 req/s, so all gateways are
   compared under the same load.
 

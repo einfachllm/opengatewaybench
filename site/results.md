@@ -5,7 +5,7 @@ outline: false
 ---
 
 <script setup>
-import { STREAM_REFERENCE_MS, STREAM_TESTS, TESTS } from './.vitepress/theme/data'
+import { STREAM_TESTS, TESTS } from './.vitepress/theme/data'
 const limits = { '13-chat-stream-concurrency.js': 3000, '17-messages-stream-concurrency.js': 3000, '03-ramp-to-break.js': 25, '04-agentic-payloads.js': 50 }
 const ramps = TESTS.filter((t) => limits[t.id])
 const streams = ramps.filter((t) => STREAM_TESTS.includes(t.id))
@@ -46,24 +46,26 @@ The gateway writes nothing per request.
 
 **What we measure:** the time from sending a request until the last piece of the streamed answer arrives. The columns are the number of answers streaming at the same time.
 
-**Why we subtract 2.45 s:** most of that time is the simulated model, not the gateway. It waits 300 ms and then sends 100 tokens, about 21 ms apart. That is about 2.45 s per answer, the same for every gateway.
+**What we subtract:** most of that time is the simulated model, which sends each answer slowly, like a real one. So we ran the same test without a gateway, and subtract its p99 at the same level. It is the first row of each table.
 
 **How to read a cell:**
 
-- **Large number:** the delay added by the gateway. 99% of answers finished within 2.45 s plus this time (p99, mean of the two repetitions).
-- **Small number:** the full p99, model time included. The 3 s limit applies to this one.
-- **< 20 ms:** no measurable delay. Differences this small are noise.
-- **Red:** over the 3 s limit, or more than 1% of requests failed. Above 1% errors, the cell shows the share of failed requests instead of a time, because a time would count only the answers that arrived. Two values are the two repetitions.
-- **–:** not tested, because the ramp stops once a gateway has clearly failed.
+- **+145 ms** with **2.61 s** below it: the p99 is 145 ms higher than without a gateway, and 2.61 s in total. The 3 s limit applies to the total.
+- **< 20 ms:** no measurable difference.
+- **Only a total time:** the runs without a gateway differ by more than 20 ms at this level, so we cannot say how much the gateway adds.
+- **Red:** over the 3 s limit, or more than 1% of requests failed. If most requests failed, only the error rate is shown.
+- **–:** no result, because the ramp stops once a gateway has clearly failed.
 
-The 2.45 s is what the fastest gateways reach at 500 and 1,000 streams. Our [baseline test](./methodology#the-tests) without a gateway (200 req/s, p99 0.8 ms) uses a model that answers immediately and does not stream. It shows that the test setup itself adds less than 1 ms, but it cannot give us the 2.45 s. A small delay that all gateways share would therefore not show here.
+All values are the mean of two repetitions. Two values are the two repetitions.
+
+**6,500 streams is the limit of our test setup.** Without a gateway, two of four runs also missed the 3 s limit there, and the simulated model was close to its CPU limit. Do not compare gateways by their times at this level.
 
 <template v-for="t in streams" :key="t.id">
   <h3>{{ t.name }} <small>({{ t.unit }}, {{ t.limit }})</small></h3>
   <p>Governance</p>
-  <LatencyTable :scenario="t.id" tier="governance" :limit="limits[t.id]" :reference="STREAM_REFERENCE_MS" />
+  <LatencyTable :scenario="t.id" tier="governance" :limit="limits[t.id]" added />
   <p>Relay</p>
-  <LatencyTable :scenario="t.id" tier="relay" :limit="limits[t.id]" :reference="STREAM_REFERENCE_MS" />
+  <LatencyTable :scenario="t.id" tier="relay" :limit="limits[t.id]" added />
 </template>
 
 ## Response time at each level
