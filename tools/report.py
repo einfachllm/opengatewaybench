@@ -283,12 +283,12 @@ _DROP_RE = re.compile(
 )
 
 
-def usage_audit(d, fake):
+def usage_audit(d, fake, scan_log=True):
     before = _load_json(os.path.join(d, "usage-before.json"), {}) or {}
     after = _load_json(os.path.join(d, "usage-after.json"), {}) or {}
     drop_warnings = 0
     log_path = os.path.join(d, "gateway.log")
-    if os.path.exists(log_path):
+    if scan_log and os.path.exists(log_path):
         try:
             with open(log_path, errors="replace") as fh:
                 for line in fh:

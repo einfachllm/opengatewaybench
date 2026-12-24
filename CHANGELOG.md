@@ -32,6 +32,8 @@ invalidates earlier runs, the entry says so.
 
 - Scenario `17` (streamed Anthropic Messages) is published for all targets;
   litellm governance only.
+- Governance records carry `lost_records` (missing usage rows per repetition);
+  the site marks a result with `**` when the mean is above 0.1%.
 - `publish` averages a level's p99 only over repetitions that got answers. k6
   reports 0 when no request succeeded, which made a crashed gateway look fast.
 

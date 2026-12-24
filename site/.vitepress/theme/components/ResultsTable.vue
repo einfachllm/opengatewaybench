@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // One row per gateway, one column per test, plus CPU and RAM at a fixed load.
 import { TESTS, gatewaysIn, runFor } from '../data'
-import { bestLevel, errorRate, ingressLabel, ms, num, range, targetColor, targetName, type Run } from '../lib'
+import { bestLevel, errorRate, ingressLabel, losesRecords, ms, num, range, targetColor, targetName, type Run } from '../lib'
 
 const props = defineProps<{ tier: 'governance' | 'relay' }>()
 const [streaming, messages, ramp, agentic, failover] = TESTS
@@ -18,9 +18,10 @@ const rows = gatewaysIn(props.tier).map((t) => {
     target: t,
     best: ramps.map((s) => {
       const run = runFor(s.id, t, props.tier)
-      return { level: bestLevel(run), note: ingressLabel(run) }
+      return { level: bestLevel(run), note: ingressLabel(run), lost: losesRecords(run) }
     }),
     failover: f ? `${errorRate(values(f, 'error_rate'))} · ${range(values(f, 'p99_ms'), ms)}` : 'N/A',
+    failoverLost: losesRecords(f),
     res: runFor(ramp.id, t, props.tier)?.resources,
   }
 })
@@ -43,8 +44,8 @@ const level = rows.find((r) => r.res)?.res?.level || 0
       <tbody>
         <tr v-for="r in rows" :key="r.target">
           <td class="ogb-name"><span class="ogb-dot" :style="{ background: targetColor(r.target) }" />{{ targetName(r.target) }}</td>
-          <td v-for="(b, i) in r.best" :key="i" class="ogb-mono">{{ b.level }}<small v-if="b.note">{{ b.note }}</small></td>
-          <td class="ogb-mono">{{ r.failover }}</td>
+          <td v-for="(b, i) in r.best" :key="i" class="ogb-mono">{{ b.level }}<sup v-if="b.lost">**</sup><small v-if="b.note">{{ b.note }}</small></td>
+          <td class="ogb-mono">{{ r.failover }}<sup v-if="r.failoverLost">**</sup></td>
           <td class="ogb-mono">{{ r.res ? cpu(r.res.gateway_cpu_pct) : '–' }}</td>
           <td class="ogb-mono">{{ r.res ? mem(r.res.gateway_mem_mib) : '–' }}</td>
           <td v-if="tier === 'governance'" class="ogb-mono">{{ r.res ? cpu(r.res.postgres_cpu_pct) : '–' }}</td>

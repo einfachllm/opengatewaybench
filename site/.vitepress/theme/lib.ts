@@ -10,6 +10,8 @@ export interface Run {
   ramp?: { levels: number[]; best: Array<number | null>; p99_ms: Array<number | null> }
   /** Messages only: how the gateway handles the Anthropic format. */
   ingress_mode?: 'translated' | 'passthrough' | 'rust'
+  /** Governance only: share of answered requests without a usage record. */
+  lost_records?: number[]
   /** CPU and RAM while one fixed load was held, one entry per repetition. */
   resources?: {
     level: number
@@ -68,6 +70,12 @@ export function bestLevel(run?: Run): string {
   if (!passed.length) return `< ${num(levels[0])}`
   if (passed.length < best.length) return `< ${num(levels[0])}–${num(Math.max(...passed))}`
   return (passed.every((b) => b >= top) ? '≥ ' : '') + range(passed)
+}
+
+/** More than 0.1% of the usage records missing, mean of the repetitions. */
+export function losesRecords(run?: Run): boolean {
+  const l = run?.lost_records
+  return !!l?.length && l.reduce((a, b) => a + b, 0) / l.length > 0.001
 }
 
 /** LiteLLM's Rust server ("rust") forwards Anthropic requests unchanged too. */

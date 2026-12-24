@@ -26,6 +26,8 @@ import statistics
 import subprocess
 import sys
 
+import report
+
 # Metrics the site compares across every scenario.
 METRICS = [
     ("achieved_rps", "Achieved rate", "req/s", "higher"),
@@ -396,6 +398,12 @@ def run_record(run_dir):
             rec["resources"] = resources
     if mode is not None:
         rec["ingress_mode"] = mode
+    # Governance only: share of answers the upstream completed that have no usage
+    # row, over the whole run (levels above the limit included), per repetition.
+    if tier == "governance" and not is_baseline_run(first):
+        lost = [report.usage_audit(d, report.fake_delta(d), scan_log=False).get("row_loss_rate") for d in reps]
+        if all(v is not None for v in lost):
+            rec["lost_records"] = lost
     return rec
 
 

@@ -17,6 +17,7 @@ earlier runs, the entry says so.
 ## 24 December 2026
 
 - New test: streamed Anthropic Messages, on all gateways.
+- Results are marked with \*\* when a gateway lost usage records.
 - A level where a gateway answered nothing no longer counts as 0 ms in the
   response time tables.
 
