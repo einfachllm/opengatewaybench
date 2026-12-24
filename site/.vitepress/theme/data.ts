@@ -15,15 +15,15 @@ export const STREAM_TESTS = ['13-chat-stream-concurrency.js', '17-messages-strea
 
 export const TESTS = [
   { id: '13-chat-stream-concurrency.js', name: 'Streaming', unit: 'open streams', limit: 'p99 ≤ 3 s',
-    text: 'OpenAI chat completions with stream: true. The number is how many answers stream at the same time. Each answer takes about 2.45 s because the simulated model sends it slowly, like a real one.' },
+    text: 'Streamed OpenAI chat completions. The number is how many answers stream at the same time. One answer takes about 2.45 s.' },
   { id: '17-messages-stream-concurrency.js', name: 'Messages', unit: 'open streams', limit: 'p99 ≤ 3 s',
-    text: 'The same streaming test through the Anthropic Messages API. Some gateways translate every request and answer between the Anthropic and OpenAI formats, others pass them through unchanged, which is less work.' },
+    text: 'The same test through the Anthropic Messages API.' },
   { id: '03-ramp-to-break.js', name: 'Ramp', unit: 'req/s', limit: 'p99 ≤ 25 ms',
     text: 'Small chat requests at a rising rate.' },
   { id: '04-agentic-payloads.js', name: 'Agentic', unit: 'req/s', limit: 'p99 ≤ 50 ms',
     text: 'Chat requests of 64 KB with 24 tools and a long history, at a rising rate.' },
   { id: '12-failover-chaos.js', name: 'Failover', unit: 'errors · p99', limit: '500 req/s',
-    text: 'The main model fails 20% of the time and a healthy second model is configured. The number is what the client still sees.' },
+    text: 'The main model fails 20% of the time and a second one takes over. The numbers are what the client still sees.' },
 ]
 
 export function runFor(scenario: string, target: string, tier: string): Run | undefined {
