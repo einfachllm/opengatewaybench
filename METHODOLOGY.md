@@ -108,6 +108,10 @@ The governance column also shows that "governance" is **not one write model**:
 only request metadata. Read governance numbers with that per-target write cost
 in mind.
 
+`einfachllm` is the only target with an extra Redis container (0.5 core, 256 MB, on
+its own core), for rate-limit counters. No published scenario sets a rate limit;
+Redis stayed below 2% of one core.
+
 ## How a run is controlled
 
 - **Resource profiles** (`profiles/*.env`) pin each service to its own cores
