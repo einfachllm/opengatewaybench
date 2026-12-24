@@ -1,13 +1,21 @@
 // Target names and colours, and the few formatting rules the tables share.
 
+export interface Ramp {
+  levels: number[]
+  /** One entry per repetition; null means the first level failed. */
+  best: Array<number | null>
+  p99_ms: Array<number | null>
+  /** Per level, one entry per repetition; null when it sent no request there. */
+  error_rate: Array<Array<number | null>>
+}
+
 export interface Run {
   run: string
   scenario: string
   base_target: string
   tier: 'governance' | 'relay'
   per_repetition: Array<Record<string, number | null>>
-  /** One entry per repetition in `best`; null means the first level failed. */
-  ramp?: { levels: number[]; best: Array<number | null>; p99_ms: Array<number | null> }
+  ramp?: Ramp
   /** Messages only: how the gateway handles the Anthropic format. */
   ingress_mode?: 'translated' | 'passthrough' | 'rust'
   /** Governance only: share of answered requests without a usage record. */
@@ -88,6 +96,13 @@ export function ms(v: number): string {
   if (v >= 10000) return `${num(v / 1000)} s`
   if (v >= 1000) return `${(v / 1000).toFixed(2)} s`
   return v >= 10 ? `${num(v)} ms` : `${v.toFixed(1)} ms`
+}
+
+/** p99 above the run without a gateway. Below NOISE_MS it is not a measurable difference. */
+export const NOISE_MS = 20
+export function added(p99: number, reference: number): string {
+  const d = p99 - reference
+  return d < NOISE_MS ? `< ${NOISE_MS} ms` : `+${ms(d)}`
 }
 
 export function errorRate(values: number[]): string {

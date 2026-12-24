@@ -79,3 +79,5 @@ Each run directory is exactly the layout the harness produces:
 - `20261223T223629Z_17-messages-stream-concurrency_new-api_capacity_governance` — new-api, capacity profile, 2 repetitions, 2026-12-23
 - `20261223T231511Z_17-messages-stream-concurrency_portkey_capacity_relay` — portkey, capacity profile, 2 repetitions, 2026-12-23
 - `20261223T181427Z_00-baseline-fake_baseline_capacity` — baseline, capacity profile, 2 repetitions, 2026-12-23
+- `20261224T072801Z_13-chat-stream-concurrency_baseline_capacity` — baseline, capacity profile, 2 repetitions, 2026-12-24
+- `20261224T073304Z_17-messages-stream-concurrency_baseline_capacity` — baseline, capacity profile, 2 repetitions, 2026-12-24

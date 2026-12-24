@@ -391,7 +391,13 @@ def run_record(run_dir):
             "levels": [s.get("target") for s in steps],
             "best": [r.get("best_step_target") for r in enriched_reps],
             "p99_ms": [answered_p99(enriched_reps, i) for i in range(len(steps))],
+            "error_rate": [step_error_rates(reps, i) for i in range(len(steps))],
         }
+        if base_target == "baseline":
+            # Kept per repetition: where these disagree, the rig itself is not
+            # steady and the site must not call a difference "added latency".
+            rec["ramp"]["p99_ms_reps"] = [[r.get("step%d_p99_ms" % i) for r in enriched_reps]
+                                          for i in range(len(steps))]
     if scenario_name == RESOURCE_SCENARIO:
         resources = resources_at_level(reps)
         if resources:
@@ -464,6 +470,17 @@ def answered_p99(reps, step):
     """
     values = [v for v in (r.get("step%d_p99_ms" % step) for r in reps) if v]
     return sum(values) / len(values) if values else None
+
+
+def step_error_rates(rep_dirs_, step):
+    """Failed share of requests at one level, per repetition; None if none were sent."""
+    out = []
+    for rep in rep_dirs_:
+        metrics = (load_json(os.path.join(rep, "summary.json"), {}) or {}).get("metrics") or {}
+        v = (metrics.get("http_req_failed{step:%d,stage:hold}" % step) or {}).get("values") or {}
+        sent = (v.get("passes") or 0) + (v.get("fails") or 0)
+        out.append(v["rate"] if sent else None)
+    return out
 
 
 def ingress_mode(target, scenario):
@@ -605,6 +622,7 @@ def main(argv):
         out_dir, runs = argv[0], argv[1:]
     cells = {}
     baselines = {}
+    ramp_baselines = {}
     skipped = []
     retained_paths = {}
 
@@ -626,6 +644,15 @@ def main(argv):
             skipped.append({"run": run, "reason": "ramp never reached the gateway's limit, "
                                                   "best_step_target is the last configured "
                                                   "step (NON_RAMP_CELLS)"})
+            continue
+        if rec["base_target"] == "baseline" and rec.get("ramp"):
+            # A ramp straight at fake-llm: the reference for the same levels
+            # through a gateway. Never the fixed-rate baseline of scenario 00.
+            rkey = (rec["scenario"], rec["profile"])
+            prev_r = ramp_baselines.get(rkey)
+            if prev_r is None or rec["started_utc"] > prev_r["started_utc"]:
+                ramp_baselines[rkey] = rec
+                retained_paths[("baseline", rkey)] = run
             continue
         if rec["base_target"] == "baseline" or rec["scenario"].startswith("00-"):
             bkey = rec["profile"]
@@ -691,6 +718,12 @@ def main(argv):
             for prof, r in sorted(baselines.items())
         }
 
+    if ramp_baselines:
+        index["ramp_baselines"] = {
+            "%s|%s" % key: {"run": r["run"], **r["ramp"]}
+            for key, r in sorted(ramp_baselines.items())
+        }
+
     for (scenario, profile), by_target in sorted(cells.items()):
         records = sorted(by_target.values(), key=lambda r: r["target"])
         doc = {"scenario": scenario, "profile": profile, "runs": records}
@@ -754,6 +787,7 @@ def main(argv):
         for by_target in cells.values():
             published.extend(by_target.values())
         published.extend(baselines.values())
+        published.extend(ramp_baselines.values())
         for run in retained_paths.values():
             copy_raw(run, raw_root)
         retained_ids = set(by_id)

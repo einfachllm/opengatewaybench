@@ -14,6 +14,15 @@ invalidates earlier runs, the entry says so.
 
 ### Added
 
+- The site shows Streaming and Messages (`13`, `17`) as p99 above the same level
+  without a gateway, plus the error rate where a level exceeded 1% errors.
+  `ramp.error_rate` in the dataset holds the failed share per level and
+  repetition. No gateway run was repeated.
+- `publish` accepts ramps with `-t baseline` and stores them as `ramp_baselines`:
+  `./run.sh run 13 -t baseline -p capacity --repeat 2 -e GATEWAY_URL=http://fake-llm:9000`.
+  At 6,500 streams two of four such runs missed the 3 s SLO, so the rig, not only
+  a gateway, limits that level. No published result changes: no gateway failed
+  only there.
 - **agentgateway target** (`cr.agentgateway.dev/agentgateway@sha256:d6298255…`,
   v1.8.1), a single Rust process. It serves OpenAI Chat Completions, Anthropic
   Messages and OpenAI Responses natively and translates to the `custom` upstream

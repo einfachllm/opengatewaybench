@@ -5,9 +5,11 @@ outline: false
 ---
 
 <script setup>
-import { TESTS } from './.vitepress/theme/data'
+import { STREAM_TESTS, TESTS } from './.vitepress/theme/data'
 const limits = { '13-chat-stream-concurrency.js': 3000, '17-messages-stream-concurrency.js': 3000, '03-ramp-to-break.js': 25, '04-agentic-payloads.js': 50 }
 const ramps = TESTS.filter((t) => limits[t.id])
+const streams = ramps.filter((t) => STREAM_TESTS.includes(t.id))
+const requests = ramps.filter((t) => !STREAM_TESTS.includes(t.id))
 </script>
 
 # Results
@@ -40,11 +42,37 @@ The gateway writes nothing per request.
   <li v-for="t in TESTS" :key="t.id"><strong>{{ t.name }}</strong> ({{ t.limit }}): {{ t.text }}</li>
 </ul>
 
+## Added latency while streaming
+
+**What we measure:** the time from sending a request until the last piece of the streamed answer arrives. The columns are the number of answers streaming at the same time.
+
+**What we subtract:** most of that time is the simulated model, which sends each answer slowly, like a real one. So we ran the same test without a gateway, and subtract its p99 at the same level. It is the first row of each table.
+
+**How to read a cell:**
+
+- **+145 ms** with **2.61 s** below it: the p99 is 145 ms higher than without a gateway, and 2.61 s in total. The 3 s limit applies to the total.
+- **< 20 ms:** no measurable difference.
+- **Only a total time:** the runs without a gateway differ by more than 20 ms at this level, so we cannot say how much the gateway adds.
+- **Red:** over the 3 s limit, or more than 1% of requests failed. If most requests failed, only the error rate is shown.
+- **–:** no result, because the ramp stops once a gateway has clearly failed.
+
+All values are the mean of two repetitions. Two values are the two repetitions.
+
+**6,500 streams is the limit of our test setup.** Without a gateway, two of four runs also missed the 3 s limit there, and the simulated model was close to its CPU limit. Do not compare gateways by their times at this level.
+
+<template v-for="t in streams" :key="t.id">
+  <h3>{{ t.name }} <small>({{ t.unit }}, {{ t.limit }})</small></h3>
+  <p>Governance</p>
+  <LatencyTable :scenario="t.id" tier="governance" :limit="limits[t.id]" added />
+  <p>Relay</p>
+  <LatencyTable :scenario="t.id" tier="relay" :limit="limits[t.id]" added />
+</template>
+
 ## Response time at each level
 
-Mean p99 of the two repetitions. Red is over the limit. A ramp stops early once a gateway has clearly failed. A level can also fail because of errors, which this table does not show.
+For Ramp and Agentic the simulated model answers immediately, so nothing is subtracted: this is the full p99, mean of the two repetitions. Red is over the limit. A ramp stops early once a gateway has clearly failed. A level can also fail because of errors, which these two tables do not show.
 
-<template v-for="t in ramps" :key="t.id">
+<template v-for="t in requests" :key="t.id">
   <h3>{{ t.name }} <small>({{ t.unit }}, {{ t.limit }})</small></h3>
   <p>Governance</p>
   <LatencyTable :scenario="t.id" tier="governance" :limit="limits[t.id]" />
